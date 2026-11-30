@@ -1,0 +1,3 @@
+# Optional offline sampled-piano renderer; use Python >= 3.10.
+tinysoundfont==0.3.7
+numpy>=1.23

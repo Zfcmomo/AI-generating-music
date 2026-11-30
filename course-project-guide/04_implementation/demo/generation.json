@@ -1,0 +1,16 @@
+[
+  {
+    "file": "00_synthetic_piano_04.mid",
+    "prompt_from": "synthetic_piano_04",
+    "tokens": 66,
+    "notes": 19,
+    "duration_sec": 8.6,
+    "sampling": {
+      "temperature": 1.0,
+      "top_k": 40,
+      "top_p": 0.95,
+      "repetition_penalty": 1.05,
+      "constrained": true
+    }
+  }
+]

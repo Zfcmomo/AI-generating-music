@@ -1,0 +1,20 @@
+# Outputs generated when following the guides.
+**/__pycache__/
+**/.pytest_cache/
+**/.venv*/
+04_implementation/project/data/
+04_implementation/project/reports/
+04_implementation/project/runs/*
+!04_implementation/project/runs/scratch_92/
+!04_implementation/project/runs/ft_maestro/
+04_implementation/project/runs/scratch_92/*
+04_implementation/project/runs/ft_maestro/*
+!04_implementation/project/runs/scratch_92/checkpoints/
+!04_implementation/project/runs/ft_maestro/checkpoints/
+04_implementation/project/runs/scratch_92/checkpoints/*
+04_implementation/project/runs/ft_maestro/checkpoints/*
+!04_implementation/project/runs/scratch_92/checkpoints/best.pt
+!04_implementation/project/runs/ft_maestro/checkpoints/best.pt
+**/secret/
+**/submissions/
+local_audio/

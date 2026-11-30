@@ -1,0 +1,74 @@
+# 主方案：REMI + decoder-only Transformer，面向 92 首 MIDI / 2GB 显存
+run:
+  seed: 1337
+  out_dir: runs/remi_small
+  device: auto
+  notes: "REMI + Transformer 基线（v2 重构）"
+
+data:
+  midi_dir: Classical Piano Midi Music/midi_songs
+  processed_dir: data/processed
+  steps_per_beat: 4          # 1/16 音符网格
+  ppq: 480
+  pitch_lo: 21               # A0
+  pitch_hi: 108              # C8
+  max_polyphony: 10
+  val_ratio: 0.1
+  test_ratio: 0.1
+  seq_len: 1024
+  stride: 512
+  min_piece_tokens: 64
+
+tokenizer:
+  name: remi
+  use_velocity: true
+  use_tempo: false           # 每曲只出现一次，学不到东西，还占 32 个词表名额
+  use_timesig: true
+  max_positions: 32
+  max_duration: 64
+  max_shift: 64
+
+model:
+  arch: transformer
+  n_layers: 6
+  n_heads: 6
+  d_model: 192
+  dropout: 0.12
+  max_seq_len: 1024
+  rope_theta: 10000.0
+  tie_embeddings: true
+  grad_checkpoint: false
+
+train:
+  batch_size: 16
+  grad_accum: 1
+  lr: 3.0e-4
+  min_lr: 3.0e-5
+  warmup_steps: 60
+  max_steps: 450
+  weight_decay: 0.1
+  grad_clip: 1.0
+  label_smoothing: 0.0
+  eval_every: 50
+  eval_batches: 20
+  save_every: 150
+  patience: 4
+  num_workers: 0
+  amp: true
+
+sampling:
+  temperature: 1.0
+  top_k: 40
+  top_p: 0.95
+  repetition_penalty: 1.05
+  repetition_window: 64
+  max_new_tokens: 768
+  constrained: true
+  seed: 1337
+
+eval:
+  n_samples: 16
+  bootstrap: 1000
+  n_gram: 4
+  reference_split: test
+  baselines: [random, unigram, markov]

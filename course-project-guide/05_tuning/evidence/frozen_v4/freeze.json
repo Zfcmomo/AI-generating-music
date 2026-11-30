@@ -1,0 +1,321 @@
+{
+  "version": "v4",
+  "frozen_at": "2026-11-17T15:10:51",
+  "code_hash": "b1b4cff04391",
+  "sampling": {
+    "temperature": 1.0,
+    "top_k": 40,
+    "top_p": 0.95,
+    "repetition_penalty": 1.05,
+    "repetition_window": 64,
+    "constrained": true
+  },
+  "checkpoints": {
+    "ft_maestro": "2d8e2c9a0904",
+    "scratch_92": "bc44e4b5d87c"
+  },
+  "window": {
+    "prefix_seconds_max": 8.0,
+    "window_seconds_target": 12.0,
+    "note": "窗口取整数小节；接缝=小节边界"
+  },
+  "verify_failures": 0,
+  "summary": {
+    "columns": [
+      "notes_per_bar",
+      "mean_duration_steps",
+      "onset_polyphony",
+      "harsh_interval_rate",
+      "scale_consistency",
+      "pitch_class_entropy"
+    ],
+    "natural": {
+      "group": "真曲后续",
+      "pieces": 9,
+      "notes_per_bar": 12.126,
+      "mean_duration_steps": 3.42,
+      "onset_polyphony": 1.757,
+      "harsh_interval_rate": 0.031,
+      "scale_consistency": 0.928,
+      "pitch_class_entropy": 0.728
+    },
+    "rows": [
+      {
+        "group": "ft/free",
+        "pieces": 9,
+        "notes_per_bar": 14.579,
+        "mean_duration_steps": 2.187,
+        "onset_polyphony": 1.862,
+        "harsh_interval_rate": 0.055,
+        "scale_consistency": 0.847,
+        "pitch_class_entropy": 0.831
+      },
+      {
+        "group": "ft/skeleton",
+        "pieces": 9,
+        "notes_per_bar": 10.603,
+        "mean_duration_steps": 4.368,
+        "onset_polyphony": 1.646,
+        "harsh_interval_rate": 0.012,
+        "scale_consistency": 0.874,
+        "pitch_class_entropy": 0.777
+      },
+      {
+        "group": "scratch/free",
+        "pieces": 9,
+        "notes_per_bar": 9.638,
+        "mean_duration_steps": 3.692,
+        "onset_polyphony": 1.957,
+        "harsh_interval_rate": 0.072,
+        "scale_consistency": 0.854,
+        "pitch_class_entropy": 0.828
+      },
+      {
+        "group": "scratch/skeleton",
+        "pieces": 9,
+        "notes_per_bar": 10.603,
+        "mean_duration_steps": 4.368,
+        "onset_polyphony": 1.646,
+        "harsh_interval_rate": 0.057,
+        "scale_consistency": 0.84,
+        "pitch_class_entropy": 0.814
+      }
+    ]
+  },
+  "seam_summary": {
+    "ft/free": {
+      "pieces": 9,
+      "seam_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.692,
+        "p90": 2.678,
+        "max": 3.0
+      },
+      "seam_duration_spread": {
+        "n": 9,
+        "median": 0.575,
+        "p90": 1.751,
+        "max": 2.0
+      },
+      "seam_polyphony_spread": {
+        "n": 9,
+        "median": 0.485,
+        "p90": 1.065,
+        "max": 1.614
+      },
+      "natural_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.263,
+        "p90": 0.678,
+        "max": 0.749
+      },
+      "natural_duration_spread": {
+        "n": 9,
+        "median": 0.102,
+        "p90": 0.927,
+        "max": 1.482
+      },
+      "whole_segment_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.454,
+        "max": 3.781
+      }
+    },
+    "ft/skeleton": {
+      "pieces": 9,
+      "seam_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.0,
+        "p90": 0.0,
+        "max": 0.0
+      },
+      "seam_duration_spread": {
+        "n": 9,
+        "median": 0.0,
+        "p90": 0.0,
+        "max": 0.0
+      },
+      "seam_polyphony_spread": {
+        "n": 9,
+        "median": 0.0,
+        "p90": 0.0,
+        "max": 0.0
+      },
+      "natural_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.263,
+        "p90": 0.678,
+        "max": 0.749
+      },
+      "natural_duration_spread": {
+        "n": 9,
+        "median": 0.102,
+        "p90": 0.927,
+        "max": 1.482
+      },
+      "whole_segment_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.262,
+        "max": 0.511
+      }
+    },
+    "scratch/free": {
+      "pieces": 9,
+      "seam_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.585,
+        "p90": 1.322,
+        "max": 2.585
+      },
+      "seam_duration_spread": {
+        "n": 9,
+        "median": 0.736,
+        "p90": 1.018,
+        "max": 1.966
+      },
+      "seam_polyphony_spread": {
+        "n": 9,
+        "median": 0.626,
+        "p90": 1.386,
+        "max": 1.411
+      },
+      "natural_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.263,
+        "p90": 0.678,
+        "max": 0.749
+      },
+      "natural_duration_spread": {
+        "n": 9,
+        "median": 0.102,
+        "p90": 0.927,
+        "max": 1.482
+      },
+      "whole_segment_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.644,
+        "max": 2.907
+      }
+    },
+    "scratch/skeleton": {
+      "pieces": 9,
+      "seam_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.0,
+        "p90": 0.0,
+        "max": 0.0
+      },
+      "seam_duration_spread": {
+        "n": 9,
+        "median": 0.0,
+        "p90": 0.0,
+        "max": 0.0
+      },
+      "seam_polyphony_spread": {
+        "n": 9,
+        "median": 0.0,
+        "p90": 0.0,
+        "max": 0.0
+      },
+      "natural_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.263,
+        "p90": 0.678,
+        "max": 0.749
+      },
+      "natural_duration_spread": {
+        "n": 9,
+        "median": 0.102,
+        "p90": 0.927,
+        "max": 1.482
+      },
+      "whole_segment_notes_per_bar_spread": {
+        "n": 9,
+        "median": 0.262,
+        "max": 0.511
+      }
+    }
+  },
+  "inventory": [
+    {
+      "file": "ft_manifest.json",
+      "bytes": 114869,
+      "sha256_12": "a95cf71e0f23"
+    },
+    {
+      "file": "ft_skeleton_manifest.json",
+      "bytes": 112061,
+      "sha256_12": "ae9668e3279e"
+    },
+    {
+      "file": "ft_free_manifest.json",
+      "bytes": 9099,
+      "sha256_12": "3a19894b9caf"
+    },
+    {
+      "file": "scratch_skeleton_manifest.json",
+      "bytes": 112057,
+      "sha256_12": "bf8ef7ddd691"
+    },
+    {
+      "file": "scratch_free_manifest.json",
+      "bytes": 9099,
+      "sha256_12": "cdc558de92a3"
+    },
+    {
+      "file": "seam.json",
+      "bytes": 38370,
+      "sha256_12": "93e51c6c3e03"
+    },
+    {
+      "file": "seam.md",
+      "bytes": 3077,
+      "sha256_12": "f3a69ff536fb"
+    },
+    {
+      "file": "summary.json",
+      "bytes": 1569,
+      "sha256_12": "c29dcd499e77"
+    },
+    {
+      "file": "verify.json",
+      "bytes": 98323,
+      "sha256_12": "5aec9789ef75"
+    },
+    {
+      "file": "harsh_pairs.json",
+      "bytes": 1317,
+      "sha256_12": "1ea853d93f62"
+    },
+    {
+      "file": "ab_v2_trials.json",
+      "bytes": 25373,
+      "sha256_12": "312b098e62a0"
+    },
+    {
+      "file": "ab_v2_build.json",
+      "bytes": 85,
+      "sha256_12": "c769fc52b7f6"
+    },
+    {
+      "file": "ab_v2_audio_check.json",
+      "bytes": 4756,
+      "sha256_12": "ae8eb6ff2170"
+    },
+    {
+      "file": "ab_v2_class_trials.json",
+      "bytes": 11947,
+      "sha256_12": "23beb7a764f7"
+    },
+    {
+      "file": "ab_v2_full.zip",
+      "bytes": 35517430,
+      "sha256_12": "6ee932244e0a"
+    },
+    {
+      "file": "ab_v2_class.zip",
+      "bytes": 14703254,
+      "sha256_12": "7dc0d909bd0b"
+    }
+  ]
+}

@@ -1,0 +1,432 @@
+{
+  "protocol": {
+    "experiment": "phrase_density_cap_20261130",
+    "purpose": "Exploratory decoder development, not an independent musical-quality claim",
+    "data": "data/processed",
+    "split": "val",
+    "checkpoint": "runs/ft_maestro/checkpoints/best.pt",
+    "expected_checkpoint_sha256_12": "2d8e2c9a0904",
+    "selection": "min/median/max final-two-prompt-bar onset density among nine validation works; before listening",
+    "pieces": [
+      "ff6shap",
+      "ff7themep",
+      "ultros"
+    ],
+    "seeds": [
+      1337,
+      2026
+    ],
+    "reserved_validation_pieces": [
+      "Ff7-One_Winged",
+      "JENOVA",
+      "ff4-airship",
+      "fortresscondor",
+      "sera_",
+      "waltz_de_choco"
+    ],
+    "prompt_max_tokens": 320,
+    "prompt_target_seconds": 8.0,
+    "output_bars": 4,
+    "prefix_bars": 2,
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 40,
+      "repetition_penalty": 1.05,
+      "repetition_window": 64,
+      "constrained": true
+    },
+    "density_cap": {
+      "factor": 1.5,
+      "source": "mean onset count in final two complete prompt bars",
+      "rounding": "ceil",
+      "zero_policy": "zero cap, keep silence; no minimum fill",
+      "scope": "free bars only"
+    },
+    "decision": "Single predeclared cap following user reports of unexplained density increases. Compare all six fixed pairs to uncapped output; do not tune factor or select seeds. Melody improvement remains unproven.",
+    "baseline_condition": "segmented_uncapped",
+    "candidate_condition": "segmented_capped"
+  },
+  "config_sha256": "d43de6e1f4b679051b446fa27a03600bad260c95c1d2dea7a6f4bd683de7d82d",
+  "checkpoint_sha256": "2d8e2c9a0904d4fa2ceabb12dbc8a7ef08cd309827667f07f7df77074f6f3fc2",
+  "device": "cuda:0",
+  "source_sha256": {
+    "src/musicgen/phrase.py": "ac1a5c94660958a536b72f6f08a34bed4e64923d89d489cc66ecfe300bf4ddcc",
+    "src/musicgen/generate.py": "17bc718ebbc31f018f94260f1adbf51d0377452b5cea7c9da7b1b32f927f58f0",
+    "src/musicgen/plan.py": "cd9d00b114e35c9cf6d2d2efe74da797f017bb882e16dc47a52d79795efae042",
+    "src/musicgen/sampling.py": "229cac26976eef99b45ceab1a99f27ccc60c23f15b22d564192a027bddba60f5",
+    "src/musicgen/tokenizer.py": "82cd6b1c6925bfc319c3a57765751d9439bc50d61fb5fb40655c4aa62df2425a",
+    "src/musicgen/midi_io.py": "d96cacb4f80b22d6a810eab258f9a617938bbc856146991054ef2309903bdf89",
+    "scripts/generate_phrase_pilot.py": "d2df66c34c97d63c16e5dcd80937cd72106fb3f59f38f6cba67c24906aa97662"
+  },
+  "pairs": [
+    {
+      "name": "ff6shap",
+      "seed": 1337,
+      "prompt_bars": 8,
+      "seam_tick": 11520,
+      "end_tick": 17280,
+      "bpm": 160.0,
+      "ppq": 480,
+      "bar_ticks": 1440,
+      "prompt_counts": [
+        5,
+        5
+      ],
+      "conditions": {
+        "segmented_uncapped": {
+          "midi": "ff6shap.1337.segmented_uncapped.mid",
+          "sha256": "f7ab454031deb3fa11ee7eb853eada69fad5e7e9b0a8804e6e970c7c05857b95",
+          "counts": [
+            5,
+            5,
+            6,
+            4
+          ],
+          "elapsed_seconds": 1.404,
+          "run": {
+            "prompt_used": 102,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 74,
+            "end_reason": "next_bar_boundary",
+            "density_cap": null,
+            "cap_boundaries": 0
+          },
+          "acceptance": "passed"
+        },
+        "segmented_capped": {
+          "midi": "ff6shap.1337.segmented_capped.mid",
+          "sha256": "f7ab454031deb3fa11ee7eb853eada69fad5e7e9b0a8804e6e970c7c05857b95",
+          "counts": [
+            5,
+            5,
+            6,
+            4
+          ],
+          "elapsed_seconds": 0.646,
+          "run": {
+            "prompt_used": 102,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 74,
+            "end_reason": "next_bar_boundary",
+            "density_cap": 8,
+            "cap_boundaries": 0
+          },
+          "acceptance": "passed"
+        }
+      },
+      "free_bar_cap": 8
+    },
+    {
+      "name": "ff6shap",
+      "seed": 2026,
+      "prompt_bars": 8,
+      "seam_tick": 11520,
+      "end_tick": 17280,
+      "bpm": 160.0,
+      "ppq": 480,
+      "bar_ticks": 1440,
+      "prompt_counts": [
+        5,
+        5
+      ],
+      "conditions": {
+        "segmented_uncapped": {
+          "midi": "ff6shap.2026.segmented_uncapped.mid",
+          "sha256": "4d4bf46671b8bce9769afd28599826f2d4a637a5579bc16b84d4b758391f5f3c",
+          "counts": [
+            5,
+            5,
+            5,
+            8
+          ],
+          "elapsed_seconds": 0.758,
+          "run": {
+            "prompt_used": 102,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 85,
+            "end_reason": "next_bar_boundary",
+            "density_cap": null,
+            "cap_boundaries": 0
+          },
+          "acceptance": "passed"
+        },
+        "segmented_capped": {
+          "midi": "ff6shap.2026.segmented_capped.mid",
+          "sha256": "4d4bf46671b8bce9769afd28599826f2d4a637a5579bc16b84d4b758391f5f3c",
+          "counts": [
+            5,
+            5,
+            5,
+            8
+          ],
+          "elapsed_seconds": 0.788,
+          "run": {
+            "prompt_used": 102,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 85,
+            "end_reason": "next_bar_boundary",
+            "density_cap": 8,
+            "cap_boundaries": 1
+          },
+          "acceptance": "passed"
+        }
+      },
+      "free_bar_cap": 8
+    },
+    {
+      "name": "ff7themep",
+      "seed": 1337,
+      "prompt_bars": 3,
+      "seam_tick": 5760,
+      "end_tick": 13440,
+      "bpm": 89.9999550000225,
+      "ppq": 480,
+      "bar_ticks": 1920,
+      "prompt_counts": [
+        11,
+        15
+      ],
+      "conditions": {
+        "segmented_uncapped": {
+          "midi": "ff7themep.1337.segmented_uncapped.mid",
+          "sha256": "e928aade2c8d6299c47a8840029f871f314a3b1dfb9481701f63fc1a7d9ef71d",
+          "counts": [
+            11,
+            15,
+            22,
+            21
+          ],
+          "elapsed_seconds": 2.304,
+          "run": {
+            "prompt_used": 148,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 241,
+            "end_reason": "next_bar_boundary",
+            "density_cap": null,
+            "cap_boundaries": 0
+          },
+          "acceptance": "passed"
+        },
+        "segmented_capped": {
+          "midi": "ff7themep.1337.segmented_capped.mid",
+          "sha256": "e76aa7adcae6d290012af27f0b5027d7552965c551db5ef9cff90f7d745873e6",
+          "counts": [
+            11,
+            15,
+            20,
+            20
+          ],
+          "elapsed_seconds": 2.368,
+          "run": {
+            "prompt_used": 148,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 230,
+            "end_reason": "next_bar_boundary",
+            "density_cap": 20,
+            "cap_boundaries": 2
+          },
+          "acceptance": "passed"
+        }
+      },
+      "free_bar_cap": 20
+    },
+    {
+      "name": "ff7themep",
+      "seed": 2026,
+      "prompt_bars": 3,
+      "seam_tick": 5760,
+      "end_tick": 13440,
+      "bpm": 89.9999550000225,
+      "ppq": 480,
+      "bar_ticks": 1920,
+      "prompt_counts": [
+        11,
+        15
+      ],
+      "conditions": {
+        "segmented_uncapped": {
+          "midi": "ff7themep.2026.segmented_uncapped.mid",
+          "sha256": "4f52354ada025a7e084a93d9ef1379b12dc7890a87ee15bf735cf9a80e3cb53c",
+          "counts": [
+            11,
+            15,
+            15,
+            18
+          ],
+          "elapsed_seconds": 2.042,
+          "run": {
+            "prompt_used": 148,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 209,
+            "end_reason": "next_bar_boundary",
+            "density_cap": null,
+            "cap_boundaries": 0
+          },
+          "acceptance": "passed"
+        },
+        "segmented_capped": {
+          "midi": "ff7themep.2026.segmented_capped.mid",
+          "sha256": "4f52354ada025a7e084a93d9ef1379b12dc7890a87ee15bf735cf9a80e3cb53c",
+          "counts": [
+            11,
+            15,
+            15,
+            18
+          ],
+          "elapsed_seconds": 2.091,
+          "run": {
+            "prompt_used": 148,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 209,
+            "end_reason": "next_bar_boundary",
+            "density_cap": 20,
+            "cap_boundaries": 0
+          },
+          "acceptance": "passed"
+        }
+      },
+      "free_bar_cap": 20
+    },
+    {
+      "name": "ultros",
+      "seed": 1337,
+      "prompt_bars": 4,
+      "seam_tick": 7680,
+      "end_tick": 15360,
+      "bpm": 175.00007291669704,
+      "ppq": 480,
+      "bar_ticks": 1920,
+      "prompt_counts": [
+        21,
+        23
+      ],
+      "conditions": {
+        "segmented_uncapped": {
+          "midi": "ultros.1337.segmented_uncapped.mid",
+          "sha256": "169e9eee24cff3d51dbc35340e5a3fb985b2c81476ca41acc8a1f3147529b6d8",
+          "counts": [
+            21,
+            23,
+            32,
+            36
+          ],
+          "elapsed_seconds": 3.792,
+          "run": {
+            "prompt_used": 305,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 385,
+            "end_reason": "next_bar_boundary",
+            "density_cap": null,
+            "cap_boundaries": 0
+          },
+          "acceptance": "passed"
+        },
+        "segmented_capped": {
+          "midi": "ultros.1337.segmented_capped.mid",
+          "sha256": "d0d21e9eb61f51ba4931fc1c76b0036990e193760eedf328042c0d90d94d8e86",
+          "counts": [
+            21,
+            23,
+            32,
+            33
+          ],
+          "elapsed_seconds": 3.69,
+          "run": {
+            "prompt_used": 305,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 375,
+            "end_reason": "next_bar_boundary",
+            "density_cap": 33,
+            "cap_boundaries": 1
+          },
+          "acceptance": "passed"
+        }
+      },
+      "free_bar_cap": 33
+    },
+    {
+      "name": "ultros",
+      "seed": 2026,
+      "prompt_bars": 4,
+      "seam_tick": 7680,
+      "end_tick": 15360,
+      "bpm": 175.00007291669704,
+      "ppq": 480,
+      "bar_ticks": 1920,
+      "prompt_counts": [
+        21,
+        23
+      ],
+      "conditions": {
+        "segmented_uncapped": {
+          "midi": "ultros.2026.segmented_uncapped.mid",
+          "sha256": "085494b792b4ee1f096fa01f2eaf3820907bd3ce29425f5aa2c308a10171d3ea",
+          "counts": [
+            21,
+            23,
+            31,
+            17
+          ],
+          "elapsed_seconds": 3.073,
+          "run": {
+            "prompt_used": 305,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 320,
+            "end_reason": "next_bar_boundary",
+            "density_cap": null,
+            "cap_boundaries": 0
+          },
+          "acceptance": "passed"
+        },
+        "segmented_capped": {
+          "midi": "ultros.2026.segmented_capped.mid",
+          "sha256": "085494b792b4ee1f096fa01f2eaf3820907bd3ce29425f5aa2c308a10171d3ea",
+          "counts": [
+            21,
+            23,
+            31,
+            17
+          ],
+          "elapsed_seconds": 3.764,
+          "run": {
+            "prompt_used": 305,
+            "prompt_dropped": 0,
+            "prefix_bars": 2,
+            "output_bars": 4,
+            "generated_tokens": 320,
+            "end_reason": "next_bar_boundary",
+            "density_cap": 33,
+            "cap_boundaries": 0
+          },
+          "acceptance": "passed"
+        }
+      },
+      "free_bar_cap": 33
+    }
+  ],
+  "failures": [],
+  "elapsed_seconds": 27.653
+}
