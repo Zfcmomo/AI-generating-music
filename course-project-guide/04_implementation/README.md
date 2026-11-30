@@ -36,9 +36,10 @@ $demoMIDI = Get-ChildItem reports/course_smoke -File -Filter '*.mid' | Select-Ob
 
 ## 3. 复跑课程模型
 
-先按 [数据指南](../02_data/README.md) 在当前 PowerShell 窗口处理目标语料并保留 `$targetMidi` 变量，把目标语料写到 `data/processed`，并复核 **92 首、74/9/9、206 token**。课设 checkpoint 已放在相对路径 `runs/scratch_92/checkpoints/best.pt` 与 `runs/ft_maestro/checkpoints/best.pt`。以下各条输出用新目录。
+先按 [数据指南](../02_data/README.md) 在当前 PowerShell 窗口处理目标语料并保留 `$targetMidi` 变量，把目标语料写到 `data/processed`，并复核 **92 首、74/9/9、206 token**。从 GitHub 检出后先用下方还原命令组合权重分块并校验 SHA-256。本地整理版已有完整权重，命令会校验现有文件。还原后的 checkpoint 位于 `runs/scratch_92/checkpoints/best.pt` 与 `runs/ft_maestro/checkpoints/best.pt`。以下各条输出用新目录。
 
 ```powershell
+python scripts/restore_checkpoints.py
 Get-FileHash -Algorithm SHA256 runs/scratch_92/checkpoints/best.pt, runs/ft_maestro/checkpoints/best.pt
 python scripts/generate_groups.py --checkpoint runs/ft_maestro/checkpoints/best.pt --out reports/recheck_ft --condition free,skeleton --n 9 --seed 1337 --temperature 1.0 --top-p 0.95 --top-k 40 --repetition-penalty 1.05 --repetition-window 64
 python scripts/generate_groups.py --checkpoint runs/scratch_92/checkpoints/best.pt --out reports/recheck_scratch --condition free,skeleton --n 9 --seed 1337 --temperature 1.0 --top-p 0.95 --top-k 40 --repetition-penalty 1.05 --repetition-window 64

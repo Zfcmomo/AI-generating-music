@@ -38,4 +38,4 @@ Set-Location .\AI-generating-music-course\course-project-guide
 
 ## 文件配置
 
-可运行代码、配置、测试、公开采样音源和两份 v4 权重在 [04_implementation/project](04_implementation/project/)。本目录内另有自行构造 MIDI 的短训练音频，可离线播放。目标语料已经位于完整仓库的原数据目录，可通过数据指南重建；MAESTRO 从官网获取。本包的历史听评收录实验记录、指标及映射，课堂原曲和旧版音频从组内原工作区取用或本地重建。历史证据保留其当时的环境与路径表述，执行以各节 README 的新路径为准。另有 [独立检出验证记录](04_implementation/VERIFICATION.md)。
+可运行代码、配置、测试、公开采样音源和两份 v4 权重在 [04_implementation/project](04_implementation/project/)。GitHub 版克隆后，从该目录运行 `python scripts/restore_checkpoints.py`，即可还原并逐份校验完整权重。本地整理版已放好两份完整文件。本目录内另有自行构造 MIDI 的短训练音频，可离线播放。目标语料已经位于完整仓库的原数据目录，可通过数据指南重建；MAESTRO 从官网获取。本包的历史听评收录实验记录、指标及映射，课堂原曲和旧版音频从组内原工作区取用或本地重建。历史证据保留其当时的环境与路径表述，执行以各节 README 的新路径为准。另有 [独立检出验证记录](04_implementation/VERIFICATION.md)。

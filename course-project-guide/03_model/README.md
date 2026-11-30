@@ -33,7 +33,7 @@
 
 ### 在自己的数据上复跑训练机制
 
-先用十首程序合成 MIDI 验证数据准备、训练、载入和生成能连通。合成数据的 checkpoint、损失和听感单独记录。课程包提供 v4 从零、微调两份权重，也可以用它们在同一份合成前奏上做本地离线播放。 [实现指南](../04_implementation/README.md)
+先用十首程序合成 MIDI 验证数据准备、训练、载入和生成能连通。合成数据的 checkpoint、损失和听感单独记录。课程包提供 v4 从零、微调两份权重。GitHub 检出后先从 `04_implementation/project` 运行 `python scripts/restore_checkpoints.py`，再用这两份权重做本地推理。 [实现指南](../04_implementation/README.md)
 
 从 `04_implementation/project` 运行。先按 [数据指南](../02_data/README.md) 生成 `data/processed` 与 `data/processed_maestro`，再执行下列检查和训练。示例写到新输出目录。
 

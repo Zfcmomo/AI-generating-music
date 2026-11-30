@@ -84,6 +84,8 @@ foreach ($runName in 'ft_maestro','scratch_92') {
 以下命令以新目录保留复验结果。两权重在同样曲目和采样参数下各跑自由与骨架解码。重新生成用于核对协议、结果和失败记录。硬件或 PyTorch 版本有差异时应记录环境，将新输出与冻结版并列展示。
 
 ```powershell
+python scripts/restore_checkpoints.py
+if ($LASTEXITCODE -ne 0) { throw 'v4 checkpoint 还原失败' }
 $v4Recheck = "reports/course_v4_recheck_$(Get-Date -Format yyyyMMdd_HHmmss)"
 $sampling = @('--data','data/processed','--condition','free,skeleton','--n','9','--seed','1337',
               '--temperature','1.0','--top-p','0.95','--top-k','40',
