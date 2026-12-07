@@ -76,3 +76,12 @@ Cloudflare Worker 在境内提交不了，已换成**华为云 OBS 直传**，�
   可检验的解释：MAESTRO 的 `Bar` 是「2 秒一块」（RESULTS §7.1），与目标语料的小节语义不同；
   换语义正确的语料预训练能否改善，本项目未做该对照。
 - 已知失败案例（保留）：`ff8-lfp` 骨架近乎空白，自由续写跳到 8 倍密度。
+
+## 206 词表单因素移调增广对照（2026-12-07，ModelArts T4）
+
+- **目的**：把图 2(b) 从历史 238 词表探索对照升级为同一份 206 词表 REMI 数据、只改 `data.transpose_aug` 的干净单因素对照。
+- **设置**：`configs/remi_small.yaml`，seed=1337，max_steps=800，eval_every=100，patience=20，batch=16；唯一变量 `transpose_aug` = 0 / 6。
+- **结果**：无增广 best_val_nll **1.5165** @ step 400（15.3 ep）；±6 半音增广 **1.4009** @ step 700（26.8 ep，同第 400 步 1.4981 vs 1.5165）。
+- **校验**：两个 `config.json` 逐字段比对，68 个字段中仅 `data.transpose_aug` 与 `run.out_dir` 不同 → 对照干净。
+- **产物**：轻量日志与曲线已归档至 `course-project-guide/05_tuning/evidence/runs/course_aug0` 与 `course_aug6`；本地原始包 `deploy/aug_ablation_results_20261207_200520.tar.gz`（未入库）。
+- **复现**：`bash deploy/run_aug_ablation.sh`；重画全部 5 张汇报图只需 `python scripts/make_presentation_figures.py`（自动读取已归档日志）。
