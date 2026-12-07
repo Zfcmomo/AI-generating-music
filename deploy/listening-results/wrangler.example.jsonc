@@ -1,0 +1,8 @@
+{
+  "name": "music-listening-results",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-17",
+  "workers_dev": true,
+  "vars": {"ALLOWED_ORIGIN": "https://zfcmomo.github.io"},
+  "d1_databases": [{"binding": "DB", "database_name": "music-listening-results", "database_id": "REPLACE_AFTER_CREATE"}]
+}

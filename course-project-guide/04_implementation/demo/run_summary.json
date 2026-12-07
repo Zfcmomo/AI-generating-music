@@ -1,0 +1,15 @@
+{
+  "device": "cpu",
+  "params": 120000,
+  "steps": 8,
+  "best_val_nll": 4.995019435882568,
+  "best_step": 8,
+  "train_windows": 139,
+  "val_windows": 8,
+  "peak_mem_mb": 0,
+  "elapsed_sec": 2.5,
+  "tokens_seen": 4096,
+  "tokenizer": "remi",
+  "vocab_size": 206,
+  "n_pieces": 10
+}

@@ -1,0 +1,49 @@
+MIT License
+
+Copyright (c) 2026 AI-generating-music contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Third-Party Assets & Dataset Notice
+===================================
+
+This MIT License applies to the source code and documentation in this
+repository. It does not grant any rights to the third-party assets or
+datasets described below, which remain subject to their own terms.
+
+1. Classical Piano MIDI corpus
+   `Classical Piano Midi Music/midi_songs/` contains 92 game/VGM piano MIDI
+   arrangements sourced from a public educational dataset mirror
+   (`Skuldur/Classical-Piano-Composer`). These files are included strictly for
+   academic coursework and non-commercial research. Copyright in the
+   underlying musical compositions remains with their respective rights
+   holders. No commercial use or redistribution of these MIDI files is
+   intended or permitted by this notice.
+
+2. SoundFont
+   `assets/soundfonts/florestan-subset.sf2` follows its upstream license,
+   which is documented in `assets/soundfonts/README.md`. Refer to that file
+   for provenance, file identity, and license details.
+
+3. MAESTRO dataset
+   MAESTRO v3.0.0 is NOT bundled in this repository. It is distributed by
+   Magenta/Google under the Creative Commons Attribution-NonCommercial-
+   ShareAlike 4.0 International (CC BY-NC-SA 4.0) license. Users who download
+   or use MAESTRO must comply with that license and with the terms published
+   by Magenta/Google.

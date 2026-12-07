@@ -1,0 +1,968 @@
+{
+  "generation_code_hash": "b1b4cff04391",
+  "summary": [
+    {
+      "group": "ft/free",
+      "passed": 9,
+      "n": 9,
+      "mean_notes_per_bar": 14.57931697931698,
+      "median_seam_abs_log2": 0.6918777046376682,
+      "seam_density_decreases": [
+        "Eternal_Harvest",
+        "FF3_Third_Phase_Final_(Piano)"
+      ]
+    },
+    {
+      "group": "ft/skeleton",
+      "passed": 9,
+      "n": 9,
+      "mean_notes_per_bar": 10.602741702741703,
+      "median_seam_abs_log2": 0.0,
+      "seam_density_decreases": []
+    },
+    {
+      "group": "scratch/free",
+      "passed": 9,
+      "n": 9,
+      "mean_notes_per_bar": 9.637493987493988,
+      "median_seam_abs_log2": 0.5849625007211562,
+      "seam_density_decreases": [
+        "Eternal_Harvest",
+        "FF3_Third_Phase_Final_(Piano)",
+        "ff4-fight1",
+        "great_war",
+        "sobf"
+      ]
+    },
+    {
+      "group": "scratch/skeleton",
+      "passed": 9,
+      "n": 9,
+      "mean_notes_per_bar": 10.602741702741703,
+      "median_seam_abs_log2": 0.0,
+      "seam_density_decreases": []
+    }
+  ],
+  "pieces": [
+    {
+      "group": "ft/free",
+      "name": "0fithos",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 18.90909090909091,
+      "seam_density_ratio": 2.0625,
+      "seam_abs_log2_ratio": 1.0443941193584534
+    },
+    {
+      "group": "ft/free",
+      "name": "Eternal_Harvest",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 19.75,
+      "seam_density_ratio": 0.6904761904761905,
+      "seam_abs_log2_ratio": 0.5343364276511882
+    },
+    {
+      "group": "ft/free",
+      "name": "FF3_Third_Phase_Final_(Piano)",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 10.833333333333334,
+      "seam_density_ratio": 0.45714285714285713,
+      "seam_abs_log2_ratio": 1.1292830169449666
+    },
+    {
+      "group": "ft/free",
+      "name": "ff4-fight1",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 20.0,
+      "seam_density_ratio": 1.2285714285714286,
+      "seam_abs_log2_ratio": 0.2969817377571316
+    },
+    {
+      "group": "ft/free",
+      "name": "ff4_piano_collections-main_theme",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 7.571428571428571,
+      "seam_density_ratio": 1.0625,
+      "seam_abs_log2_ratio": 0.0874628412503394
+    },
+    {
+      "group": "ft/free",
+      "name": "ff8-lfp",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 11.0,
+      "seam_density_ratio": 8.0,
+      "seam_abs_log2_ratio": 3.0
+    },
+    {
+      "group": "ft/free",
+      "name": "great_war",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 10.6,
+      "seam_density_ratio": 1.6153846153846154,
+      "seam_abs_log2_ratio": 0.6918777046376682
+    },
+    {
+      "group": "ft/free",
+      "name": "sandy",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 19.8,
+      "seam_density_ratio": 6.4,
+      "seam_abs_log2_ratio": 2.678071905112638
+    },
+    {
+      "group": "ft/free",
+      "name": "sobf",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 12.75,
+      "seam_density_ratio": 1.04,
+      "seam_abs_log2_ratio": 0.056583528366367514
+    },
+    {
+      "group": "ft/skeleton",
+      "name": "0fithos",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 8.181818181818182,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "ft/skeleton",
+      "name": "Eternal_Harvest",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 21.0,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "ft/skeleton",
+      "name": "FF3_Third_Phase_Final_(Piano)",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 17.5,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "ft/skeleton",
+      "name": "ff4-fight1",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 17.5,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "ft/skeleton",
+      "name": "ff4_piano_collections-main_theme",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 8.0,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "ft/skeleton",
+      "name": "ff8-lfp",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 1.1428571428571428,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "ft/skeleton",
+      "name": "great_war",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 7.0,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "ft/skeleton",
+      "name": "sandy",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 2.6,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "ft/skeleton",
+      "name": "sobf",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 12.5,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "scratch/free",
+      "name": "0fithos",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 15.363636363636363,
+      "seam_density_ratio": 1.5,
+      "seam_abs_log2_ratio": 0.5849625007211562
+    },
+    {
+      "group": "scratch/free",
+      "name": "Eternal_Harvest",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 11.5,
+      "seam_density_ratio": 0.6428571428571429,
+      "seam_abs_log2_ratio": 0.6374299206152917
+    },
+    {
+      "group": "scratch/free",
+      "name": "FF3_Third_Phase_Final_(Piano)",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 9.666666666666666,
+      "seam_density_ratio": 0.7142857142857143,
+      "seam_abs_log2_ratio": 0.4854268271702417
+    },
+    {
+      "group": "scratch/free",
+      "name": "ff4-fight1",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 8.75,
+      "seam_density_ratio": 0.4,
+      "seam_abs_log2_ratio": 1.3219280948873622
+    },
+    {
+      "group": "scratch/free",
+      "name": "ff4_piano_collections-main_theme",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 11.857142857142858,
+      "seam_density_ratio": 1.3125,
+      "seam_abs_log2_ratio": 0.3923174227787603
+    },
+    {
+      "group": "scratch/free",
+      "name": "ff8-lfp",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 6.0,
+      "seam_density_ratio": 6.0,
+      "seam_abs_log2_ratio": 2.584962500721156
+    },
+    {
+      "group": "scratch/free",
+      "name": "great_war",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 8.8,
+      "seam_density_ratio": 0.6923076923076923,
+      "seam_abs_log2_ratio": 0.5305147166987799
+    },
+    {
+      "group": "scratch/free",
+      "name": "sandy",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 6.8,
+      "seam_density_ratio": 1.8,
+      "seam_abs_log2_ratio": 0.8479969065549501
+    },
+    {
+      "group": "scratch/free",
+      "name": "sobf",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true
+      },
+      "notes_per_bar": 8.0,
+      "seam_density_ratio": 0.72,
+      "seam_abs_log2_ratio": 0.47393118833241243
+    },
+    {
+      "group": "scratch/skeleton",
+      "name": "0fithos",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 8.181818181818182,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "scratch/skeleton",
+      "name": "Eternal_Harvest",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 21.0,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "scratch/skeleton",
+      "name": "FF3_Third_Phase_Final_(Piano)",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 17.5,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "scratch/skeleton",
+      "name": "ff4-fight1",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 17.5,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "scratch/skeleton",
+      "name": "ff4_piano_collections-main_theme",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 8.0,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "scratch/skeleton",
+      "name": "ff8-lfp",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 1.1428571428571428,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "scratch/skeleton",
+      "name": "great_war",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 7.0,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "scratch/skeleton",
+      "name": "sandy",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 2.6,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    },
+    {
+      "group": "scratch/skeleton",
+      "name": "sobf",
+      "checks": {
+        "code_hash_current": true,
+        "prompt_tokens_exact": true,
+        "first_generated_is_bar": true,
+        "seam_is_prompt_boundary": true,
+        "full_decode_equals_assembled": true,
+        "midi_equals_full_decode": true,
+        "window_is_integer_bars": true,
+        "cover": true,
+        "plan_source_exact": true,
+        "rhythm_equals_plan": true
+      },
+      "notes_per_bar": 12.5,
+      "seam_density_ratio": 1.0,
+      "seam_abs_log2_ratio": 0.0
+    }
+  ],
+  "audio": [
+    {
+      "trial": "s11",
+      "name": "0fithos",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 12.0
+    },
+    {
+      "trial": "s12",
+      "name": "Eternal_Harvest",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 7.5,
+      "actual_continuation_seconds": 12.0
+    },
+    {
+      "trial": "s13",
+      "name": "FF3_Third_Phase_Final_(Piano)",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.612903225806452
+    },
+    {
+      "trial": "s14",
+      "name": "ff4-fight1",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 7.0588235294117645,
+      "actual_continuation_seconds": 11.294117647058822
+    },
+    {
+      "trial": "s15",
+      "name": "ff4_piano_collections-main_theme",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 10.838709677419352
+    },
+    {
+      "trial": "s16",
+      "name": "ff8-lfp",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.2
+    },
+    {
+      "trial": "s17",
+      "name": "great_war",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.320754716981131
+    },
+    {
+      "trial": "s18",
+      "name": "sandy",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.25
+    },
+    {
+      "trial": "s19",
+      "name": "sobf",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 10.322580645161288
+    },
+    {
+      "trial": "s21",
+      "name": "0fithos",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 12.0
+    },
+    {
+      "trial": "s22",
+      "name": "Eternal_Harvest",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 7.5,
+      "actual_continuation_seconds": 12.0
+    },
+    {
+      "trial": "s23",
+      "name": "FF3_Third_Phase_Final_(Piano)",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.612903225806452
+    },
+    {
+      "trial": "s24",
+      "name": "ff4-fight1",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 7.0588235294117645,
+      "actual_continuation_seconds": 11.294117647058822
+    },
+    {
+      "trial": "s25",
+      "name": "ff4_piano_collections-main_theme",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 10.838709677419352
+    },
+    {
+      "trial": "s26",
+      "name": "ff8-lfp",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.2
+    },
+    {
+      "trial": "s27",
+      "name": "great_war",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.320754716981131
+    },
+    {
+      "trial": "s28",
+      "name": "sandy",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.25
+    },
+    {
+      "trial": "s29",
+      "name": "sobf",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 10.322580645161288
+    },
+    {
+      "trial": "s31",
+      "name": "0fithos",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 12.0
+    },
+    {
+      "trial": "s32",
+      "name": "Eternal_Harvest",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 7.5,
+      "actual_continuation_seconds": 12.0
+    },
+    {
+      "trial": "s33",
+      "name": "FF3_Third_Phase_Final_(Piano)",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.612903225806452
+    },
+    {
+      "trial": "s34",
+      "name": "ff4-fight1",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 7.0588235294117645,
+      "actual_continuation_seconds": 11.294117647058822
+    },
+    {
+      "trial": "s35",
+      "name": "ff4_piano_collections-main_theme",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 10.838709677419352
+    },
+    {
+      "trial": "s36",
+      "name": "ff8-lfp",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.2
+    },
+    {
+      "trial": "s37",
+      "name": "great_war",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.320754716981131
+    },
+    {
+      "trial": "s38",
+      "name": "sandy",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 11.25
+    },
+    {
+      "trial": "s39",
+      "name": "sobf",
+      "common_prefix_pcm_equal": true,
+      "pair_equal_frames": true,
+      "window_frames_correct": true,
+      "metadata_seam_correct": true,
+      "actual_prefix_seconds": 8,
+      "actual_continuation_seconds": 10.322580645161288
+    }
+  ]
+}

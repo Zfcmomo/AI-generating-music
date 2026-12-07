@@ -1,0 +1,39 @@
+# CPU-only example for the synthetic MIDI fixture.
+run:
+  seed: 1337
+  device: cpu
+  out_dir: runs/course_smoke
+  notes: "Synthetic pipeline smoke test, not a trained course result"
+data:
+  midi_dir: data/demo_raw
+  processed_dir: data/demo_processed
+  steps_per_beat: 4
+  ppq: 480
+  seq_len: 128
+  stride: 64
+  min_piece_tokens: 64
+tokenizer:
+  name: remi
+  use_tempo: false
+  use_timesig: true
+  use_velocity: true
+  max_duration: 64
+  max_positions: 32
+model:
+  n_layers: 2
+  n_heads: 4
+  d_model: 64
+  max_seq_len: 128
+train:
+  batch_size: 4
+  lr: 0.0003
+  warmup_steps: 2
+  max_steps: 8
+  eval_every: 4
+  eval_batches: 2
+  save_every: 8
+  patience: 3
+  num_workers: 0
+  amp: false
+sampling:
+  max_new_tokens: 64

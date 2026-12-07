@@ -1,0 +1,272 @@
+[
+ {
+  "trial": "s11",
+  "name": "0fithos",
+  "len_a": 20.0,
+  "len_b": 20.0,
+  "seam": 8.0,
+  "window": 12.0,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s12",
+  "name": "Eternal_Harvest",
+  "len_a": 19.5,
+  "len_b": 19.5,
+  "seam": 7.5,
+  "window": 12.0,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s13",
+  "name": "FF3_Third_Phase_Final_(Piano)",
+  "len_a": 19.613,
+  "len_b": 19.613,
+  "seam": 8.0,
+  "window": 11.613,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s14",
+  "name": "ff4-fight1",
+  "len_a": 18.353,
+  "len_b": 18.353,
+  "seam": 7.059,
+  "window": 11.294,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": -0.0
+ },
+ {
+  "trial": "s15",
+  "name": "ff4_piano_collections-main_theme",
+  "len_a": 18.839,
+  "len_b": 18.839,
+  "seam": 8.0,
+  "window": 10.839,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s16",
+  "name": "ff8-lfp",
+  "len_a": 19.2,
+  "len_b": 19.2,
+  "seam": 8.0,
+  "window": 11.2,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s17",
+  "name": "great_war",
+  "len_a": 19.321,
+  "len_b": 19.321,
+  "seam": 8.0,
+  "window": 11.321,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s18",
+  "name": "sandy",
+  "len_a": 19.25,
+  "len_b": 19.25,
+  "seam": 8.0,
+  "window": 11.25,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s19",
+  "name": "sobf",
+  "len_a": 18.323,
+  "len_b": 18.323,
+  "seam": 8.0,
+  "window": 10.323,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s21",
+  "name": "0fithos",
+  "len_a": 20.0,
+  "len_b": 20.0,
+  "seam": 8.0,
+  "window": 12.0,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s22",
+  "name": "Eternal_Harvest",
+  "len_a": 19.5,
+  "len_b": 19.5,
+  "seam": 7.5,
+  "window": 12.0,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s23",
+  "name": "FF3_Third_Phase_Final_(Piano)",
+  "len_a": 19.613,
+  "len_b": 19.613,
+  "seam": 8.0,
+  "window": 11.613,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s24",
+  "name": "ff4-fight1",
+  "len_a": 18.353,
+  "len_b": 18.353,
+  "seam": 7.059,
+  "window": 11.294,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s25",
+  "name": "ff4_piano_collections-main_theme",
+  "len_a": 18.839,
+  "len_b": 18.839,
+  "seam": 8.0,
+  "window": 10.839,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s26",
+  "name": "ff8-lfp",
+  "len_a": 19.2,
+  "len_b": 19.2,
+  "seam": 8.0,
+  "window": 11.2,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s27",
+  "name": "great_war",
+  "len_a": 19.321,
+  "len_b": 19.321,
+  "seam": 8.0,
+  "window": 11.321,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s28",
+  "name": "sandy",
+  "len_a": 19.25,
+  "len_b": 19.25,
+  "seam": 8.0,
+  "window": 11.25,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s29",
+  "name": "sobf",
+  "len_a": 18.323,
+  "len_b": 18.323,
+  "seam": 8.0,
+  "window": 10.323,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s31",
+  "name": "0fithos",
+  "len_a": 20.0,
+  "len_b": 20.0,
+  "seam": 8.0,
+  "window": 12.0,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s32",
+  "name": "Eternal_Harvest",
+  "len_a": 19.5,
+  "len_b": 19.5,
+  "seam": 7.5,
+  "window": 12.0,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s33",
+  "name": "FF3_Third_Phase_Final_(Piano)",
+  "len_a": 19.613,
+  "len_b": 19.613,
+  "seam": 8.0,
+  "window": 11.613,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s34",
+  "name": "ff4-fight1",
+  "len_a": 18.353,
+  "len_b": 18.353,
+  "seam": 7.059,
+  "window": 11.294,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s35",
+  "name": "ff4_piano_collections-main_theme",
+  "len_a": 18.839,
+  "len_b": 18.839,
+  "seam": 8.0,
+  "window": 10.839,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s36",
+  "name": "ff8-lfp",
+  "len_a": 19.2,
+  "len_b": 19.2,
+  "seam": 8.0,
+  "window": 11.2,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s37",
+  "name": "great_war",
+  "len_a": 19.321,
+  "len_b": 19.321,
+  "seam": 8.0,
+  "window": 11.321,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s38",
+  "name": "sandy",
+  "len_a": 19.25,
+  "len_b": 19.25,
+  "seam": 8.0,
+  "window": 11.25,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ },
+ {
+  "trial": "s39",
+  "name": "sobf",
+  "len_a": 18.323,
+  "len_b": 18.323,
+  "seam": 8.0,
+  "window": 10.323,
+  "pre_diff_max": 0.0,
+  "pre_rms_db": 0.0
+ }
+]

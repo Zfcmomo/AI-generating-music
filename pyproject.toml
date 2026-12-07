@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "musicgen"
+version = "0.4.0"
+description = "Event-stream Transformer (REMI) for symbolic piano continuation"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+dependencies = [
+    "torch>=2.0",
+    "numpy>=1.23",
+    "PyYAML>=6.0",
+    "matplotlib>=3.5",
+]
+
+[project.optional-dependencies]
+audio = ["tinysoundfont==0.3.7"]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

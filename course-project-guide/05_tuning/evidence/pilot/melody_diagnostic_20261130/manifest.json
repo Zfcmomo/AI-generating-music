@@ -1,0 +1,119 @@
+{
+  "kind": "human review prerequisite, not melody extraction accuracy or musical-quality evidence",
+  "algorithm": "highest new onset unless a higher note is held; clip overlaps, preserve rests",
+  "soundfont_sha256": "1d890349a4bf0ae8d932000f0157633c03b81e127e479e069238ff382db44a32",
+  "code_sha256": {
+    "src/musicgen/melody.py": "7835ae08f2a6faf0566c3a84f68e864be2d3f59354c8b9b48eb387b2b5b6f4a0",
+    "scripts/inspect_melody_candidates.py": "dda383b5de4f09e4db739444b97b1c84edeca57f5fa8e3bc5594a70eca05b56e",
+    "src/musicgen/piano_audio.py": "9a7085a4b1c5c74f7fb88ea9c3ac1087b7012804c4d1b3ddefb4727d5d7e832d"
+  },
+  "records": [
+    {
+      "name": "ff6shap",
+      "prompt_notes": 26,
+      "candidate_notes": 14,
+      "source_midi_sha256": "ca128b11007aef30821d8cb12cec9b02846661eeecfbc76946056446f4f24120",
+      "raw_track_count": 10,
+      "raw_channels": [
+        0
+      ],
+      "candidate_jumps_over_octave": [],
+      "review_status": "pending_human_review",
+      "uses_reference_continuation": false
+    },
+    {
+      "name": "ff7themep",
+      "prompt_notes": 41,
+      "candidate_notes": 11,
+      "source_midi_sha256": "cfe8581062a27e4033f7b14c4c406da4bac257046d6273707bf83199884aa847",
+      "raw_track_count": 6,
+      "raw_channels": [
+        0
+      ],
+      "candidate_jumps_over_octave": [
+        {
+          "from_index": 6,
+          "to_index": 7,
+          "semitones": -33
+        },
+        {
+          "from_index": 8,
+          "to_index": 9,
+          "semitones": 17
+        }
+      ],
+      "review_status": "pending_human_review",
+      "uses_reference_continuation": false
+    },
+    {
+      "name": "ultros",
+      "prompt_notes": 88,
+      "candidate_notes": 34,
+      "source_midi_sha256": "ad88c6bc65cb47630f6e40b344735748a2303b992243136bb0f8e20a9a139655",
+      "raw_track_count": 3,
+      "raw_channels": [
+        0,
+        1
+      ],
+      "candidate_jumps_over_octave": [
+        {
+          "from_index": 1,
+          "to_index": 2,
+          "semitones": 18
+        },
+        {
+          "from_index": 2,
+          "to_index": 3,
+          "semitones": -24
+        },
+        {
+          "from_index": 3,
+          "to_index": 4,
+          "semitones": 24
+        },
+        {
+          "from_index": 4,
+          "to_index": 5,
+          "semitones": -22
+        },
+        {
+          "from_index": 5,
+          "to_index": 6,
+          "semitones": 22
+        },
+        {
+          "from_index": 6,
+          "to_index": 7,
+          "semitones": -17
+        },
+        {
+          "from_index": 7,
+          "to_index": 8,
+          "semitones": 17
+        },
+        {
+          "from_index": 8,
+          "to_index": 9,
+          "semitones": -18
+        },
+        {
+          "from_index": 9,
+          "to_index": 10,
+          "semitones": 18
+        },
+        {
+          "from_index": 10,
+          "to_index": 11,
+          "semitones": -17
+        },
+        {
+          "from_index": 11,
+          "to_index": 12,
+          "semitones": 17
+        }
+      ],
+      "review_status": "pending_human_review",
+      "uses_reference_continuation": false
+    }
+  ]
+}

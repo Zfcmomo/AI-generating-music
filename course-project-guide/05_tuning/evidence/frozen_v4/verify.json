@@ -1,0 +1,4159 @@
+{
+  "failures": 0,
+  "groups": {
+    "reports\\groups\\ft\\free": {
+      "condition": "free",
+      "window_seconds": 12.0,
+      "header": {
+        "checkpoint_sha256_12": true,
+        "code_hash": true,
+        "sampling_temperature": true,
+        "sampling_top_p": true,
+        "sampling_repetition": true,
+        "torch_version": true
+      },
+      "reports": [
+        {
+          "name": "0fithos",
+          "file": "reports\\groups\\ft\\free\\0fithos.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 302,
+          "duplicates": 0,
+          "exposure_seconds": 14.182,
+          "ok": true
+        },
+        {
+          "name": "Eternal_Harvest",
+          "file": "reports\\groups\\ft\\free\\Eternal_Harvest.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 289,
+          "duplicates": 0,
+          "exposure_seconds": 15.188,
+          "ok": true
+        },
+        {
+          "name": "FF3_Third_Phase_Final_(Piano)",
+          "file": "reports\\groups\\ft\\free\\FF3_Third_Phase_Final_(Piano).mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 269,
+          "duplicates": 0,
+          "exposure_seconds": 31.815,
+          "ok": true
+        },
+        {
+          "name": "ff4-fight1",
+          "file": "reports\\groups\\ft\\free\\ff4-fight1.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 282,
+          "duplicates": 0,
+          "exposure_seconds": 15.706,
+          "ok": true
+        },
+        {
+          "name": "ff4_piano_collections-main_theme",
+          "file": "reports\\groups\\ft\\free\\ff4_piano_collections-main_theme.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 252,
+          "duplicates": 0,
+          "exposure_seconds": 37.161,
+          "ok": true
+        },
+        {
+          "name": "ff8-lfp",
+          "file": "reports\\groups\\ft\\free\\ff8-lfp.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 281,
+          "duplicates": 0,
+          "exposure_seconds": 32.0,
+          "ok": true
+        },
+        {
+          "name": "great_war",
+          "file": "reports\\groups\\ft\\free\\great_war.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 282,
+          "duplicates": 0,
+          "exposure_seconds": 42.17,
+          "ok": true
+        },
+        {
+          "name": "sandy",
+          "file": "reports\\groups\\ft\\free\\sandy.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 288,
+          "duplicates": 0,
+          "exposure_seconds": 29.25,
+          "ok": true
+        },
+        {
+          "name": "sobf",
+          "file": "reports\\groups\\ft\\free\\sobf.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 279,
+          "duplicates": 0,
+          "exposure_seconds": 41.29,
+          "ok": true
+        }
+      ]
+    },
+    "reports\\groups\\ft\\skeleton": {
+      "condition": "skeleton",
+      "window_seconds": 12.0,
+      "header": {
+        "checkpoint_sha256_12": true,
+        "code_hash": true,
+        "sampling_temperature": true,
+        "sampling_top_p": true,
+        "sampling_repetition": true,
+        "torch_version": true
+      },
+      "reports": [
+        {
+          "name": "0fithos",
+          "file": "reports\\groups\\ft\\skeleton\\0fithos.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 144,
+          "duplicates": 0,
+          "exposure_seconds": 13.091,
+          "expected_notes": 96,
+          "actual_notes": 96,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    3,
+                    3,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    3,
+                    3,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "Eternal_Harvest",
+          "file": "reports\\groups\\ft\\skeleton\\Eternal_Harvest.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 272,
+          "duplicates": 0,
+          "exposure_seconds": 13.5,
+          "expected_notes": 186,
+          "actual_notes": 186,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  16,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  18,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  20,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  22,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  16,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  18,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  20,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  22,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  16,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  18,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  20,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  22,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  16,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  18,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  20,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  22,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "FF3_Third_Phase_Final_(Piano)",
+          "file": "reports\\groups\\ft\\skeleton\\FF3_Third_Phase_Final_(Piano).mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 180,
+          "duplicates": 0,
+          "exposure_seconds": 13.548,
+          "expected_notes": 115,
+          "actual_notes": 115,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  5,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  9,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  11,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  5,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  9,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  11,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  13,
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  5,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  9,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  11,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  5,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  9,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  11,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  13,
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "ff4-fight1",
+          "file": "reports\\groups\\ft\\skeleton\\ff4-fight1.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 230,
+          "duplicates": 0,
+          "exposure_seconds": 12.706,
+          "expected_notes": 157,
+          "actual_notes": 157,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    2,
+                    3,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    1,
+                    1,
+                    2,
+                    31
+                  ]
+                ],
+                [
+                  1,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    7,
+                    7
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    2,
+                    3,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    1,
+                    1,
+                    2,
+                    31
+                  ]
+                ],
+                [
+                  1,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    7,
+                    7
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "ff4_piano_collections-main_theme",
+          "file": "reports\\groups\\ft\\skeleton\\ff4_piano_collections-main_theme.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 112,
+          "duplicates": 0,
+          "exposure_seconds": 12.387,
+          "expected_notes": 64,
+          "actual_notes": 64,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "ff8-lfp",
+          "file": "reports\\groups\\ft\\skeleton\\ff8-lfp.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 12,
+          "duplicates": 0,
+          "exposure_seconds": 12.4,
+          "expected_notes": 8,
+          "actual_notes": 8,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    6
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    20
+                  ]
+                ]
+              ],
+              []
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    6
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    20
+                  ]
+                ]
+              ],
+              []
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "great_war",
+          "file": "reports\\groups\\ft\\skeleton\\great_war.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 65,
+          "duplicates": 0,
+          "exposure_seconds": 13.443,
+          "expected_notes": 39,
+          "actual_notes": 39,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    3,
+                    7,
+                    15,
+                    15
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    7
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    15,
+                    15,
+                    15,
+                    15
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    3,
+                    7,
+                    15,
+                    15
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    7
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    15,
+                    15,
+                    15,
+                    15
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "sandy",
+          "file": "reports\\groups\\ft\\skeleton\\sandy.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 26,
+          "duplicates": 0,
+          "exposure_seconds": 13.312,
+          "expected_notes": 15,
+          "actual_notes": 15,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    5
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    7
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    5
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    7
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "sobf",
+          "file": "reports\\groups\\ft\\skeleton\\sobf.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 112,
+          "duplicates": 0,
+          "exposure_seconds": 12.903,
+          "expected_notes": 62,
+          "actual_notes": 62,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3,
+                    15
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3,
+                    15
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    "reports\\groups\\scratch\\free": {
+      "condition": "free",
+      "window_seconds": 12.0,
+      "header": {
+        "checkpoint_sha256_12": true,
+        "code_hash": true,
+        "sampling_temperature": true,
+        "sampling_top_p": true,
+        "sampling_repetition": true,
+        "torch_version": true
+      },
+      "reports": [
+        {
+          "name": "0fithos",
+          "file": "reports\\groups\\scratch\\free\\0fithos.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 304,
+          "duplicates": 0,
+          "exposure_seconds": 16.773,
+          "ok": true
+        },
+        {
+          "name": "Eternal_Harvest",
+          "file": "reports\\groups\\scratch\\free\\Eternal_Harvest.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 280,
+          "duplicates": 0,
+          "exposure_seconds": 22.75,
+          "ok": true
+        },
+        {
+          "name": "FF3_Third_Phase_Final_(Piano)",
+          "file": "reports\\groups\\scratch\\free\\FF3_Third_Phase_Final_(Piano).mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 283,
+          "duplicates": 0,
+          "exposure_seconds": 28.065,
+          "ok": true
+        },
+        {
+          "name": "ff4-fight1",
+          "file": "reports\\groups\\scratch\\free\\ff4-fight1.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 277,
+          "duplicates": 0,
+          "exposure_seconds": 31.324,
+          "ok": true
+        },
+        {
+          "name": "ff4_piano_collections-main_theme",
+          "file": "reports\\groups\\scratch\\free\\ff4_piano_collections-main_theme.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 281,
+          "duplicates": 0,
+          "exposure_seconds": 27.387,
+          "ok": true
+        },
+        {
+          "name": "ff8-lfp",
+          "file": "reports\\groups\\scratch\\free\\ff8-lfp.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 260,
+          "duplicates": 0,
+          "exposure_seconds": 41.4,
+          "ok": true
+        },
+        {
+          "name": "great_war",
+          "file": "reports\\groups\\scratch\\free\\great_war.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 289,
+          "duplicates": 0,
+          "exposure_seconds": 52.642,
+          "ok": true
+        },
+        {
+          "name": "sandy",
+          "file": "reports\\groups\\scratch\\free\\sandy.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 291,
+          "duplicates": 0,
+          "exposure_seconds": 57.562,
+          "ok": true
+        },
+        {
+          "name": "sobf",
+          "file": "reports\\groups\\scratch\\free\\sobf.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 275,
+          "duplicates": 0,
+          "exposure_seconds": 61.935,
+          "ok": true
+        }
+      ]
+    },
+    "reports\\groups\\scratch\\skeleton": {
+      "condition": "skeleton",
+      "window_seconds": 12.0,
+      "header": {
+        "checkpoint_sha256_12": true,
+        "code_hash": true,
+        "sampling_temperature": true,
+        "sampling_top_p": true,
+        "sampling_repetition": true,
+        "torch_version": true
+      },
+      "reports": [
+        {
+          "name": "0fithos",
+          "file": "reports\\groups\\scratch\\skeleton\\0fithos.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 144,
+          "duplicates": 0,
+          "exposure_seconds": 13.091,
+          "expected_notes": 96,
+          "actual_notes": 96,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    3,
+                    3,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    3,
+                    3,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "Eternal_Harvest",
+          "file": "reports\\groups\\scratch\\skeleton\\Eternal_Harvest.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 272,
+          "duplicates": 0,
+          "exposure_seconds": 13.5,
+          "expected_notes": 186,
+          "actual_notes": 186,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  16,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  18,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  20,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  22,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  16,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  18,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  20,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  22,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  16,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  18,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  20,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  22,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  16,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  18,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  20,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  22,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "FF3_Third_Phase_Final_(Piano)",
+          "file": "reports\\groups\\scratch\\skeleton\\FF3_Third_Phase_Final_(Piano).mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 180,
+          "duplicates": 0,
+          "exposure_seconds": 13.548,
+          "expected_notes": 115,
+          "actual_notes": 115,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  5,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  9,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  11,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  5,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  9,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  11,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  13,
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  5,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  9,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  11,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  5,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  9,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  11,
+                  [
+                    1,
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  13,
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "ff4-fight1",
+          "file": "reports\\groups\\scratch\\skeleton\\ff4-fight1.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 230,
+          "duplicates": 0,
+          "exposure_seconds": 12.706,
+          "expected_notes": 157,
+          "actual_notes": 157,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    2,
+                    3,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    1,
+                    1,
+                    2,
+                    31
+                  ]
+                ],
+                [
+                  1,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    7,
+                    7
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    2,
+                    3,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    1,
+                    1,
+                    2,
+                    31
+                  ]
+                ],
+                [
+                  1,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2,
+                    7,
+                    7
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "ff4_piano_collections-main_theme",
+          "file": "reports\\groups\\scratch\\skeleton\\ff4_piano_collections-main_theme.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 112,
+          "duplicates": 0,
+          "exposure_seconds": 12.387,
+          "expected_notes": 64,
+          "actual_notes": 64,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "ff8-lfp",
+          "file": "reports\\groups\\scratch\\skeleton\\ff8-lfp.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 12,
+          "duplicates": 0,
+          "exposure_seconds": 12.4,
+          "expected_notes": 8,
+          "actual_notes": 8,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    6
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    20
+                  ]
+                ]
+              ],
+              []
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    6
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    20
+                  ]
+                ]
+              ],
+              []
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "great_war",
+          "file": "reports\\groups\\scratch\\skeleton\\great_war.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 65,
+          "duplicates": 0,
+          "exposure_seconds": 13.443,
+          "expected_notes": 39,
+          "actual_notes": 39,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    3,
+                    7,
+                    15,
+                    15
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    7
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    15,
+                    15,
+                    15,
+                    15
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    3,
+                    7,
+                    15,
+                    15
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    2,
+                    7
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    15,
+                    15,
+                    15,
+                    15
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "sandy",
+          "file": "reports\\groups\\scratch\\skeleton\\sandy.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 26,
+          "duplicates": 0,
+          "exposure_seconds": 13.312,
+          "expected_notes": 15,
+          "actual_notes": 15,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    5
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    7
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    5
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    7
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        },
+        {
+          "name": "sobf",
+          "file": "reports\\groups\\scratch\\skeleton\\sobf.mid",
+          "checks": {
+            "file_exists": true,
+            "has_notes": true,
+            "grid_aligned": true,
+            "no_duplicate_pitch": true,
+            "cover": true,
+            "no_lead_silence": true,
+            "full_decode_ok": true,
+            "midi_is_full_decode": true,
+            "prompt_tokens_match": true,
+            "rhythm_matches_plan": true,
+            "plan_source_ok": true,
+            "config_recorded": true
+          },
+          "notes": 112,
+          "duplicates": 0,
+          "exposure_seconds": 12.903,
+          "expected_notes": 62,
+          "actual_notes": 62,
+          "plan_source": {
+            "prompt_last_bars": [
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3,
+                    15
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ],
+            "plan_first_bars": [
+              [
+                [
+                  0,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    2,
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                [
+                  0,
+                  [
+                    3,
+                    15
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  6,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  8,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                [
+                  12,
+                  [
+                    3
+                  ]
+                ],
+                [
+                  14,
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              ]
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    "pair:scratch:ft": {
+      "shared": 9,
+      "plan_same": 9,
+      "rhythm_same": 9,
+      "ok": true
+    }
+  }
+}

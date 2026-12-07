@@ -1,0 +1,113 @@
+{
+  "build": "5971fd4f23",
+  "trials": [
+    {
+      "trial": "s11",
+      "piece": "0fithos",
+      "section": "自由续写 vs 节奏骨架",
+      "a_label": "自由续写",
+      "b_label": "节奏骨架",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "s12",
+      "piece": "Eternal_Harvest",
+      "section": "自由续写 vs 节奏骨架",
+      "a_label": "自由续写",
+      "b_label": "节奏骨架",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "s13",
+      "piece": "FF3_Third_Phase_Final_(Piano)",
+      "section": "自由续写 vs 节奏骨架",
+      "a_label": "自由续写",
+      "b_label": "节奏骨架",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "s14",
+      "piece": "ff4-fight1",
+      "section": "自由续写 vs 节奏骨架",
+      "a_label": "节奏骨架",
+      "b_label": "自由续写",
+      "a_side": "right",
+      "b_side": "left"
+    },
+    {
+      "trial": "s15",
+      "piece": "ff4_piano_collections-main_theme",
+      "section": "自由续写 vs 节奏骨架",
+      "a_label": "节奏骨架",
+      "b_label": "自由续写",
+      "a_side": "right",
+      "b_side": "left"
+    },
+    {
+      "trial": "s16",
+      "piece": "ff8-lfp",
+      "section": "自由续写 vs 节奏骨架",
+      "a_label": "节奏骨架",
+      "b_label": "自由续写",
+      "a_side": "right",
+      "b_side": "left"
+    },
+    {
+      "trial": "s21",
+      "piece": "0fithos",
+      "section": "从零+骨架 vs 预训练+骨架",
+      "a_label": "预训练+骨架",
+      "b_label": "从零+骨架",
+      "a_side": "right",
+      "b_side": "left"
+    },
+    {
+      "trial": "s22",
+      "piece": "Eternal_Harvest",
+      "section": "从零+骨架 vs 预训练+骨架",
+      "a_label": "从零+骨架",
+      "b_label": "预训练+骨架",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "s23",
+      "piece": "FF3_Third_Phase_Final_(Piano)",
+      "section": "从零+骨架 vs 预训练+骨架",
+      "a_label": "从零+骨架",
+      "b_label": "预训练+骨架",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "s24",
+      "piece": "ff4-fight1",
+      "section": "从零+骨架 vs 预训练+骨架",
+      "a_label": "预训练+骨架",
+      "b_label": "从零+骨架",
+      "a_side": "right",
+      "b_side": "left"
+    },
+    {
+      "trial": "s25",
+      "piece": "ff4_piano_collections-main_theme",
+      "section": "从零+骨架 vs 预训练+骨架",
+      "a_label": "预训练+骨架",
+      "b_label": "从零+骨架",
+      "a_side": "right",
+      "b_side": "left"
+    },
+    {
+      "trial": "s26",
+      "piece": "ff8-lfp",
+      "section": "从零+骨架 vs 预训练+骨架",
+      "a_label": "从零+骨架",
+      "b_label": "预训练+骨架",
+      "a_side": "left",
+      "b_side": "right"
+    }
+  ]
+}

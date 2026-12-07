@@ -1,0 +1,48 @@
+[
+  {
+    "name": "scratch_92",
+    "bytes": 32564721,
+    "sha256": "bc44e4b5d87ccccdd550cd1b04c0380c208340e958f36cd4681eb15b6e565fbe",
+    "parts": [
+      "part-000.bin",
+      "part-001.bin",
+      "part-002.bin",
+      "part-003.bin",
+      "part-004.bin",
+      "part-005.bin",
+      "part-006.bin",
+      "part-007.bin",
+      "part-008.bin",
+      "part-009.bin",
+      "part-010.bin",
+      "part-011.bin",
+      "part-012.bin",
+      "part-013.bin",
+      "part-014.bin",
+      "part-015.bin"
+    ]
+  },
+  {
+    "name": "ft_maestro",
+    "bytes": 32564721,
+    "sha256": "2d8e2c9a0904d4fa2ceabb12dbc8a7ef08cd309827667f07f7df77074f6f3fc2",
+    "parts": [
+      "part-000.bin",
+      "part-001.bin",
+      "part-002.bin",
+      "part-003.bin",
+      "part-004.bin",
+      "part-005.bin",
+      "part-006.bin",
+      "part-007.bin",
+      "part-008.bin",
+      "part-009.bin",
+      "part-010.bin",
+      "part-011.bin",
+      "part-012.bin",
+      "part-013.bin",
+      "part-014.bin",
+      "part-015.bin"
+    ]
+  }
+]

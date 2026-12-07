@@ -1,0 +1,14 @@
+{
+  "submission_id": "a303fb9b-0433-4d4f-8cf8-4006d5279e3d",
+  "url": "https://music-listening-results.music-listening-results.workers.dev",
+  "checks": {
+    "health": true,
+    "preflight": true,
+    "submission_acknowledged": true,
+    "retry_idempotent": true,
+    "admin_requires_auth": true,
+    "stored_exactly_once_and_readable": true,
+    "admin_csv": true
+  },
+  "all_passed": true
+}

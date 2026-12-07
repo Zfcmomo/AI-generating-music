@@ -1,0 +1,6 @@
+# Optional offline sampled-piano renderer.
+# Verified environment: Python 3.9.13 / 3.12; torch 2.0.1+cu118; numpy 1.26.4;
+# PyYAML 6.0.2; matplotlib 3.9.4; pytest 8.3.4.
+# tinysoundfont requires Python >= 3.10.
+tinysoundfont==0.3.7
+numpy>=1.23,<3.0

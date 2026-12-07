@@ -1,0 +1,43 @@
+# Python & packaging
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# Large generated data, checkpoints, and experiment outputs
+data/raw/
+data/processed/
+data/processed_tsd/
+data/processed_maestro/
+data/demo_raw/
+data/demo_processed/
+runs/
+reports/
+out/
+*.pt
+*.pth
+*.tar.gz
+.cloud_results/
+
+# Binary checkpoint parts (kept out of Git; verified via assets/checkpoint_parts/manifest.json)
+assets/checkpoint_parts/*/*.bin
+
+# Cloud bundling artifacts
+deploy/_stage/
+deploy/ai-music-bundle.zip
+deploy/patch*.zip
+deploy/patch_tsd.zip
+
+# Local root scratch / redundant archives (kept off Git; v1 notebook/midi moved to legacy/)
+/best_model.pth
+/Classical Piano Midi Music.zip
+/tmp_live.py
+
+# Secrets and collected submissions (never commit)
+secret/
+reports/submissions/
