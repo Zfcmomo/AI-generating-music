@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 import zipfile
 from pathlib import Path
@@ -18,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "deploy" / "ai-music-bundle.zip"
 
-ITEMS = [
+BASE_ITEMS = [
     "src",
     "scripts",
     "configs",
@@ -26,12 +27,18 @@ ITEMS = [
     "requirements.txt",
     "Classical Piano Midi Music/midi_songs",
     "data/processed",
-    "data/processed_tsd",
-    "data/processed_maestro",
     "deploy/run_all.sh",
     "deploy/run_pretrain.sh",
+    "deploy/run_aug_ablation.sh",
     "deploy/README.md",
 ]
+
+EXTRA_ITEMS = [
+    "data/processed_tsd",
+    "data/processed_maestro",
+]
+
+ITEMS = BASE_ITEMS + EXTRA_ITEMS
 
 SKIP_DIRS = {"__pycache__", ".pytest_cache", ".git"}
 SKIP_SUFFIX = {".pyc", ".pyo"}
@@ -56,17 +63,29 @@ def iter_files(path: Path):
 
 
 def main() -> int:
-    missing = [item for item in ITEMS if not (ROOT / item).exists()]
+    parser = argparse.ArgumentParser(description="打包上传 ModelArts 的 zip bundle。")
+    parser.add_argument(
+        "--target-only",
+        action="store_true",
+        help="仅打包 92 首目标域与代码（跳过 data/processed_maestro 和 data/processed_tsd，适合只跑 run_aug_ablation.sh）",
+    )
+    parser.add_argument("--out", default=None, help="自定义输出 zip 路径")
+    args = parser.parse_args()
+
+    items = BASE_ITEMS if args.target_only else ITEMS
+    dest = Path(args.out) if args.out else (ROOT / "deploy" / ("ai-music-aug-bundle.zip" if args.target_only else "ai-music-bundle.zip"))
+
+    missing = [item for item in items if not (ROOT / item).exists()]
     if missing:
         print(f"[x] 缺少打包项: {missing}")
         return 1
 
-    if DEST.exists():
-        DEST.unlink()
+    if dest.exists():
+        dest.unlink()
 
     total = 0
-    with zipfile.ZipFile(DEST, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-        for item in ITEMS:
+    with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for item in items:
             base = ROOT / item
             for file in iter_files(base):
                 arcname = file.relative_to(ROOT).as_posix()
@@ -84,9 +103,9 @@ def main() -> int:
                     zf.write(file, arcname)
                 total += 1
 
-    size_mb = DEST.stat().st_size / 1e6
+    size_mb = dest.stat().st_size / 1e6
     midi_count = len(list((ROOT / "Classical Piano Midi Music" / "midi_songs").glob("*.mid")))
-    print(f"[ok] {DEST}  ({size_mb:.2f} MB, {total} 个文件, {midi_count} 首 MIDI)")
+    print(f"[ok] {dest}  ({size_mb:.2f} MB, {total} 个文件, {midi_count} 首 MIDI)")
     return 0
 
 

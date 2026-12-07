@@ -1,0 +1,38 @@
+{
+  "ff4-fight1__scratch_skeleton.mid": {
+    "name": "ff4-fight1",
+    "group": "scratch_skeleton",
+    "seam_tick": 9600,
+    "window_ticks": 15360,
+    "window_bars": 8,
+    "prompt_bars": 5,
+    "bar_ticks": 1920
+  },
+  "ff4-fight1__ft_skeleton.mid": {
+    "name": "ff4-fight1",
+    "group": "ft_skeleton",
+    "seam_tick": 9600,
+    "window_ticks": 15360,
+    "window_bars": 8,
+    "prompt_bars": 5,
+    "bar_ticks": 1920
+  },
+  "ff8-lfp__ft_free.mid": {
+    "name": "ff8-lfp",
+    "group": "ft_free",
+    "seam_tick": 9600,
+    "window_ticks": 13440,
+    "window_bars": 7,
+    "prompt_bars": 5,
+    "bar_ticks": 1920
+  },
+  "ff8-lfp__ft_skeleton.mid": {
+    "name": "ff8-lfp",
+    "group": "ft_skeleton",
+    "seam_tick": 9600,
+    "window_ticks": 13440,
+    "window_bars": 7,
+    "prompt_bars": 5,
+    "bar_ticks": 1920
+  }
+}
