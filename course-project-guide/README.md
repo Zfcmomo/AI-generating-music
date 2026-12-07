@@ -10,6 +10,12 @@
 | 04 代码编写 | [复现与验收](04_implementation/README.md) | 在独立环境重跑的记录、可播放现场备用件 |
 | 05 参数调优 | [实验比较与结论](05_tuning/README.md) | 一张训练／推理调优表、一次失败案例分析 |
 
+## 快速导航：汇报图与两项新实验
+
+- **5 张 300 DPI 汇报图**：[图表索引与复现命令](05_tuning/figures/README.md) · [图 1 跨域迁移](05_tuning/figures/fig1_transfer_learning.png) · [图 2 过拟合与移调增广](05_tuning/figures/fig2_overfitting_and_aug.png) · [图 3 温度与似然解耦](05_tuning/figures/fig3_temperature_decoupling.png) · [图 4 v4 消融与不协和](05_tuning/figures/fig4_v4_ablation_and_dissonance.png) · [图 5 Piano Roll 案例](05_tuning/figures/fig5_pianoroll_case_study.png)
+- **206 词表干净单因素移调增广**（唯一变量 `data.transpose_aug`，0 vs ±6；同种子 1337、800 步、每 100 步验证、耐心 20）：无增广 best **1.5165 @400（15.3 ep）**，±6 增广 best **1.4009 @700（26.8 ep）**，低 **0.1156 nats**；第 800 步差距扩大到 **0.2383 nats**。见 [05 调优说明](05_tuning/README.md)、[无增广日志](05_tuning/evidence/runs/course_aug0/train.log)、[±6 增广日志](05_tuning/evidence/runs/course_aug6/train.log)。
+- **v4 206 词表 5 点温度扫描**（`ft_maestro`、seed 1337、free 条件）：`T = 0.8..1.2` 时验证 NLL 恒为 **1.1820**；调内率 0.902 → 0.843 与音高类熵 0.725 → 0.862 单调偏移，同起音不协和率从 0.011 升至 **0.074**（`T = 1.1`），`T = 1.2` 回落至 0.061。可跟踪汇总见 [v4_temp_sweep_summary.json](05_tuning/evidence/v4_temp_sweep_summary.json)，解读见 [05 调优](05_tuning/README.md)。
+
 ## 这一版应如何讲
 
 - **v4 冻结对照**包含两个训练初始化和两种节奏条件。同一节奏条件下，微调权重的同起音不协和比例较低。这个指标只覆盖同一个时点新起音的特定音程。 [冻结指标](05_tuning/evidence/frozen_v4/summary.json)

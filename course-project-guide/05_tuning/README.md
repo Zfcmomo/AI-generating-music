@@ -68,7 +68,31 @@ python scripts/make_presentation_figures.py
 
 v4 自由条件（206 词表、`ft_maestro`、seed 1337）五点扫描中，温度 0.8 → 1.2 使音符密度温和上升约 8%（15.05 → 16.24 音/小节，`T = 1.0` 略有回落至 14.88），同时调内率单调下降（0.902 → 0.843）、音高类熵单调上升（0.725 → 0.862）、同起音不协和率从 0.011 升至 0.074（`T = 1.1`）/ 0.061（`T = 1.2`），而同一 checkpoint 的验证 NLL 恒为 **1.1820**。T = 0.8 / 0.9 各有 8/9 曲可用（`FF3` 续写 11.13 / 11.49 s，略短于 12 s 窗口），T ≥ 1.0 为 9/9。可跟踪的轻量汇总见 [evidence/v4_temp_sweep_summary.json](evidence/v4_temp_sweep_summary.json)，完整产物与 manifest 在 `reports/v4_temp_sweep_20261207/`。
 
-三条训练曲线也已单独导出，便于直接插入讲稿：[MAESTRO 预训练](evidence/runs/maestro_pretrain/curves.png) · [MAESTRO→VGM 微调](evidence/runs/ft_maestro/curves.png) · [92 曲从零训练](evidence/runs/scratch_92/curves.png)。
+**复现 5 点温度扫描。** 扫描用 [generate_groups.py](../../scripts/generate_groups.py) 逐点生成、[summarize_groups.py](../../scripts/summarize_groups.py) 汇总指标；固定 `ft_maestro`、`free`、9 首测试曲与 seed 1337，只改温度。以下命令在仓库根目录运行，需要 `data/processed` 与已还原的 `runs/ft_maestro/checkpoints/best.pt`：
+
+```powershell
+$sweep = "reports/v4_temp_sweep_$(Get-Date -Format yyyyMMdd_HHmmss)"
+$common = @('--checkpoint','runs/ft_maestro/checkpoints/best.pt','--data','data/processed',
+            '--condition','free','--n','9','--seed','1337','--seconds','12',
+            '--prompt-tokens','320','--prefix-seconds','8','--last-bars','2',
+            '--top-p','0.95','--top-k','40','--repetition-penalty','1.05','--repetition-window','64')
+$groupArgs = @()
+foreach ($t in '0.8','0.9','1.0','1.1','1.2') {
+    $tag = 't' + $t.Replace('.', '')
+    $out = "$sweep/$tag"
+    python scripts/generate_groups.py @common --out $out --temperature $t
+    if ($LASTEXITCODE -ne 0) { throw "温度 $t 生成失败" }
+    $groupArgs += @('--group', "$out/free")
+}
+python scripts/summarize_groups.py @groupArgs --json "$sweep/temp_sweep_summary.json"
+if ($LASTEXITCODE -ne 0) { throw '温度扫描汇总失败' }
+```
+
+`summarize_groups.py` 以各组 `manifest.json` 的 `seam_tick` / `window_ticks` / `window_bars` 为固定窗口，输出 `notes_per_bar`、`mean_duration_steps`、`onset_polyphony`、`harsh_interval_rate`、`scale_consistency`、`pitch_class_entropy`，组名为 `t08/free` … `t12/free`。仓库跟踪的 [evidence/v4_temp_sweep_summary.json](evidence/v4_temp_sweep_summary.json) 是这份汇总的轻量副本：另补 `temperature` 与 `usable_pieces`（取自各组 manifest），并记录 checkpoint、206 词表与验证 NLL 1.181989。`FF3` 的逐曲窗口为 11.613 s，故 T = 0.8 / 0.9 的 11.13 / 11.49 s 续写记为 8/9 可用，T ≥ 1.0 为 9/9。
+
+**图 5d 的 196 字节 MIDI 是负例，不是导出缺陷。** [ff8-lfp__ft_skeleton.mid](evidence/frozen_v4/case_study/ff8-lfp__ft_skeleton.mid) 仅 **196 字节**（SHA-256 前 12 位 `dba1738823d5`），但 `read_smf` 可完整解析，共 **12 个音 = 前奏 4 个 + 续写 8 个**。Fig 5d 截取接缝后 **5 小节**，其中只有 **6 个续写音（1.2 音/小节）**，其余 2 个在 +6/+7 小节。原因是 `ff8-lfp` 前奏极稀疏（5 小节仅 4 个音，开头还有整小节休止），骨架条件复制其末尾节奏后，模型只在这些骨架起音点上各写一个单音，形成 **`sparse prompt lock-in`**。该文件是**刻意选择的失败模式案例**，196 字节是内容稀疏的结果；不应把它当作截断或导出 bug 去“修复”，也不应因体积小而从证据中删除。复核方法见 [figures/README.md](figures/README.md)。
+
+重点训练曲线已单独导出，便于直接插入讲稿；`evidence/runs/` 下 9 个 run（含 `remi_1337`、`remi_1338`、`remi_aug`、`tsd_1337` 四个旧归档）的 `curves.png` 均已用同一脚本重绘，统一为 220 DPI、Step + Epoch 双轴：[MAESTRO 预训练](evidence/runs/maestro_pretrain/curves.png) · [MAESTRO→VGM 微调](evidence/runs/ft_maestro/curves.png) · [92 曲从零训练](evidence/runs/scratch_92/curves.png)。
 
 ## 当前 v4 复核与推理复验
 

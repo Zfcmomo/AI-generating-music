@@ -110,6 +110,8 @@
 
 ![参考 vs 模型](img/pianoroll_remi_aug.png)
 
+> **历史基线说明（v2）**：上图是 2026-11-16 旧 238 词表 `remi_aug`（移调 ±6 增广）的早期钢琴卷帘对比，只用于说明 v2 的生成样例与「生成偏密」问题的来源，**不是 v4 结果**。v4 的案例对照见 [图 5：Piano Roll 案例研究](../course-project-guide/05_tuning/figures/fig5_pianoroll_case_study.png)（`ff4-fight1` 固定节奏撞音与 `ff8-lfp` 自由续写接缝）。
+
 ## 5. 已知问题（按优先级）
 
 1. **和声偏刺耳**：小二度/大七度占比 0.108 vs 参考 0.035。可尝试：给「不协和音程」加采样惩罚，或在训练目标里加和声正则。
@@ -510,3 +512,54 @@ python scripts/verify_groups.py --group reports/groups/ft/skeleton --group repor
 **已知失败案例（保留，不剔除）**：`ff8-lfp` 前奏最后两小节只有 1 音/小节，
 骨架给出近乎空白的 12 秒（12 个音）；自由续写则跳到 8 倍密度。
 这正是「骨架只会跟随、不会发展」的方法局限。
+
+## 12. 汇报级五图与两项补充实验（206 词表）
+
+[05_tuning/figures/](../course-project-guide/05_tuning/figures/README.md) 收录 5 张 300 DPI 汇报图，全部从已入库的训练日志、冻结指标与 MIDI 生成，不手填数值；在仓库根目录运行 `python scripts/make_presentation_figures.py` 即可一键复现。
+
+- [图 1 · 跨域迁移与早停](../course-project-guide/05_tuning/figures/fig1_transfer_learning.png)：`ft_maestro` 与 `scratch_92` 的 Train/Val 曲线（底部 Step、顶部 Epoch），右侧为屏蔽 `Duration` 损失的 MAESTRO 源域预训练。
+- [图 2 · 过拟合与移调增广](../course-project-guide/05_tuning/figures/fig2_overfitting_and_aug.png)：左为历史 238 词表双种子长训的 U 形过拟合，右为 §12.1 的 206 词表干净单因素对照。
+- [图 3 · 温度与似然解耦](../course-project-guide/05_tuning/figures/fig3_temperature_decoupling.png)：左为历史 v2 三点扫描，右为 §12.2 的 v4 五点扫描。
+- [图 4 · v4 消融与不协和](../course-project-guide/05_tuning/figures/fig4_v4_ablation_and_dissonance.png)：冻结 v4 `2×2` 消融与骨架条件下逐曲同起音不协和率（§11.4–§11.5）。
+- [图 5 · Piano Roll 案例研究](../course-project-guide/05_tuning/figures/fig5_pianoroll_case_study.png)：`ff4-fight1` 固定节奏撞音与 `ff8-lfp` 自由续写接缝的案例对照。
+
+### 12.1 干净单因素移调增广（`course_aug0` vs `course_aug6`，206 词表）
+
+在 206 词表目标数据上固定同一种子 1337、800 步预算、每 100 步验证、耐心 20，唯一变量是 `data.transpose_aug`（0 vs ±6 半音）。两组在 ModelArts T4 上各跑约 65 s，且都跑满预算、记录各自 best，避免早停点不同造成的混杂。
+
+| 组 | `transpose_aug` | best val NLL | best step | 约合 epoch | 第 400 步 | 第 800 步 |
+|---|---|---:|---:|---:|---:|---:|
+| `course_aug0` | 0 | 1.5165 | 400 | 15.3 | 1.5165 | 1.6408 |
+| `course_aug6` | ±6 | **1.4009** | 700 | 26.8 | 1.4981 | 1.4025 |
+| Δ（±6 − 无增广） | — | **−0.1156** | — | — | −0.0184 | −0.2383 |
+
+读法：
+
+1. **共同第 400 步增广已反超**：1.4981 vs 1.5165，低 0.0184 nats。
+2. **增广把 best 从 400 步推到 700 步**（15.3 → 26.8 ep），best NLL 再降 0.1156 nats。
+3. **固定预算末尾差距更大**：无增广在第 800 步反弹到 1.6408，增广仍为 1.4025，差距扩大到 0.2383 nats。差异不只是「best 出现得早晚」。
+4. **边界**：这是单变量、单一种子的训练敏感性证据，说明移调增广降低了验证似然并推迟过拟合；**不证明生成旋律更好听**，旋律质量仍由试听和 §10–§11 的生成指标各自回答。§2.2 的 1.4036 来自历史 238 词表 `remi_aug`（950 步早停、验证频率不同），不能与新实验直接比较。
+
+证据：[无增广日志](../course-project-guide/05_tuning/evidence/runs/course_aug0/train.log) · [±6 增广日志](../course-project-guide/05_tuning/evidence/runs/course_aug6/train.log) · [移调增广逐项说明](../course-project-guide/05_tuning/README.md)。
+
+### 12.2 v4 206 词表 5 点温度扫描（`T = 0.8..1.2`）
+
+协议：`ft_maestro` best checkpoint（206 词表、seed 1337）、自由条件、9 首开发/验证曲；top-k 40、top-p 0.95、重复惩罚 1.05、重复窗口 64 固定，只改变解码温度。可跟踪的轻量汇总为 [v4_temp_sweep_summary.json](../course-project-guide/05_tuning/evidence/v4_temp_sweep_summary.json)，完整产物与 manifest 在本地 `reports/v4_temp_sweep_20261207/`（不入库）。
+
+| 温度 | 可用曲 | 音/小节 | 平均时值（格） | 起音复调 | 同起音不协和率 | 调内率 | 音高类熵 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.8 | 8/9 | 15.05 | 1.99 | 1.80 | 0.011 | 0.902 | 0.725 |
+| 0.9 | 8/9 | 15.58 | 2.18 | 1.87 | 0.014 | 0.876 | 0.776 |
+| 1.0 | 9/9 | 14.88 | 2.27 | 2.02 | 0.057 | 0.873 | 0.808 |
+| 1.1 | 9/9 | 16.11 | 2.30 | 1.86 | 0.074 | 0.865 | 0.844 |
+| 1.2 | 9/9 | 16.24 | 2.50 | 1.91 | 0.061 | 0.843 | 0.862 |
+| **真曲后续（参照）** | 9 | 12.13 | 3.42 | 1.76 | 0.031 | 0.928 | 0.728 |
+
+读法：
+
+1. **验证 NLL 恒为 1.1820**（汇总文件 `1.181989`）。温度只作用于生成，同一个 checkpoint 在真实序列上的似然不变——这张表专门展示「训练似然与解码分布解耦」，不能拿 NLL 去区分温度。
+2. **密度温和上升**：15.05 → 16.24 音/小节（约 +8%），`T = 1.0` 略有回落至 14.88；所有温度仍高于真曲后续 12.13。
+3. **调内率单调下降** 0.902 → 0.843，**音高类熵单调上升** 0.725 → 0.862。两者从接近真曲参照（0.928 / 0.728）的位置出发，随温度升高持续偏离。
+4. **同起音不协和率** 从 0.011 升至 `T = 1.1` 的 0.074，`T = 1.2` 回落到 0.061；趋势不严格单调，但 `T ≥ 1.0` 的三点都远高于真曲参照 0.031。
+5. **可用曲数**：`T = 0.8 / 0.9` 各 8/9，原因是 `FF3_Third_Phase_Final_(Piano)` 的续写为 11.13 / 11.49 s，略短于 12 s 窗口；`T ≥ 1.0` 为 9/9。
+6. **边界**：这是单 checkpoint、单一种子、9 首曲的客观指标扫描；`harsh_interval_rate` 只看同一起音的小二度/大七度，不含持续音与跨缝延音，也不替代听感结论。对应图见 [图 3 · 温度与似然解耦](../course-project-guide/05_tuning/figures/fig3_temperature_decoupling.png)。

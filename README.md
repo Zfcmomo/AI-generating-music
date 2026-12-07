@@ -15,6 +15,29 @@
 
 > **这些数字能说明什么、不能说明什么。** 骨架条件下 `0.012 vs 0.057` 只支持「固定节奏后，预训练模型的音高更少撞音」，**不证明更好听、旋律更好，也不能外推到新作品**。9 首测试曲同时是开发材料，样本小，结论是描述性证据。骨架本身会把密度钉死，稀疏前奏会得到近乎空白的续写；自由续写的接缝问题也没有被本次预训练消除。完整边界见 [docs/RESULTS.md §11](docs/RESULTS.md#11-修正后重跑v42026-11-17-晚)。
 
+### 汇报级结果图（5 张，300 DPI）
+
+**图 1 · 跨域迁移：MAESTRO 预训练 → VGM 微调 vs 从零训练**（底部 Step + 顶部 Epoch 双轴）
+
+![图 1：跨域迁移学习与早停](course-project-guide/05_tuning/figures/fig1_transfer_learning.png)
+
+`ft_maestro` 最佳验证 NLL **1.1820 @ step 100（3.9 ep）**，`scratch_92` 为 **1.5224 @ step 400（15.6 ep）**；右图 `maestro_pretrain` 的 `Duration` 目标损失已屏蔽，其 NLL 不与目标域直接比较。
+
+**图 4 · 冻结 v4 2×2 受控消融与逐曲不协和率**
+
+![图 4：冻结 v4 消融与同起音不协和率](course-project-guide/05_tuning/figures/fig4_v4_ablation_and_dissonance.png)
+
+固定节奏后，`ft_maestro` 的同起音小二度/大七度率 **0.012**，`scratch_92` 为 **0.057**（逐曲 6 胜 0 负 3 平，双侧符号检验 **p = 0.03125**）；该指标只覆盖同一起音的音高对，不代表整体听感。
+
+**快速导航**（5 张图均由 `python scripts/make_presentation_figures.py` 从已入库日志与 MIDI 一键复现）：
+
+- [图 1 · 跨域迁移与早停](course-project-guide/05_tuning/figures/fig1_transfer_learning.png)
+- [图 2 · 双种子过拟合与 206 词表移调增广](course-project-guide/05_tuning/figures/fig2_overfitting_and_aug.png)
+- [图 3 · 训练似然与解码温度解耦](course-project-guide/05_tuning/figures/fig3_temperature_decoupling.png)
+- [图 4 · v4 2×2 消融与逐曲不协和](course-project-guide/05_tuning/figures/fig4_v4_ablation_and_dissonance.png)
+- [图 5 · Piano Roll 案例研究](course-project-guide/05_tuning/figures/fig5_pianoroll_case_study.png)
+- [图表索引、复现命令与解释边界](course-project-guide/05_tuning/figures/README.md)
+
 更早的 v2 重构回合（REMI 表示、按曲目划分、25 项指标与基线）保留了独立的历史结论；引用时请保留版本与比较条件，见 [docs/RESULTS.md](docs/RESULTS.md)。
 
 ## 领域说明：古典 → VGM 的跨域迁移
