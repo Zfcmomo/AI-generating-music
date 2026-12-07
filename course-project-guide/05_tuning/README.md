@@ -95,7 +95,7 @@ python scripts/summarize_groups.py @groups --json "$v4Recheck/summary.json"
 python scripts/measure_seam.py @groups --json "$v4Recheck/seam.json" --md "$v4Recheck/seam.md"
 ```
 
-四组 MIDI 重建后，可用 [v4 本地试听页命令](evidence/history/EVALUATION.md#9-盲听协议偏好题) 生成三类 A/B、共 27 对试听题。
+四组 MIDI 重建后，可用 [v4 本地试听页命令](../../docs/EVALUATION.md#9-盲听协议偏好题) 生成三类 A/B、共 27 对试听题。
 
 完整重训涉及重新处理 MAESTRO、重新预训练并用其 checkpoint 初始化。原项目已核对现存的冻结权重是两份目标任务权重。旧温度和增广试验有日志与报告，可直接复核；相关历史 checkpoint 和预训练第 6,000 步权重不在当前项目的原路径中。[v4 证据](evidence/frozen_v4/)
 

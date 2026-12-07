@@ -13,9 +13,9 @@
   匿名 GET   桶列表             403
 
 用法：
-  python scripts/probe_anonymous.py
-  python scripts/probe_anonymous.py --bucket-url https://xxx.obs.cn-north-4.myhuaweicloud.com/ab
-  python scripts/probe_anonymous.py --owner-object /_acl_probe.txt   # 额外验证账号上传的对象读不到
+  python scripts/ops/probe_anonymous.py
+  python scripts/ops/probe_anonymous.py --bucket-url https://xxx.obs.cn-north-4.myhuaweicloud.com/ab
+  python scripts/ops/probe_anonymous.py --owner-object /_acl_probe.txt   # 额外验证账号上传的对象读不到
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ import urllib.error
 import urllib.request
 
 DEFAULT_BUCKET_URL = os.environ.get("OBS_BUCKET_URL", "")
-DEFAULT_ORIGIN = "https://zfcmomo.github.io"
+DEFAULT_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://example.github.io")
 
 PASS, FAIL, INFO = "PASS", "FAIL", "INFO"
 

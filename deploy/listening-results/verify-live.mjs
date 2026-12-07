@@ -1,7 +1,9 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import map from './src/trial-map.json' with {type:'json'};
-const base='https://music-listening-results.music-listening-results.workers.dev';
-const origin='https://zfcmomo.github.io';
+const base=process.env.LISTENING_API_URL;
+if(!base)throw new Error('LISTENING_API_URL is required (e.g. https://<your-worker>.workers.dev)');
+const origin=process.env.ALLOWED_ORIGIN;
+if(!origin)throw new Error('ALLOWED_ORIGIN is required (e.g. https://<your-pages-domain>)');
 const file=new URL('./live-check.json',import.meta.url);
 const report={submission_id:crypto.randomUUID(),url:base,checks:{}};
 writeFileSync(file,JSON.stringify(report,null,2));

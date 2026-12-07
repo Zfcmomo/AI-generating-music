@@ -13,7 +13,7 @@
 - **测试**：`python -m pytest -q` 已验证 **110 passed, 1 skipped**（跳过的是一项可选音频/SoundFont 测试）。
 - **验收**：v4 四组共 36 段 MIDI 通过计划节奏、完整流解码、MIDI 回写、覆盖窗口与重复起音检查；详见 [冻结验收记录](course-project-guide/05_tuning/evidence/frozen_v4/V4_ACCEPTANCE.md)。
 
-> **这些数字能说明什么、不能说明什么。** 骨架条件下 `0.012 vs 0.057` 只支持「固定节奏后，预训练模型的音高更少撞音」，**不证明更好听、旋律更好，也不能外推到新作品**。9 首测试曲同时是开发材料，样本小，结论是描述性证据。骨架本身会把密度钉死，稀疏前奏会得到近乎空白的续写；自由续写的接缝问题也没有被本次预训练消除。完整边界见 [RESULTS §11](course-project-guide/05_tuning/evidence/history/RESULTS.md#11-修正后重跑v42026-11-17-晚) 与 [docs/RESULTS.md](docs/RESULTS.md)。
+> **这些数字能说明什么、不能说明什么。** 骨架条件下 `0.012 vs 0.057` 只支持「固定节奏后，预训练模型的音高更少撞音」，**不证明更好听、旋律更好，也不能外推到新作品**。9 首测试曲同时是开发材料，样本小，结论是描述性证据。骨架本身会把密度钉死，稀疏前奏会得到近乎空白的续写；自由续写的接缝问题也没有被本次预训练消除。完整边界见 [docs/RESULTS.md §11](docs/RESULTS.md#11-修正后重跑v42026-11-17-晚)。
 
 更早的 v2 重构回合（REMI 表示、按曲目划分、25 项指标与基线）保留了独立的历史结论；引用时请保留版本与比较条件，见 [docs/RESULTS.md](docs/RESULTS.md)。
 
@@ -88,16 +88,17 @@ v4 权重还原与复验、四小节原型、旋律候选诊断的命令见 [04 
 ```text
 configs/        训练/数据 YAML 与解码/试点 JSON（唯一配置来源）
 src/musicgen/   数据、tokenizer、模型、采样、训练、生成、指标与原型实现
-scripts/        prepare_data / train / generate / evaluate / 验收 / 还原权重等
+scripts/        prepare_data / train / generate / evaluate / 验收 / 还原权重等；ops/ 为云端运维脚本
 tests/          SMF 往返、tokenizer 无损、KV cache、约束采样、骨架与原型测试
-docs/           重构方案、评估定义、架构、结果、交接与动机提示原型
+docs/           技术文档单一事实来源：重构方案、评估定义、架构、结果、交接与动机提示原型
 assets/         SoundFont；checkpoint_parts/manifest.json（分片本身不入 Git）
 course-project-guide/  五阶段课程交付、冻结证据与 demo
 legacy/         v1 归档（main.ipynb、music.mid），不参与当前流程
 deploy/         ModelArts 一键实验包
 ```
 
-- **脚本分类索引**见 [scripts/README.md](scripts/README.md)：核心主流程、v4 冻结对照与验收、乐句/动机原型与盲听工具、云端运维。
+- **脚本分类索引**见 [scripts/README.md](scripts/README.md)：核心主流程、v4 冻结对照与验收、乐句/动机原型与盲听工具、云端运维；其中 OBS／Pages 等 6 个运维脚本已归入 `scripts/ops/`。
+- **文档单一事实来源**：`docs/` 是技术文档的唯一事实来源，`course-project-guide/` 中的架构、重构、评估、结果与试点反馈／决策均直接链接到 `docs/`，不再保留副本。
 - **配置**：`configs/*.yaml` 决定数据与训练；`configs/*.json` 决定解码与试点协议。具体分工见 [scripts/README.md](scripts/README.md#configs-说明)。
 - **v1 归档**：`main.ipynb` 与 `music.mid` 已移入 [legacy/](legacy/README.md)，不再维护。
 - **大文件**：两个 v4 checkpoint 各约 32.6 MB、合计约 65 MB，**不进入 Git**。仓库只提交 [assets/checkpoint_parts/manifest.json](assets/checkpoint_parts/manifest.json)；执行 `python scripts/restore_checkpoints.py` 会校验已有权重，或从本地分片拼装并逐份校验 SHA-256；GitHub 检出没有分片时，用 `--release-url <base_url>`（或环境变量 `MUSICGEN_CHECKPOINT_URL`）从 Release 下载 `<name>_best.pt` 后校验。冻结哈希前 12 位：`ft_maestro=2d8e2c9a0904`、`scratch_92=bc44e4b5d87c`。

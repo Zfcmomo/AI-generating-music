@@ -2,9 +2,9 @@
 
 两种用法：
   1) 有 AK/SK（推荐）：直接列前缀 + 下载，一条命令搞定
-       python scripts/fetch_submissions.py --creds secret/obs.json
+       python scripts/ops/fetch_submissions.py --creds secret/obs.json
   2) 没 AK/SK：匿名端**没有** ListBucket 权限（实测 403），清单只能从控制台抄
-       python scripts/fetch_submissions.py --keys-file keys.txt
+       python scripts/ops/fetch_submissions.py --keys-file keys.txt
 
 下载默认走匿名 GET（提交对象都是匿名 PUT 写的，读得回来）；给了 --creds 就用签名读，
 两种情况都覆盖。已存在且大小一致的跳过，--force 覆盖。

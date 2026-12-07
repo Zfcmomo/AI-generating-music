@@ -18,7 +18,7 @@
 
 ## 立即试听
 
-[本轮6对试听](../reports/motif_guidance_20261130/listening/index.html)。同一对共同前奏PCM逐采样相同；续写从一开始就可能不同，**没有首轮那种“前两小节续写也相同”的设计**。题号P1–P6仍依次是稀疏、中等、密集三首的两个种子，但AB重新分配，不能沿用旧答案。
+本地 6 对试听页：`reports/motif_guidance_20261130/listening/index.html`（未入库，可按文末命令本地重建）。同一对共同前奏PCM逐采样相同；续写从一开始就可能不同，**没有首轮那种“前两小节续写也相同”的设计**。题号P1–P6仍依次是稀疏、中等、密集三首的两个种子，但AB重新分配，不能沿用旧答案。
 
 这次重点记录：
 
@@ -49,7 +49,7 @@
 ## 文件与复现
 
 - [协议](../configs/motif_guidance.json)
-- [生成清单](../reports/motif_guidance_20261130/manifest.json)和[音频验收/映射](../reports/motif_guidance_20261130/listening/audit.json)
+- 生成清单 `reports/motif_guidance_20261130/manifest.json` 和音频验收/映射 `reports/motif_guidance_20261130/listening/audit.json`（本地生成物，未入库）
 - [动机提示实现](../src/musicgen/motif.py)、[测试](../tests/test_motif_guidance.py)
 - [生成入口](../scripts/generate_phrase_pilot.py)；本轮源码快照在报告目录 `source/`，后续源码改变时应从快照复现。
 

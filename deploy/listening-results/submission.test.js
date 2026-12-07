@@ -35,7 +35,7 @@ test('incomplete answers cannot be submitted',async()=>{
 });
 
 test('legacy Cloudflare receipt without target can resubmit identical answers to OBS',async()=>{
- const p=await page({config:{endpoint:'https://music-listening-results.music-listening-results.workers.dev/api/submit'}});
+ const p=await page({config:{endpoint:'https://example.workers.dev/api/submit'}});
  await p.click();
  const key=[...p.stored.keys()][0];const old=JSON.parse(p.stored.get(key));delete old.target;p.stored.set(key,JSON.stringify(old));
  const config={mode:'obs',bucket_url:'https://your-obs-bucket.obs.cn-north-4.myhuaweicloud.com/ab'};

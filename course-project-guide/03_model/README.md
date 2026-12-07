@@ -68,7 +68,7 @@ v4 在完整小节线截断前奏。两种生成条件共用前奏、曲目、�
 
 接缝幅度按 `abs(log2(续写前两小节密度 / 前奏后两小节密度))` 逐曲计算，反映变化大小，方向需看逐曲比值。骨架的零来自复制设计，原曲有自然疏密变化。骨架下的 0.012 对 0.057 是模型在相同节奏下产生的差异，覆盖同起音音程。持续音与后起音的关系、旋律发展和听众喜好都需要各自证据。历史 v3 或其他实验的损失、试听窗口和旧词表 238 数字有不同口径，报告 v4 时使用冻结记录。
 
-[同窗指标](../05_tuning/evidence/frozen_v4/summary.json) · [逐曲接缝](../05_tuning/evidence/frozen_v4/seam.md) · [技术验收](../05_tuning/evidence/frozen_v4/V4_ACCEPTANCE.md) · [早期架构记录](evidence/ARCHITECTURE.md)
+[同窗指标](../05_tuning/evidence/frozen_v4/summary.json) · [逐曲接缝](../05_tuning/evidence/frozen_v4/seam.md) · [技术验收](../05_tuning/evidence/frozen_v4/V4_ACCEPTANCE.md) · [早期架构记录](../../docs/ARCHITECTURE.md)
 
 ## 3.4 当前开发状态与下一项验证
 
@@ -76,4 +76,4 @@ v4 在完整小节线截断前奏。两种生成条件共用前奏、曲目、�
 
 最新工作先检查三首真实前奏上的候选旋律。启发式在同一起音选最高音，并避开被更高持续音覆盖的新起音。卷帘和候选独奏可供人工核对，`ff7themep` 和 `ultros` 已看到可能混入伴奏的迹象。若同组成员能确认一个简短动机，再比较同权重、同节奏背景下，有无旋律条件在乐句可跟随性和结尾上是否有差异。标清人工指定的动机、规则限定的范围以及模型实际生成的部分。开发反馈、候选检查和正式听评各自记录。到目前为止尚未验证自动旋律分离，也没有新续写结果可证明这条路线改善音乐性。
 
-[开发听评和密度诊断](../05_tuning/evidence/pilot/PILOT_FEEDBACK_2026-11-30.md) · [旋律候选及决策](../05_tuning/evidence/pilot/MELODY_NEXT_DECISION_2026-11-30.md) · [候选实现](../../src/musicgen/melody.py)
+[开发听评和密度诊断](../../docs/PILOT_FEEDBACK_2026-11-30.md) · [旋律候选及决策](../../docs/MELODY_NEXT_DECISION_2026-11-30.md) · [候选实现](../../src/musicgen/melody.py)

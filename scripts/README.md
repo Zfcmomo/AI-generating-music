@@ -43,19 +43,18 @@
 | `make_pair_test.py` | 生成成对偏好题：同一段完整前奏 + 同一时间轴上的两段续写。 |
 | `collect_submissions.py` | 合并同学提交的 JSON 结果并做校验，输出汇总表。 |
 
-## 4. 云端部署与运维辅助（Ops & Benchmarks）
+## 4. 云端部署与运维辅助（Ops）
 
-OBS 桶配置、提交收集、Pages 发布验收、分享打包与快速基准。
+OBS 桶配置、提交收集、Pages 发布验收与分享打包，统一放在 `scripts/ops/`。
 
 | 脚本 | 作用 |
 |---|---|
-| `setup_obs.py` | 一次配好 OBS：建桶 → CORS → 只允许匿名写 `ab/` → 真实匿名 PUT 验收。 |
-| `fetch_submissions.py` | 批量抓取桶内提交文件；支持签名列桶或手工 key 清单。 |
-| `probe_anonymous.py` | 不带凭据探测 OBS 权限边界（越界写、删除、读、列桶、CORS）。 |
-| `github_pages_admin.py` | 仅用已有 Git 凭据管理音乐 AB 测试 Pages 站点。 |
-| `verify_pages_live.py` | 对照本地已发布文件，校验线上 Pages 的 HTML、映射与音频。 |
-| `pack_share.py` | 把一个试听页打包成可直接发给同学的 zip 或单文件 HTML。 |
-| `_bench.py` | 训练/推理的快速基准脚本，用于本机吞吐与显存观察。 |
+| `ops/setup_obs.py` | 一次配好 OBS：建桶 → CORS → 只允许匿名写 `ab/` → 真实匿名 PUT 验收。 |
+| `ops/fetch_submissions.py` | 批量抓取桶内提交文件；支持签名列桶或手工 key 清单。 |
+| `ops/probe_anonymous.py` | 不带凭据探测 OBS 权限边界（越界写、删除、读、列桶、CORS）。 |
+| `ops/github_pages_admin.py` | 仅用已有 Git 凭据管理音乐 AB 测试 Pages 站点。 |
+| `ops/verify_pages_live.py` | 对照本地已发布文件，校验线上 Pages 的 HTML、映射与音频。 |
+| `ops/pack_share.py` | 把一个试听页打包成可直接发给同学的 zip 或单文件 HTML。 |
 
 ## configs/ 说明
 

@@ -13,9 +13,9 @@
 ## 这一版应如何讲
 
 - **v4 冻结对照**包含两个训练初始化和两种节奏条件。同一节奏条件下，微调权重的同起音不协和比例较低。这个指标只覆盖同一个时点新起音的特定音程。 [冻结指标](05_tuning/evidence/frozen_v4/summary.json)
-- **四小节原型**包含三首开发曲、每首两个种子。已收到的反馈没有显示旧骨架与分段解码之间有明确偏好。单次密度上限改变 2/6 对 MIDI，旋律音高走向和句尾仍待解决。 [原型反馈](05_tuning/evidence/pilot/PILOT_FEEDBACK_2026-11-30.md)
+- **四小节原型**包含三首开发曲、每首两个种子。已收到的反馈没有显示旧骨架与分段解码之间有明确偏好。单次密度上限改变 2/6 对 MIDI，旋律音高走向和句尾仍待解决。 [原型反馈](../docs/PILOT_FEEDBACK_2026-11-30.md)
 - **固定动机提示原型（开发原型）**在四小节试点之后，对三首开发曲各两个种子使用人工确认的旋律候选，做强度固定为 1.0 的软提示；这是「给定动机后的受控续写」，不证明算法能自动提取新曲旋律，也没有独立听评支持音乐性结论。 [动机提示记录](../docs/MOTIF_GUIDANCE_2026-11-30.md)
-- **旋律候选诊断**只检查三首开发前奏。先由组员核对候选声部，才决定是否继续做旋律条件试验。 [诊断记录](05_tuning/evidence/pilot/MELODY_NEXT_DECISION_2026-11-30.md)
+- **旋律候选诊断**只检查三首开发前奏。先由组员核对候选声部，才决定是否继续做旋律条件试验。 [诊断记录](../docs/MELODY_NEXT_DECISION_2026-11-30.md)
 
 ## 获取交付包
 
@@ -40,6 +40,8 @@ Set-Location .\AI-generating-music-course
 ## 文件配置
 
 可运行代码、配置、测试、公开采样音源都在**仓库根目录** [../](../)：`src/`、`configs/`、`scripts/`、`tests/`、`assets/soundfonts/`。本课程包不再复制一套 `04_implementation/project/`，根目录即唯一事实来源，所有命令都从根目录执行。
+
+技术主文档只保留在 **`../docs/`（单一事实来源，Single Source of Truth）**：`ARCHITECTURE.md`、`REFACTOR_PLAN.md`、`EVALUATION.md`、`RESULTS.md`，以及试点反馈／决策等记录。`course-project-guide/` 只放各阶段指南、数据与运行证据、演示和验收材料；正文引用上述文档时直接链接到 `../docs/`，不再在课程包内保存副本。
 
 两份 v4 权重各约 32.6 MB、合计约 65 MB，**不提交到 Git**。GitHub 检出后从根目录运行 `python scripts/restore_checkpoints.py`，默认按 [分片清单](../assets/checkpoint_parts/manifest.json) 校验或拼装本地分片；GitHub 版没有分片时，用 `--release-url`（或环境变量 `MUSICGEN_CHECKPOINT_URL`）从 Release 下载 `<name>_best.pt` 后再校验。本地整理版若已放好完整文件或分片，该命令会校验现有权重而不覆盖。本目录内另有自行构造 MIDI 的短训练音频，可离线播放。
 

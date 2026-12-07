@@ -10,7 +10,7 @@
 
 ## 已立刻完成的前置检查
 
-[三首旋律候选试听页](../reports/melody_diagnostic_20261130/index.html)。
+本地试听页：`reports/melody_diagnostic_20261130/index.html`（未入库，可通过下方命令本地重建）。
 
 - 只用已调试过的ff6shap、ff7themep、ultros前奏，不用真人后续，不动保留六首。
 - 每首提供完整前奏、候选单线、叠加钢琴卷帘、MIDI和逐音CSV。
@@ -54,7 +54,7 @@
 - [候选实现](../src/musicgen/melody.py)
 - [诊断生成脚本](../scripts/inspect_melody_candidates.py)
 - [候选边界测试](../tests/test_melody_candidate.py)
-- [产物清单及源码哈希](../reports/melody_diagnostic_20261130/manifest.json)
+- [产物清单及源码哈希](../course-project-guide/05_tuning/evidence/pilot/melody_diagnostic_20261130/manifest.json)
 
 ```powershell
 py -3.12 scripts/inspect_melody_candidates.py --out reports/melody_diagnostic_reproduction

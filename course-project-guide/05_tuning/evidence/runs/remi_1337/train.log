@@ -1,0 +1,14 @@
+[2026-11-16 12:14:48] device=cuda params=2.70M vocab=238 train_windows=404 val_windows=20 steps=1500 bs=16x1
+[2026-11-16 12:14:56] val step=100 nll=2.17038 ppl=8.76 best=2.17038@100
+[2026-11-16 12:15:04] val step=200 nll=1.90693 ppl=6.73 best=1.90693@200
+[2026-11-16 12:15:12] val step=300 nll=1.61987 ppl=5.05 best=1.61987@300
+[2026-11-16 12:15:20] val step=400 nll=1.52516 ppl=4.60 best=1.52516@400
+[2026-11-16 12:15:28] val step=500 nll=1.55379 ppl=4.73 best=1.52516@400
+[2026-11-16 12:15:36] val step=600 nll=1.65733 ppl=5.25 best=1.52516@400
+[2026-11-16 12:15:45] val step=700 nll=1.75138 ppl=5.76 best=1.52516@400
+[2026-11-16 12:15:53] val step=800 nll=1.87501 ppl=6.52 best=1.52516@400
+[2026-11-16 12:16:01] val step=900 nll=1.98280 ppl=7.26 best=1.52516@400
+[2026-11-16 12:16:09] val step=1000 nll=2.07552 ppl=7.97 best=1.52516@400
+[2026-11-16 12:16:17] val step=1100 nll=2.13817 ppl=8.48 best=1.52516@400
+[2026-11-16 12:16:25] val step=1200 nll=2.20964 ppl=9.11 best=1.52516@400
+{"device": "cuda", "params": 2702400, "steps": 1200, "best_val_nll": 1.525162124633789, "best_step": 400, "train_windows": 404, "val_windows": 20, "peak_mem_mb": 1350.8, "elapsed_sec": 97.6, "tokens_seen": 19660800, "tokenizer": "remi", "vocab_size": 238, "n_pieces": 92}

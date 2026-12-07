@@ -72,7 +72,7 @@ function csvValue(value) {
 
 async function handle(request, env) {
   const url = new URL(request.url);
-  const allowed = env.ALLOWED_ORIGIN || 'https://zfcmomo.github.io';
+  const allowed = env.ALLOWED_ORIGIN || '';
   const origin = request.headers.get('Origin') || '';
   const cors = origin === allowed ? origin : '';
   if (url.pathname === '/health' && request.method === 'GET') {

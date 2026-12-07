@@ -27,7 +27,7 @@
 
 ### 2.1 「训练越久越好」是错的：400 步就到顶，之后是过拟合
 
-![训练曲线](img/curves_remi_1337.png)
+![训练曲线](../course-project-guide/05_tuning/evidence/runs/remi_1337/curves.png)
 
 - 两个随机种子的 best 都出现在 **step 400**（约 6.5M token、16 个窗口 epoch），val NLL ≈ 1.53；
 - 到 step 1200 时 train loss 已降到 0.24，val 反而涨到 2.13 —— 典型记忆化。

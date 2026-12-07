@@ -1,6 +1,6 @@
 """把 OBS 桶一次配好：建桶 → CORS → 只允许匿名写 `ab/` → 真实匿名 PUT 验收。
 
-    python scripts/setup_obs.py --creds D:\\AI_music\\secret\\obs.json
+    python scripts/ops/setup_obs.py --creds D:\\AI_music\\secret\\obs.json
 
 凭据**只从本地文件读**，不经过对话、不写进日志：
 
@@ -21,6 +21,7 @@ import datetime as dt
 import hashlib
 import hmac
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -103,13 +104,16 @@ def _request(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--creds", required=True, help="本地凭据 JSON（含 ak/sk/region/bucket）")
-    parser.add_argument("--origin", default="https://zfcmomo.github.io", help="允许跨域的来源")
+    parser.add_argument(
+        "--origin", default=os.environ.get("ALLOWED_ORIGIN", "https://example.github.io"),
+        help="允许跨域的页面来源（也可用 ALLOWED_ORIGIN 环境变量指定）",
+    )
     parser.add_argument("--skip-create", action="store_true", help="桶已经建好了就跳过创建")
     parser.add_argument("--bucket", default="", help="覆盖凭据文件里的桶名")
     parser.add_argument("--check-only", action="store_true", help="只跑匿名验收，不改任何配置")
     parser.add_argument(
         "--allow-origin", action="append", default=None,
-        help="额外允许的来源；默认同时放行 https://zfcmomo.github.io 和文件直开时的 null",
+        help="额外允许的来源；默认同时放行 --origin 和文件直开时的 null",
     )
     args = parser.parse_args()
 
@@ -195,7 +199,7 @@ def main() -> int:
     results.append(("匿名 PUT ab/…（必须是 200）", status == 200, f"HTTP {status} {payload[:200].decode(errors='ignore')}"))
 
     # 匿名 GET 这里不判 403：OBS 里匿名写出来的对象属主就是匿名，所以匿名读得回来（已知行为）。
-    # 真正该验的是「账号上传的对象匿名读不到」，那需要另传一个对象，见 scripts/probe_anonymous.py。
+    # 真正该验的是「账号上传的对象匿名读不到」，那需要另传一个对象，见 scripts/ops/probe_anonymous.py。
     status, payload = _request(method="GET", host=host, path="/" + probe)
     results.append(
         ("匿名 GET 匿名写的对象（200 是已知行为）", status in (200, 403), f"HTTP {status}")

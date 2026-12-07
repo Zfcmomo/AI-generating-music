@@ -135,7 +135,7 @@ x_tr, x_val, y_tr, y_val = train_test_split(x_seq, y_seq, test_size=0.2, random_
 | 输出层 | 与输入 embedding **共享权重** | 少 4.5 万参数，减少小数据上的过拟合入口 |
 | 注意力 | `F.scaled_dot_product_attention(is_causal=True)` | fused kernel，2GB 显存下的实际选择；推理时接 KV cache |
 | 正则 | dropout 0.12 + weight decay 0.1（只作用于矩阵参数）+ 早停 | 92 首的过拟合风险高于欠拟合风险 |
-| 实测 | 2.70M 参数，batch 16×1024 tokens，峰值 **1.35GB**，~2700 tok/s | 见 `scripts/_bench.py` |
+| 实测 | 2.70M 参数，batch 16×1024 tokens，峰值 **1.35GB**，~2700 tok/s | 本地压测实测记录（一次性基准脚本已清理） |
 
 **为什么不是更大**：2GB 显存 + 7.4M 训练 token 的预算下，模型参数超过 ~5M 只会加深过拟合。
 `configs/remi_small.yaml` 里的规模是按显存与语料量反推的，不是拍脑袋。

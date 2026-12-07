@@ -1,7 +1,7 @@
 """把一个试听页打成一个可以直接发给同学的 zip（或单文件 HTML）。
 
-    python scripts/pack_share.py --src reports/ab_v2_class --zip reports/ab_v2_class.zip
-    python scripts/pack_share.py --src reports/ab_v2_class --single reports/ab_v2_class_单文件.html
+    python scripts/ops/pack_share.py --src reports/ab_v2_class --zip reports/ab_v2_class.zip
+    python scripts/ops/pack_share.py --src reports/ab_v2_class --single reports/ab_v2_class_单文件.html
 
 两种分发方式：
 

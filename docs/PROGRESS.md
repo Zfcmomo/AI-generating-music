@@ -16,7 +16,7 @@ Cloudflare Worker 在境内提交不了，已换成**华为云 OBS 直传**，�
 | 从 `https://zfcmomo.github.io` 页面真实 `fetch PUT` | 200（端到端） |
 
 计费按量，10 人 × 30KB 合计 < ¥0.001（单价与券以控制台为准）。
-细节、权限矩阵与两个踩坑见 [reports/share/OBS_SETUP_STATUS.md](../reports/share/OBS_SETUP_STATUS.md)。
+细节、权限矩阵与两个踩坑见本地笔记 `reports/share/OBS_SETUP_STATUS.md`（未入库）。
 
 ## 现在是什么状态
 

@@ -9,16 +9,16 @@ venv/
 build/
 dist/
 
-# Large generated data, checkpoints, and experiment outputs
-data/raw/
-data/processed/
-data/processed_tsd/
-data/processed_maestro/
-data/demo_raw/
-data/demo_processed/
-runs/
-reports/
-out/
+# Large generated data, checkpoints, and experiment outputs (anchored to repo root)
+/data/raw/
+/data/processed/
+/data/processed_tsd/
+/data/processed_maestro/
+/data/demo_raw/
+/data/demo_processed/
+/runs/
+/reports/
+/out/
 *.pt
 *.pth
 *.tar.gz
@@ -39,5 +39,5 @@ deploy/patch_tsd.zip
 /tmp_live.py
 
 # Secrets and collected submissions (never commit)
-secret/
-reports/submissions/
+/secret/
+/reports/submissions/

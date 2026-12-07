@@ -7,7 +7,7 @@ import worker, {validate} from './src/worker.js';
 import {adminHtml} from './src/admin.js';
 import map from './src/trial-map.json' with {type:'json'};
 
-const origin = 'https://zfcmomo.github.io';
+const origin = 'https://example.github.io';
 function fixture(){return {submission_id:crypto.randomUUID(),build:map.build,listener:'同学A',
  trials:map.trials.map(t=>({trial:t.trial,choice:'a',answered_at:'2026-11-17T10:00:00.000Z',picked_label:'forged'}))};}
 function environment(){

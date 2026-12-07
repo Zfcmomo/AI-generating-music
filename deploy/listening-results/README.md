@@ -1,8 +1,10 @@
 # 试听结果接收服务
 
-试听入口保持：https://zfcmomo.github.io/music-ab-test/
+> **归档说明（测试已结项）**：本试听测试的构建 `5971fd4f23` 已归档并关闭，仅用于课程作业提交评审。因此 `src/trial-map.json` 是**有意保留**在公开仓库中的，目的是让评审者能够独立核验结果、复现实验流程；它不属于仍在进行的盲测，并非盲测答案泄漏。请勿基于该归档数据重新发起试听或收集新样本。
 
-后台：https://music-listening-results.music-listening-results.workers.dev/admin
+试听入口（部署时替换为你的域名）：https://<your-pages-domain>/music-ab-test/
+
+后台（部署时替换为你的 Worker 域名）：https://<your-worker>.workers.dev/admin
 
 管理员口令保存在本目录 `.admin-token`（隐藏文件，未提交到任何仓库）。打开后台后复制该文件中的口令，点“查看／刷新结果”；可统一下载 JSON 或逐题 CSV。不要把口令发给听者。Cloudflare 控制台也可直接查看专用 D1 数据库 `music-listening-results` 的 `submissions` 表。
 

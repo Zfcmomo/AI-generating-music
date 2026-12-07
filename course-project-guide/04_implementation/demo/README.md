@@ -20,6 +20,22 @@
 
 文件名规则为 `<作品>__<模型>_skeleton.mid`。每对使用**同一前奏、同一节奏计划**：骨架强制复制前奏最后两小节的起音位置、每位置音数与各音时值，两个模型只采样音高和力度。因此可以直接 A/B 对比「同节奏下两个初始化的音高选择」。
 
+四个 MIDI 的字节数与 SHA-256 前 12 位均已核验：
+
+| 文件 | 字节数 | SHA-256 前 12 位 |
+|---|---:|---|
+| `Eternal_Harvest__ft_maestro_skeleton.mid` | 2,411 | `cc147d4b93e5` |
+| `Eternal_Harvest__scratch_92_skeleton.mid` | 2,411 | `f052c7ae3bf5` |
+| `ff4_piano_collections-main_theme__ft_maestro_skeleton.mid` | 1,109 | `e0c513d882c2` |
+| `ff4_piano_collections-main_theme__scratch_92_skeleton.mid` | 1,109 | `41ddb8e08a68` |
+
+同一作品的两个骨架文件字节长度相同，是因为骨架条件固定了起音位置、每位置音数与时值（相同的 onset/count/duration 网格），文件结构因而等长；但它们的 SHA-256 与音高序列完全不同，并不是重复文件。
+
+`ff4_piano_collections-main_theme` 的两版另渲染为可直接播放的 16 秒、16 kHz 单声道采样钢琴 WAV（各约 500 KB，音源为 [florestan-subset.sf2](../../../assets/soundfonts/florestan-subset.sf2)）：
+
+- [ft_maestro 骨架 WAV](v4_samples/ff4_piano_collections-main_theme__ft_maestro_skeleton.wav)
+- [scratch_92 骨架 WAV](v4_samples/ff4_piano_collections-main_theme__scratch_92_skeleton.wav)
+
 试听时请保留这些边界：
 
 - 这些是**骨架条件**输出，密度被前奏钉死；稀疏前奏会得到近乎空白的续写，不能代表自由续写效果。

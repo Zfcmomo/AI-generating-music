@@ -3,6 +3,7 @@ import concurrent.futures
 import argparse
 import hashlib
 import json
+import os
 import re
 import time
 import urllib.error
@@ -10,10 +11,10 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "reports/pages"
-BASE = "https://zfcmomo.github.io/music-ab-test/"
+BASE = os.environ.get("PAGES_BASE_URL", "https://example.github.io/music-ab-test/")
 
 
-def check(path):
+def check(path, base):
     text_file = not path.endswith(".wav")
     local_bytes = (ROOT / path).read_bytes()
     if text_file:
@@ -21,7 +22,7 @@ def check(path):
     expected = hashlib.sha256(local_bytes).hexdigest()
     for attempt in range(4):
         try:
-            request = urllib.request.Request(BASE + path, headers={"User-Agent": "music-listening-deployment-check"})
+            request = urllib.request.Request(base + path, headers={"User-Agent": "music-listening-deployment-check"})
             with urllib.request.urlopen(request, timeout=25) as response:
                 digest = hashlib.sha256()
                 text_chunks = []
@@ -45,7 +46,12 @@ def check(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--text-only", action="store_true")
+    parser.add_argument(
+        "--base", default=BASE,
+        help="公开 Pages 根 URL（也可用 PAGES_BASE_URL 环境变量指定）",
+    )
     args = parser.parse_args()
+    base = args.base.rstrip("/") + "/"
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     files = ["index.html", "trials.json", "build.json"] + re.findall(r'src="(clips/[^\"]+)"', html)
     previous = []
@@ -54,9 +60,9 @@ def main():
         previous = [row for row in previous if row["file"].endswith(".wav")]
         files = [path for path in files if not path.endswith(".wav")]
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        checks = list(pool.map(check, files))
+        checks = list(pool.map(lambda path: check(path, base), files))
     checks.extend(previous)
-    result = {"url": BASE, "files": len(checks), "all_match": all(r["sha256_matches"] for r in checks), "checks": checks}
+    result = {"url": base, "files": len(checks), "all_match": all(r["sha256_matches"] for r in checks), "checks": checks}
     (ROOT.parent / "pages_live_check.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))
     if not result["all_match"]:

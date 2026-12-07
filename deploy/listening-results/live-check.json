@@ -1,6 +1,6 @@
 {
   "submission_id": "a303fb9b-0433-4d4f-8cf8-4006d5279e3d",
-  "url": "https://music-listening-results.music-listening-results.workers.dev",
+  "url": "https://<redacted-worker>.workers.dev",
   "checks": {
     "health": true,
     "preflight": true,

@@ -44,9 +44,9 @@
 
 生成总耗时27.653秒，本地cuda:0；未训练、未启用云实例。测试74项通过，1项可选音频测试模块在Python3.9跳过。源码快照保留于本轮报告目录source/。
 
-- [密度诊断试听页](../reports/phrase_density_cap_20261130/listening/index.html)：只有P3/P5发生变化；AB是不限密度vs限密度，**不能沿用首轮AB映射**。
-- [完整生成记录](../reports/phrase_density_cap_20261130/manifest.json)
-- [音频及AB映射](../reports/phrase_density_cap_20261130/listening/audit.json)
+- 本地密度诊断试听页：`reports/phrase_density_cap_20261130/listening/index.html`（未入库）：只有P3/P5发生变化；AB是不限密度vs限密度，**不能沿用首轮AB映射**。
+- [完整生成记录](../course-project-guide/05_tuning/evidence/pilot/phrase_density_cap_20261130/manifest.json)
+- [音频及AB映射](../course-project-guide/05_tuning/evidence/pilot/phrase_density_cap_20261130/listening/audit.json)
 
 ## 下一次决策应问什么
 

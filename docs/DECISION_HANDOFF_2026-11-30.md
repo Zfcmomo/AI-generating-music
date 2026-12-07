@@ -35,10 +35,10 @@
 | 顺序 | 查看内容 | 目的与注意事项 |
 |---|---|---|
 | 1 | 本文件第 1、4、7 节 | 先了解目标、能力边界与方法选择，不必从调试历史开始 |
-| 2 | [完整本地试听页](../reports/ab_v2/index.html) | 27 对比较，含 9 首；S1 比预训练自由/骨架，S2 比骨架下两模型，S3 比自由条件下两模型 |
+| 2 | 本地完整试听页（`reports/ab_v2/index.html`，未入库） | 27 对比较，含 9 首；S1 比预训练自由/骨架，S2 比骨架下两模型，S3 比自由条件下两模型 |
 | 3 | 先听 S1-4 `ff4-fight1`、S1-6 `ff8-lfp`、S1-9 `sobf`；再听对应 S2 | 依次查看跨接缝延音、稀疏失败、一般样例；技术问题与音乐效果分开记录，随后再看全体样例，不能只留这三首 |
-| 4 | [v4 冻结说明](../reports/frozen_v4/README.md)、[结果 §11](RESULTS.md#11-修正后重跑v42026-11-17-晚) | 数字优先读 v4；不要混用旧采样和旧时间轴结果 |
-| 5 | [独立技术验收](../reports/audit_20261117/V4_ACCEPTANCE.md) | 确认“生成、导出、渲染没有把比较弄错”；它不证明音乐好听 |
+| 4 | [v4 冻结证据目录](../course-project-guide/05_tuning/evidence/frozen_v4/)、[结果 §11](RESULTS.md#11-修正后重跑v42026-11-17-晚) | 数字优先读 v4；不要混用旧采样和旧时间轴结果 |
+| 5 | [独立技术验收](../course-project-guide/05_tuning/evidence/frozen_v4/V4_ACCEPTANCE.md) | 确认“生成、导出、渲染没有把比较弄错”；它不证明音乐好听 |
 | 6 | 本文件第 8 节实验方案，再看第 9 节代码索引 | 决定要回答的问题后，才进入实现细节 |
 
 对外分享的同学版：[GitHub Pages 试听页](https://zfcmomo.github.io/music-ab-test/)，12 题、6 首、两个对照，构建号 `5971fd4f23`。它是完整版的子集，不能把其反馈说成覆盖全部 9 首。网页是否当前可达、OBS 当前收到了多少记录，本次交接没有联网复核。
@@ -93,7 +93,7 @@
 
 ### 4.1 当前最应引用的客观结果
 
-来源：[v4 summary.json](../reports/frozen_v4/summary.json)。每项是 9 首窗口统计的汇总，不能视为每首都同幅度改善。“人类作品”指原作品 MIDI 经同一管道渲染的参照，不是真人钢琴录音。
+来源：[v4 summary.json](../course-project-guide/05_tuning/evidence/frozen_v4/summary.json)。每项是 9 首窗口统计的汇总，不能视为每首都同幅度改善。“人类作品”指原作品 MIDI 经同一管道渲染的参照，不是真人钢琴录音。
 
 | 条件 | 音/小节 | 平均时值（格） | 起音点复调 | 小二度/大七度同击 | 估计调内音比例 |
 |---|---:|---:|---:|---:|---:|
@@ -245,8 +245,8 @@ MAESTRO 时间语义问题值得优先重视：旧审计抽查 120 个原始 MID
 | [`scripts/measure_seam.py`](../scripts/measure_seam.py)、[`summarize_groups.py`](../scripts/summarize_groups.py) | 接缝及统一窗口统计；不要换成旧报告分母 |
 | [`src/musicgen/metrics/core.py`](../src/musicgen/metrics/core.py) | 指标真实实现；部分注释比实际定义宽，读实现 |
 | [`scripts/make_pair_test.py`](../scripts/make_pair_test.py)、[`audio.py`](../src/musicgen/audio.py) | 统一渲染与盲听页生成 |
-| [`reports/frozen_v4/`](../reports/frozen_v4/) | v4 冻结数字、manifest、音频包和题目映射 |
-| [`reports/groups/`](../reports/groups/) | 四组完整 MIDI、token、逐曲证据 |
+| [`course-project-guide/05_tuning/evidence/frozen_v4/`](../course-project-guide/05_tuning/evidence/frozen_v4/) | v4 冻结数字、manifest、验证记录和题目映射（本地原目录为 `reports/frozen_v4/`） |
+| `reports/groups/`（本地生成物，未入库） | 四组完整 MIDI、token、逐曲证据（可按 `generate_groups.py` 重建） |
 
 ### 9.2 权重与复现注意事项
 
@@ -282,7 +282,7 @@ python scripts/generate_groups.py --checkpoint runs/ft_maestro/checkpoints/best.
 - `reports/pages/submission.js` 处理重试、固定提交 ID、旧后端补交；不要用旧页面生成器覆盖该仓库来“顺手重建”。生成器与已部署页面存在实现差异。
 - 问题/音频若改变，必须使用新的构建号与映射；仅换提交地址不必让听者重新答题。
 - OBS 匿名提交对象可能被持有完整链接的人读取，也可能被覆盖；不要收集实名或敏感信息。收集结束先备份，再关闭匿名写权限。
-- 回收和汇总脚本：`scripts/fetch_submissions.py`、`scripts/collect_submissions.py`。凭据不写入交接文档，不上传到 GitHub。
+- 回收和汇总脚本：`scripts/ops/fetch_submissions.py`、`scripts/collect_submissions.py`。凭据不写入交接文档，不上传到 GitHub。
 - **正式分析前仍要复核汇总器**：当前代码重算选择时仍相信上传文件的 A/B 标签，没有严格使用冻结题目映射；还存在非字典题项等异常输入未覆盖的问题。小样本时应把原始记录与冻结映射逐项核对，不直接把 `summary.md` 当作已验证结论。
 
 主项目 Git 状态也需要注意：当前本地 `src/`、`scripts/`、`configs/`、`docs/` 等大量文件仍显示未跟踪；权重和报告被忽略。**把主项目 GitHub 地址发给接手者，不等于已经交付本地完整工程。** 应另外制作代码提交/受控交接包，并附数据、权重、冻结产物清单；避开 `secret/` 和个人测评原始记录。
