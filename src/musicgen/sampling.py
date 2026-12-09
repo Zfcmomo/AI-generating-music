@@ -5,7 +5,7 @@
     - 纯温度采样又容易跑出不符合语法的事件（有 Pitch 没 Duration、连续两个 Bar）。
 
 本模块提供两层：
-1. ``probs``：温度 → top-k → top-p → 重复惩罚，输出归一化概率；
+1. ``probs``：语法/类型掩码 → 重复惩罚（CTRL 窗口）→ 温度 → top-k → top-p，输出归一化概率；
 2. ``constraint``：基于 token 语义类型的状态机，保证 REMI 语法合法
    （Pitch 之后必须跟 Duration、Position 不能超出当前拍号小节长度）。
 

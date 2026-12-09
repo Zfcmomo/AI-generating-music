@@ -18,7 +18,7 @@
 
 - Worker：`src/worker.js`；D1 表结构：`schema.sql`；映射：`src/trial-map.json`。
 - 客户端：`reports/pages/submission.js`，公开配置 `submission-config.json`。
-- `node --test`：9 项测试，包含真实本地 SQLite 保存、防重复、错误重试、管理员授权、CSV 导出及已有答案恢复。
+- `node --test`：10 项测试，包含真实本地 SQLite 保存、防重复、错误重试、管理员授权、CSV 导出及已有答案恢复。
 - `wrangler deploy --dry-run` 打包通过，实际 Worker 已部署。
 - `live-check.json`：真实网络提交、防重复、受保护查询及 CSV 均通过。测试记录已清除，清除后数据库计数为 0。
 - 当前使用账号已有免费方案；没有开通付费订阅。网络可用性仍以听者实际网络为准，失败时可重试或使用备用导出。

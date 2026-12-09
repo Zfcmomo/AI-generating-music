@@ -1,6 +1,6 @@
 """把 OBS 桶一次配好：建桶 → CORS → 只允许匿名写 `ab/` → 真实匿名 PUT 验收。
 
-    python scripts/ops/setup_obs.py --creds D:\\AI_music\\secret\\obs.json
+    python scripts/ops/setup_obs.py --creds secret/obs.json
 
 凭据**只从本地文件读**，不经过对话、不写进日志：
 
@@ -158,7 +158,7 @@ def main() -> int:
 </CORSRule></CORSConfiguration>""".encode()
     if not args.check_only:
         status, payload = _request(
-            method="PUT", host=host, path="/", query={"cors": ""}, body=cors_xml.encode(),
+            method="PUT", host=host, path="/", query={"cors": ""}, body=cors_xml,
             ak=ak, sk=sk, region=region, content_type="application/xml",
         )
         results.append(("配置 CORS", status in (200, 204), f"HTTP {status} {payload[:200].decode(errors='ignore')}"))

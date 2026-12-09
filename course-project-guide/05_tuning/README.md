@@ -98,7 +98,7 @@ if ($LASTEXITCODE -ne 0) { throw '温度扫描汇总失败' }
 
 冻结结果（2026-11-17 批次）中，两个骨架组的平均起音密度均为 **10.603 音/小节**，即固定节奏条件确实执行。该条件下预训练微调组和从零组的同起音半音类音程比例分别为 **0.012 与 0.057**（逐曲 6 胜 0 负 3 平，双侧符号检验 `p = 0.03125`）。这个指标比较同一时刻新起音的音高对，持续音之间的冲突、旋律组织和句尾不能用这项数值推断。接缝密度指标 `|log2(续写起始两小节 / 前奏末两小节)|` 度量变化幅度，零来自骨架复制。可选 `ff8-lfp` 说明原曲保留开头休止、随后展开的变化。[冻结汇总](evidence/frozen_v4/summary.json) · [逐曲冲突率](evidence/frozen_v4/harsh_pairs.json) · [逐曲接缝](evidence/frozen_v4/seam.md)
 
-> **2026-12-07 修复后代码复验记录（本机 MX450，seed 1337）**：在修复 `sampling.py` / `plan.py` / `model.py` 等核心缺陷后重新生成四组（`reports/course_v4_recheck_20261207/`），`verify_groups.py` 四组 **9/9 全通过**且双骨架计划与实际节奏 **9/9 一致**（平均起音密度仍精确为 **10.603 音/小节**）；同起音不协和率方向不变但差距收窄为 **0.038（`ft/skeleton`）vs 0.049（`scratch/skeleton`）**（`ft/free=0.057`、`scratch/free=0.053`）。这说明 9 首小样本上的单一种子绝对差值对解码轨迹敏感，汇报中应将冻结基线与复验结果并列披露，避免过度外推。
+> **2026-12-07 修复后代码复验记录（本机 MX450，seed 1337）**：在修复 `sampling.py` / `plan.py` / `model.py` 等核心缺陷后重新生成四组（本地全量 `reports/course_v4_recheck_20261207/`，轻量证据已归档至 [evidence/recheck_20261207/](evidence/recheck_20261207/)），`verify_groups.py` 四组 **9/9 全通过**且双骨架计划与实际节奏 **9/9 一致**（平均起音密度仍精确为 **10.603 音/小节**）；同起音不协和率方向不变但差距收窄为 **0.038（`ft/skeleton`）vs 0.049（`scratch/skeleton`）**（逐曲 **4 胜 1 负 4 平**，精确双侧符号检验 **`p = 0.375`**，不再统计显著；自由组 `ft/free=0.057`、`scratch/free=0.053`）。这说明 9 首小样本上的单一种子绝对差值对解码轨迹敏感，汇报中应将冻结基线与复验结果并列披露，避免过度外推。[复验汇总](evidence/recheck_20261207/summary.json) · [复验逐曲冲突率](evidence/recheck_20261207/harsh_pairs.json) · [复验验收摘要](evidence/recheck_20261207/verify_summary.json)
 
 在**仓库根目录**先按数据节生成 `data/processed`。检查目标权重；未随 Git 提交时运行 `python scripts/restore_checkpoints.py` 还原并按 [分片清单](../../assets/checkpoint_parts/manifest.json) 校验 SHA-256（本地没有分片可加 `--release-url`）。冻结版哈希前 12 位为 `ft_maestro=2d8e2c9a0904`、`scratch_92=bc44e4b5d87c`。
 

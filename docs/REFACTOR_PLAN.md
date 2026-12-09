@@ -12,7 +12,7 @@
 2. **正确的第一步不是换更大的网络，而是换表示**：把 MIDI 变成**带小节/拍位的事件 token 流**（REMI），
    让"节奏"和"结构"进入模型可以学习的对象。架构上采用 2.7M 参数的 decoder-only Transformer（RoPE + RMSNorm + SwiGLU + 权重共享），
    在 92 首、2GB 显存上是能训得动且不容易过拟合的规模。
-3. **评估必须换**：25 个客观指标 + 参考集分布距离 + 3 个基线（random / unigram / Markov）+ bootstrap 置信区间。
+3. **评估必须换**：26 个客观指标 + 参考集分布距离 + 3 个基线（random / unigram / Markov）+ bootstrap 置信区间。
    不看单一 perplexity；也不使用 FMD —— 在 n≈92 上它的噪声地板就在 10 量级，模型间差异无法解读（见 §3.4）。
 
 **明确不做的三件事**（不是"没来得及"，是判断后不做）：
@@ -197,7 +197,7 @@ AI-generating-music/
 │  ├─ train.py               # AMP、warmup-cosine、早停、断点续训
 │  ├─ generate.py            # 续写/无条件生成 → Piece → MIDI
 │  ├─ baselines.py           # random / unigram / Markov
-│  ├─ metrics/               # 25 个指标 + 聚合 + bootstrap CI + 告警
+│  ├─ metrics/               # 26 个指标 + 聚合 + bootstrap CI + 告警
 │  └─ plots.py               # 钢琴卷帘、指标柱状图
 ├─ scripts/                  # 四个薄入口：prepare_data / train / generate / evaluate
 ├─ tests/                    # 31 个测试：SMF、tokenizer、模型、采样、数据、指标
@@ -220,7 +220,7 @@ AI-generating-music/
 | P2 | 规范化 + REMI/TSD tokenizer + 无损往返 | ✅ |
 | P3 | 按曲目划分 + 窗口数据集 + 移调增强 | ✅ |
 | P4 | Transformer + KV cache + 语法约束采样 | ✅ |
-| P5 | 训练/生成/评估脚本 + 25 指标 + 3 基线 + bootstrap | ✅ |
+| P5 | 训练/生成/评估脚本 + 26 指标 + 3 基线 + bootstrap | ✅ |
 | P6 | 31 个测试 + 五份文档 | ✅ |
 | P7 | 基线/消融/采样温度实验（ModelArts T4，约 40 分钟） | ✅ 见 RESULTS.md |
 | P8 | bar-level attention mask / infilling 增广 / rerank | ⏳ roadmap，见 §4 |

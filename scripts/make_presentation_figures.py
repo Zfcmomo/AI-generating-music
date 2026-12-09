@@ -402,19 +402,19 @@ def make_fig2(runs_root: Path, out_path: Path, aug_clean_dir: Optional[Path] = N
     ax2.scatter([a6_s], [a6_v], color=SAGE, s=62, edgecolor=BG, linewidth=1.1, zorder=5)
 
     ax2.annotate(
-        f"No aug best: {a0_v:.3f}\n@ step {int(a0_s)} ({a0_s / spe_right:.1f} ep)",
+        f"No aug best: {a0_v:.4f}\n@ step {int(a0_s)} ({a0_s / spe_right:.1f} ep)",
         xy=(a0_s, a0_v),
-        xytext=(210, 2.55),
+        xytext=(350, 1.92),
         fontsize=7.9,
         color=VERMILION,
         bbox=dict(boxstyle="round,pad=0.3", facecolor=BG, edgecolor=VERMILION, lw=0.75, alpha=0.95),
         arrowprops=dict(arrowstyle="->", color=VERMILION, lw=0.95, connectionstyle="arc3,rad=0.14"),
     )
-    extra = f"\n(at step 400: {v400_aug:.3f} vs {v400_no:.3f})" if (v400_aug and v400_no) else ""
+    extra = f"\n(at step 400: {v400_aug:.4f} vs {v400_no:.4f})" if (v400_aug and v400_no) else ""
     ax2.annotate(
-        f"±6 semitone best: {a6_v:.3f}\n@ step {int(a6_s)} ({a6_s / spe_right:.1f} ep){extra}",
+        f"±6 semitone best: {a6_v:.4f}\n@ step {int(a6_s)} ({a6_s / spe_right:.1f} ep){extra}",
         xy=(a6_s, a6_v),
-        xytext=(480, 0.35),
+        xytext=(330, 0.62),
         fontsize=7.9,
         color=SAGE,
         fontweight="bold",
@@ -424,7 +424,7 @@ def make_fig2(runs_root: Path, out_path: Path, aug_clean_dir: Optional[Path] = N
 
     xmax = max(aug0["val"][-1][0], aug6["val"][-1][0]) + 45
     ax2.set_xlim(-25, xmax)
-    ax2.set_ylim(0.0, 5.7)
+    ax2.set_ylim(0.5, 2.5)
     ax2.set_xlabel("Optimization Step", color=INK)
     ax2.set_ylabel("Cross-Entropy Loss / NLL (nats/token)", color=INK)
     if clean_mode and clean_strict:
@@ -729,7 +729,7 @@ def make_fig4(summary_path: Path, harsh_pairs_path: Path, out_path: Path) -> Non
         0.04,
         f"Mean: {ft_mean:.3f} (ft) vs {scr_mean:.3f} (scratch)\n"
         f"Paired: {wins} wins, {losses} losses, {ties} ties\n"
-        f"Exact two-sided sign test: p = {p_sign:.4f}",
+        f"Exact two-sided sign test: p = {p_sign:.5g}",
         transform=ax_r.transAxes,
         ha="right",
         va="bottom",

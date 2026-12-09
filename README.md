@@ -38,7 +38,7 @@
 - [图 5 · Piano Roll 案例研究](course-project-guide/05_tuning/figures/fig5_pianoroll_case_study.png)
 - [图表索引、复现命令与解释边界](course-project-guide/05_tuning/figures/README.md)
 
-更早的 v2 重构回合（REMI 表示、按曲目划分、25 项指标与基线）保留了独立的历史结论；引用时请保留版本与比较条件，见 [docs/RESULTS.md](docs/RESULTS.md)。
+更早的 v2 重构回合（REMI 表示、按曲目划分、26 项指标与基线）保留了独立的历史结论；引用时请保留版本与比较条件，见 [docs/RESULTS.md](docs/RESULTS.md)。
 
 ## 领域说明：古典 → VGM 的跨域迁移
 
@@ -136,7 +136,7 @@ deploy/         ModelArts 一键实验包
 | 模型 | 6 层 decoder-only，d=192，RoPE + RMSNorm + SwiGLU + 权重共享 = **2.70M** | 小数据 + 2GB 显存下的合理规模；RoPE 给相对位置，便于外推 |
 | 解码 | temperature / top-k / top-p / 重复惩罚 + **REMI 语法状态机约束** | 2.7M 参数学不全语法，但语法是确定的：用代码保证 `Pitch→Velocity→Duration`、Position 不越界 |
 | 划分 | 按**曲目**做稳定哈希切 74/9/9 | 旧实现在样本级随机切分，同曲重叠窗口同时进 train/val，验证指标虚高 |
-| 评估 | 25 个指标 + 参考分布距离 + 3 个基线 + bootstrap CI | 只看 loss 会被「复读机」骗；每个指标都定义了「不能用来判断什么」 |
+| 评估 | 26 个指标 + 参考分布距离 + 3 个基线 + bootstrap CI | 只看 loss 会被「复读机」骗；每个指标都定义了「不能用来判断什么」 |
 
 ## 如何判断「听起来」好不好
 

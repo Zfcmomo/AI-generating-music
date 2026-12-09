@@ -83,7 +83,7 @@ musicgen.train    musicgen.metrics  musicgen.generate
 | `train.py` | 训练 | AMP、warmup-cosine、梯度累积、按 token 加权验证、早停、断点续训 |
 | `checkpoint.py` | 权重读取兼容层 | 统一 `torch.load` 的 `weights_only` 参数，兼容 PyTorch 2.0–2.6+ |
 | `baselines.py` | 基线 | random / unigram / order-1 Markov，共用同一采样器 |
-| `metrics/` | 指标 | 25 个标量 + 分布距离 + bootstrap CI + 告警 |
+| `metrics/` | 指标 | 26 个标量 + 分布距离 + bootstrap CI + 告警 |
 | `generate.py` | 推理入口 | 续写 / 无条件；prompt 超长时保留尾部并重新加 BOS（RoPE 相对位置） |
 | `audio.py` | 离线渲染 | 纯 numpy 五谐波加法合成；共享增益、同一时间轴，用于 A/B 与试听 |
 | `piano_audio.py` | SoundFont 渲染（可选） | 依赖 `tinysoundfont`、Python ≥3.10；不打开音频设备，显式 bank/preset，保留 note-off 释放 |

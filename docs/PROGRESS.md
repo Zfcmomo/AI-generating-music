@@ -1,7 +1,7 @@
 # 项目状态
 
-> 更新：2026-11-17 · 第二次审计的问题修完并重跑四组（v4），66 测试全绿；
-> 提交后端换成华为云 OBS（国内可提交），已通过匿名验收。
+> 更新：2026-12-09 · v4-clean 交付整理完成，**110 passed, 1 skipped**（含音频依赖补跑 `3 passed`）；
+> 已归档 5 张 300 DPI 汇报图、206 词表干净移调增广对照、v4 5 点温度扫描与 2026-12-07 修复复验轻量证据。
 
 ## 提交后端（2026-11-17）
 
@@ -20,7 +20,7 @@ Cloudflare Worker 在境内提交不了，已换成**华为云 OBS 直传**，�
 
 ## 现在是什么状态
 
-- **代码**：`src/musicgen/` + `scripts/` + `configs/` + `tests/`（**66 个用例全绿**）。
+- **代码**：`src/musicgen/` + `scripts/` + `configs/` + `tests/`（**110 passed, 1 skipped**，跳过项为可选音频/SoundFont 模块，Python 3.12 音频环境补跑 `3 passed`）。
 - **数据**：`data/processed/`（REMI，92 首，293,166 token，词表 206），`data/processed_maestro/`（1,276 首，24.7M token）。
 - **实验**：从零训练 / MAESTRO 预训练+微调，见 [RESULTS.md](RESULTS.md) §2、§7。
 - **当前主线**：**节奏骨架条件下的可控续写** —— 把时间轴从模型手里拿走，只让它采样音高与力度。
@@ -38,7 +38,7 @@ Cloudflare Worker 在境内提交不了，已换成**华为云 OBS 直传**，�
 | 「25 分钟 / ¥6」 | 无法用本地文件时间证明实例开机时长，成本看云账单 |
 | 「自由 vs 骨架是同一解码器」 | 自由组用了旧产物，未随状态机更新重跑 |
 
-代码侧修复 11 项（见 RESULTS §9.2），新增 12 个测试；新增两个脚本：
+代码侧修复 11 项（见 RESULTS §9.2），新增 12 个测试；新增四个脚本：
 
 - `scripts/generate_groups.py` —— 按「模型 × 条件」生成，并把采样参数、checkpoint 哈希、
   代码哈希、prompt 切分、计划、耗时全部写进 `manifest.json`；
@@ -85,3 +85,8 @@ Cloudflare Worker 在境内提交不了，已换成**华为云 OBS 直传**，�
 - **校验**：两个 `config.json` 逐字段比对，68 个字段中仅 `data.transpose_aug` 与 `run.out_dir` 不同 → 对照干净。
 - **产物**：轻量日志与曲线已归档至 `course-project-guide/05_tuning/evidence/runs/course_aug0` 与 `course_aug6`；本地原始包 `deploy/aug_ablation_results_20261207_200520.tar.gz`（未入库）。
 - **复现**：`bash deploy/run_aug_ablation.sh`；重画全部 5 张汇报图只需 `python scripts/make_presentation_figures.py`（自动读取已归档日志）。
+
+## 2026-12-07 修复后复验与交付整理（v4-clean）
+
+- **修复后四组复验（seed 1337，MX450）**：`verify_groups.py` 四组 **9/9 全通过**且双骨架计划/实际节奏 **9/9 一致**（起音密度仍精确为 **10.603 音/小节**）；同起音不协和率方向不变但差距收窄为 **0.038（`ft/skeleton`）vs 0.049（`scratch/skeleton`）**，逐曲 **4 胜 1 负 4 平**，精确双侧符号检验 **`p = 0.375`**（不再统计显著）。轻量证据已归档至 `course-project-guide/05_tuning/evidence/recheck_20261207/`。
+- **v4 5 点温度扫描与 5 张汇报图**：已归档至 `course-project-guide/05_tuning/evidence/v4_temp_sweep_summary.json` 与 `course-project-guide/05_tuning/figures/`，支持新克隆零依赖一键重绘。

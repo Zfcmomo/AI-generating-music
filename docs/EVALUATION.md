@@ -1,7 +1,7 @@
 # 评估体系
 
 > 旧仓库只有 `loss`。loss 只能说明「模型多确定」，不能说明「音乐是否成立」。
-> 本文定义本仓库的 25 个指标、统计口径，以及**每个指标不能用来判断什么**。
+> 本文定义本仓库的 26 个指标、统计口径，以及**每个指标不能用来判断什么**。
 
 ## 1. 为什么不是「一个总分」
 
@@ -19,7 +19,7 @@
 ## 2. 三层结构
 
 ```
-单曲指标  compute_metrics(PieceFeatures)      每个生成片段算出 25 个标量
+单曲指标  compute_metrics(PieceFeatures)      每个生成片段算出 26 个标量
    ↓
 集合统计  summarize(pieces) → 均值 ± 标准差    9 首 test 曲目 vs 9 段生成
    ↓
@@ -85,7 +85,7 @@
 | `pitch_class_entropy` | < 0.55 | 音级过于集中（调性崩塌） |
 | `empty_beat_rate` | > 0.55 | 大面积静音 |
 | `repetition_rate` | > 0.55 | 复读机 |
-| `duration_entropy` | < 0.35 | 节奏平板 |
+| `duration_entropy` | < 0.15 | 节奏平板 |
 | `harsh_interval_rate` | > 0.18 | 和声刺耳 |
 | `motif_reuse` | < 0.30 | 结构松散 |
 | `notes_per_bar` | > 40 | 音簇 |
