@@ -48,10 +48,10 @@
 
 ## 文件与复现
 
-- [协议](../configs/motif_guidance.json)
+- [协议](../../configs/motif_guidance.json)
 - 生成清单 `reports/motif_guidance_20261130/manifest.json` 和音频验收/映射 `reports/motif_guidance_20261130/listening/audit.json`（本地生成物，未入库）
-- [动机提示实现](../src/musicgen/motif.py)、[测试](../tests/test_motif_guidance.py)
-- [生成入口](../scripts/generate_phrase_pilot.py)；本轮源码快照在报告目录 `source/`，后续源码改变时应从快照复现。
+- [动机提示实现](../../src/musicgen/motif.py)、[测试](../../tests/test_motif_guidance.py)
+- [生成入口](../../scripts/generate_phrase_pilot.py)；本轮源码快照在报告目录 `source/`，后续源码改变时应从快照复现。
 
 ```powershell
 python scripts/generate_phrase_pilot.py --config configs/motif_guidance.json --out reports/motif_guidance_reproduction

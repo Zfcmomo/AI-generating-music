@@ -7,9 +7,9 @@
 ## 先打开什么
 
 1. 本地原型试听页（`reports/phrase_pilot_20261130/listening/index.html`，未入库）：先听上方三个同 MIDI 音源对照，再听下方六对解码对照。
-2. [本轮预设协议](../configs/phrase_pilot.json)：样本、种子、采样参数和保留曲目。
-3. [生成记录](../course-project-guide/05_tuning/evidence/pilot/phrase_pilot_20261130/manifest.json)与[音频及 A/B 映射](../course-project-guide/05_tuning/evidence/pilot/phrase_pilot_20261130/listening/audit.json)：**建议完成自己的选择后再看 A/B 映射**。
-4. [原始决策交接](DECISION_HANDOFF_2026-11-30.md)及[v4 冻结基线证据](../course-project-guide/05_tuning/evidence/frozen_v4/)：解释项目和历史证据。
+2. [本轮预设协议](../../configs/phrase_pilot.json)：样本、种子、采样参数和保留曲目。
+3. [生成记录](../../course-project-guide/05_tuning/evidence/pilot/phrase_pilot_20261130/manifest.json)与[音频及 A/B 映射](../../course-project-guide/05_tuning/evidence/pilot/phrase_pilot_20261130/listening/audit.json)：**建议完成自己的选择后再看 A/B 映射**。
+4. [原始决策交接](DECISION_HANDOFF_2026-11-30.md)及[v4 冻结基线证据](../../course-project-guide/05_tuning/evidence/frozen_v4/)：解释项目和历史证据。
 
 本地服务运行时可打开 http://127.0.0.1:8766/ 。这是你电脑上的开发页，不是发给同学的互联网链接。
 
@@ -109,10 +109,10 @@ Codex已确认本地浏览器能播放采样钢琴、暂停和保存听者代号
 
 ## 代码入口、环境与复现
 
-- [分段解码](../src/musicgen/phrase.py)；[实验脚本](../scripts/generate_phrase_pilot.py)。
-- [采样钢琴渲染](../src/musicgen/piano_audio.py)；[渲染/原型页脚本](../scripts/render_phrase_pilot.py)。
-- [音源来源及说明](../assets/soundfonts/README.md)；[额外音频依赖](../requirements-audio.txt)。
-- [解码回归测试](../tests/test_phrase.py)；[钢琴起音/释音测试](../tests/test_piano_audio.py)。
+- [分段解码](../../src/musicgen/phrase.py)；[实验脚本](../../scripts/generate_phrase_pilot.py)。
+- [采样钢琴渲染](../../src/musicgen/piano_audio.py)；[渲染/原型页脚本](../../scripts/render_phrase_pilot.py)。
+- [音源来源及说明](../../assets/soundfonts/README.md)；[额外音频依赖](../../requirements-audio.txt)。
+- [解码回归测试](../../tests/test_phrase.py)；[钢琴起音/释音测试](../../tests/test_piano_audio.py)。
 
 ```powershell
 # 在项目根目录执行。输出目录已存在则报错，防止覆盖实验。

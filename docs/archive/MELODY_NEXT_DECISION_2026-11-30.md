@@ -51,10 +51,10 @@
 
 ## 文件与验收
 
-- [候选实现](../src/musicgen/melody.py)
-- [诊断生成脚本](../scripts/inspect_melody_candidates.py)
-- [候选边界测试](../tests/test_melody_candidate.py)
-- [产物清单及源码哈希](../course-project-guide/05_tuning/evidence/pilot/melody_diagnostic_20261130/manifest.json)
+- [候选实现](../../src/musicgen/melody.py)
+- [诊断生成脚本](../../scripts/inspect_melody_candidates.py)
+- [候选边界测试](../../tests/test_melody_candidate.py)
+- [产物清单及源码哈希](../../course-project-guide/05_tuning/evidence/pilot/melody_diagnostic_20261130/manifest.json)
 
 ```powershell
 py -3.12 scripts/inspect_melody_candidates.py --out reports/melody_diagnostic_reproduction

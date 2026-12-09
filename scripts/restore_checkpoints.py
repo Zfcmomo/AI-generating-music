@@ -129,7 +129,7 @@ def no_source_message(record: dict) -> str:
         "served from split parts or a GitHub Release.\n"
         "  解决方式 / How to fix:\n"
         "    python scripts/restore_checkpoints.py --release-url "
-        "https://github.com/<owner>/<repo>/releases/download/<tag>\n"
+        "https://github.com/Zfcmomo/AI-generating-music/releases/download/v4-checkpoints\n"
         "    或先设置环境变量 MUSICGEN_CHECKPOINT_URL 再重跑。\n"
         "    (or set the MUSICGEN_CHECKPOINT_URL environment variable and re-run)\n"
         "  也可以从头训练 / Or retrain from scratch:\n"

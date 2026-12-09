@@ -83,7 +83,7 @@ py -3.12 scripts/render_phrase_pilot.py --input reports/recheck_cap
 py -3.12 scripts/inspect_melody_candidates.py --pilot reports/recheck_phrase --out reports/recheck_melody --midi-dir $targetMidi
 ```
 
-试听分别打开各自生成目录中的 HTML。候选诊断用 `reports/recheck_melody/index.html`。原型自己的两种音源有独立试题，方法对照请用同一种音源。旋律候选页是开发检查；按[旋律诊断记录](../../docs/MELODY_NEXT_DECISION_2026-11-30.md)记录人工判读。
+试听分别打开各自生成目录中的 HTML。候选诊断用 `reports/recheck_melody/index.html`。原型自己的两种音源有独立试题，方法对照请用同一种音源。旋律候选页是开发检查；按[旋律诊断记录](../../docs/archive/MELODY_NEXT_DECISION_2026-11-30.md)记录人工判读。
 
 ## 4. 给提交负责人
 

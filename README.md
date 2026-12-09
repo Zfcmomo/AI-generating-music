@@ -165,12 +165,13 @@ T4 实测约 **200k token/s**（本机 MX450 约 7.4k），3 个训练 run + 6 �
 ## 文档
 
 - [课程项目指南](course-project-guide/README.md)
+- [文档总览](docs/README.md)
 - [重构方案（诊断 + 选型 + 依据）](docs/REFACTOR_PLAN.md)
 - [评估体系（指标定义与边界）](docs/EVALUATION.md)
 - [架构与数据流](docs/ARCHITECTURE.md)
 - [实验结果](docs/RESULTS.md)
-- [v4 交接记录](docs/DECISION_HANDOFF_2026-11-30.md)
-- [动机提示原型记录](docs/MOTIF_GUIDANCE_2026-11-30.md)
+- [v4 交接记录（归档）](docs/archive/DECISION_HANDOFF_2026-11-30.md)
+- [动机提示原型记录（归档）](docs/archive/MOTIF_GUIDANCE_2026-11-30.md)
 
 ## License 与数据集声明
 
