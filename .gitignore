@@ -14,6 +14,8 @@ dist/
 /data/processed/
 /data/processed_tsd/
 /data/processed_maestro/
+/data/processed_pop909/
+/data/processed_v5_test18/
 /data/demo_raw/
 /data/demo_processed/
 /runs/
@@ -30,6 +32,8 @@ assets/checkpoint_parts/*/*.bin
 # Cloud bundling artifacts
 deploy/_stage/
 deploy/ai-music-bundle.zip
+deploy/ai-music-aug-bundle.zip
+deploy/ai-music-pop909-bundle.zip
 deploy/patch*.zip
 deploy/patch_tsd.zip
 

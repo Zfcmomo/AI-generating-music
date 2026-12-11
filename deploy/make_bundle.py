@@ -40,10 +40,28 @@ EXTRA_ITEMS = [
 
 ITEMS = BASE_ITEMS + EXTRA_ITEMS
 
+POP909_ITEMS = [
+    "src",
+    "scripts",
+    "configs",
+    "tests",
+    "requirements.txt",
+    "Classical Piano Midi Music/midi_songs",
+    "data/processed",
+    "data/processed_v5_test18",
+    "data/processed_pop909",
+    "deploy/run_pop909.sh",
+    "deploy/README.md",
+]
+MAESTRO_CKPT_ITEM = "runs/ft_maestro/checkpoints/best.pt"
+
 SKIP_DIRS = {"__pycache__", ".pytest_cache", ".git"}
 SKIP_SUFFIX = {".pyc", ".pyo"}
-# MAESTRO 的 pieces.json 有 174MB，评估时用不到（预训练不导出参考 MIDI）
-SKIP_RELATIVE = {"data/processed_maestro/pieces.json"}
+# MAESTRO / POP909 的 pieces.json 体积较大，预训练阶段用不到（预训练不导出参考 MIDI）
+SKIP_RELATIVE = {
+    "data/processed_maestro/pieces.json",
+    "data/processed_pop909/pieces.json",
+}
 
 
 def iter_files(path: Path):
@@ -69,11 +87,38 @@ def main() -> int:
         action="store_true",
         help="仅打包 92 首目标域与代码（跳过 data/processed_maestro 和 data/processed_tsd，适合只跑 run_aug_ablation.sh）",
     )
+    parser.add_argument(
+        "--pop909",
+        action="store_true",
+        help="打包 POP909 预训练 + VGM-92 双切分云端实验包（默认输出 deploy/ai-music-pop909-bundle.zip）",
+    )
+    parser.add_argument(
+        "--include-maestro-ckpt",
+        action="store_true",
+        help="配合 --pop909 使用：若 runs/ft_maestro/checkpoints/best.pt 存在则顺带打包作为对照标尺",
+    )
     parser.add_argument("--out", default=None, help="自定义输出 zip 路径")
     args = parser.parse_args()
 
-    items = BASE_ITEMS if args.target_only else ITEMS
-    dest = Path(args.out) if args.out else (ROOT / "deploy" / ("ai-music-aug-bundle.zip" if args.target_only else "ai-music-bundle.zip"))
+    if args.target_only and args.pop909:
+        parser.error("--target-only 与 --pop909 不能同时指定")
+
+    if args.pop909:
+        items = list(POP909_ITEMS)
+        if args.include_maestro_ckpt:
+            if (ROOT / MAESTRO_CKPT_ITEM).exists():
+                items.append(MAESTRO_CKPT_ITEM)
+            else:
+                print(f"[!] 未找到 {MAESTRO_CKPT_ITEM}，跳过内部对照标尺")
+        default_name = "ai-music-pop909-bundle.zip"
+    elif args.target_only:
+        items = list(BASE_ITEMS)
+        default_name = "ai-music-aug-bundle.zip"
+    else:
+        items = list(ITEMS)
+        default_name = "ai-music-bundle.zip"
+
+    dest = Path(args.out) if args.out else (ROOT / "deploy" / default_name)
 
     missing = [item for item in items if not (ROOT / item).exists()]
     if missing:

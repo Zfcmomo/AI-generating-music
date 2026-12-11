@@ -1,0 +1,82 @@
+# 预训练：POP909（909 首钢琴流行编配，经 beat_midi.txt 精确节拍对齐 + CC64 延音展开）
+# 目的：在与目标域 VGM-92 高度同构的「钢琴编配 / 清晰主旋律+伴奏织体」大语料上做全事件监督预训练，
+# 再微调到 92 首 VGM 目标语料。
+#
+# 关键改进（对比 MAESTRO 预训练）：
+#   POP909 经 beat 对齐与延音踏板展开后，Duration 已反映真实乐谱时值，不再需要 MAESTRO 时代
+#   的 Duration 损失屏蔽补丁，因此 train.mask_token_types: []，全部 206 词表事件联合监督。
+run:
+  seed: 1337
+  out_dir: runs/pop909_pretrain
+  device: auto
+  notes: "POP909 全事件监督预训练（206 词表 REMI，无 Duration 屏蔽）"
+
+data:
+  midi_dir: data/raw/pop909/POP909
+  processed_dir: data/processed_pop909
+  steps_per_beat: 4          # 1/16 音符网格
+  ppq: 480
+  pitch_lo: 21               # A0
+  pitch_hi: 108              # C8
+  max_polyphony: 10
+  val_ratio: 0.1
+  test_ratio: 0.1
+  seq_len: 1024
+  stride: 512
+  min_piece_tokens: 64
+  transpose_aug: 0           # 909 首语料已足够丰富；如需增广可用 --override data.transpose_aug=6
+
+tokenizer:
+  name: remi
+  use_velocity: true
+  use_tempo: false           # 与 remi_small.yaml 完全同构（206 词表）
+  use_timesig: true
+  max_positions: 32
+  max_duration: 64
+  max_shift: 64
+
+model:
+  arch: transformer
+  n_layers: 6
+  n_heads: 6
+  d_model: 192
+  dropout: 0.12
+  max_seq_len: 1024
+  rope_theta: 10000.0
+  tie_embeddings: true
+  grad_checkpoint: false
+
+train:
+  batch_size: 16
+  grad_accum: 1
+  lr: 3.0e-4
+  min_lr: 3.0e-5
+  warmup_steps: 200
+  max_steps: 4000
+  weight_decay: 0.1
+  grad_clip: 1.0
+  label_smoothing: 0.0
+  eval_every: 250
+  eval_batches: 30
+  save_every: 1000
+  patience: 6
+  num_workers: 0
+  amp: true
+  mask_token_types: []
+
+sampling:
+  temperature: 1.0
+  top_k: 40
+  top_p: 0.95
+  repetition_penalty: 1.05
+  repetition_window: 64
+  max_new_tokens: 768
+  constrained: true
+  seed: 1337
+
+eval:
+  n_samples: 16
+  bootstrap: 1000
+  n_gram: 4
+  reference_split: test
+  baselines: [random, unigram, markov]
