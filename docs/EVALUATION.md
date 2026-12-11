@@ -1,136 +1,117 @@
 # 评估体系
 
-> 旧仓库只有 `loss`。loss 只能说明「模型多确定」，不能说明「音乐是否成立」。
-> 本文定义本仓库的 26 个指标、统计口径，以及**每个指标不能用来判断什么**。
+> 单一 `loss` 只能说明「教师强制下模型对下一个 token 有多确定」，不能说明「自由解码生成的音乐是否守调、协和、有节奏且不复读」。
+> 本文定义本仓库的**多随机种子纯自由解码配对评测协议**与 **26 维标准指标体系**，并逐条注明**每个指标不能用来判断什么**。
 
-## 1. 为什么不是「一个总分」
+## 1. 为什么拒绝单一总分与单种子评测
 
-音乐质量至少有四个互相独立的维度，任何一个维度的崩塌都不能被其它维度补偿：
+音乐质量至少包含四个相互独立的维度，任一维度的崩塌都不能被其余维度补偿：
 
-| 维度 | 崩塌的样子 | 对应指标 |
+| 维度 | 崩塌表现 | 对应指标 |
 |---|---|---|
-| 调性 / 音高 | 只会 C 大调、音符挤在中央 C 附近、乱跳 | 音级熵、调性强度、调内音比例、音域、音程统计 |
-| 节奏 | 所有音一样长、全挤在第一拍、大片静音 | 时值熵、IOI 熵、空拍率、节奏一致性 |
-| 织体 | 全是和弦、复调过重、小二度乱撞 | 和弦率、平均复调、不协和音程占比 |
-| 结构 | 复读机（无止境重复）或完全随机 | n-gram 重复率、相邻小节相似度、动机复用、压缩率 |
+| 调性 / 音高 | 只会少数音、音阶乱跑、全曲漂移 | `in_key_ratio`（`scale_consistency`）、`key_strength`、`pitch_class_entropy`、`pitch_range`、`mean_pitch` |
+| 节奏与接缝 | 时值平板、大片静音、前奏接缝处密度突爆或塌陷 | `notes_per_bar`、`mean_duration_steps`、`duration_entropy`、`groove_consistency`、`empty_beat_rate`、`seam_abs_log2_density` |
+| 织体与和声 | 音簇堆叠、小二度/大七度频繁撞音 | `clash_rate`（`harsh_interval_rate`）、`chord_rate`、`mean_polyphony` |
+| 结构与多样性 | 机械复读机或完全白噪声 | `repetition_rate`、`novelty`、`bar_similarity`、`motif_reuse`、`compression_ratio` |
 
-因此本仓库给的是**分组指标表**，不合成单一分数。README / `report.md` 里也只做分组比较。
+此外，在 9–18 首小测试集上，**单一种子**自由解码极易受随机轨迹波动干扰；同时，把同曲多个种子直接拼成 `N × S` 独立样本检验会构成**伪重复（pseudoreplication）**，人为夸大显著性。因此 `v5-pop909` 建立双层评测体系：
 
-## 2. 三层结构
+1. **主评测：多随机种子纯自由解码配对检验**（`scripts/eval_multiseed.py`）—— 回答「在无硬模板辅助的自由续写下，迁移预训练是否稳定改善调性、协和度与接缝行为」。
+2. **全维验证：26 维标准评测 + 三基线对照**（`scripts/evaluate.py`）—— 回答「模型是否通过机械复读刷高调内率，以及在结构、节奏、分布距离上相对 `random`/`unigram`/`markov` 的优势」。
 
-```
-单曲指标  compute_metrics(PieceFeatures)      每个生成片段算出 26 个标量
-   ↓
-集合统计  summarize(pieces) → 均值 ± 标准差    9 首 test 曲目 vs 9 段生成
-   ↓
-对比      compare(gen, ref, bootstrap=1000)   差值 + 95% 置信区间 + 基线对照
-```
+## 2. 多随机种子纯自由解码配对评测（`scripts/eval_multiseed.py`）
 
-- **集合级分布距离**（`distribution_comparison`）：音级 / 音程 / 时值 / 力度的 JS 散度，反映整体分布是否跑偏。
-- **基线**（`baselines.py`）：random（语法合法但随机）、unigram（训练集 token 频率）、order-1 Markov。
-  三者用同一个采样器与同一套约束，保证「赢是赢在哪」可归因。
+### 2.1 生成契约（纯自由解码）
 
-## 3. 指标定义
+- **前奏切分（`src/musicgen/prompt_cut.py`）**：按目标 `8.0s`（上限 `320` token）严格切在**完整小节边界**（最后一个 token 为 `Dur` 或 `Bar`），确保模型上下文与音频切缝完全对齐。
+- **进入下一小节**：纯自由解码显式强制首个生成 token 为 `Bar` 喂入模型与状态机，随后全程在 REMI 语法状态机约束下自由采样（默认 `T=1.0, top_k=40, top_p=0.95, rep_pen=1.05, rep_window=64, constrained=True`）。
+- **固定整数小节窗**：所有指标都在接缝后的固定整数小节窗口 `[seam_bar, seam_bar + window_bars)`（目标 `12.0s`）内计算，**覆盖不足直接记为未覆盖，严禁补静音凑时长**；同时在同一窗口计算人类真曲后续 `human_ref`。
+- **词表一致性校验**：加载每个 checkpoint 时强制断言其 `vocab.json` 与评测数据 206 词表逐 token 一致，并将 `checkpoint_sha256`、`code_hash` 写入 `summary.json`。
 
-时间网格统一为 480 PPQ、每拍 4 格（1/16 音符）。`n` 为音符数，`T` 为总格数。
+### 2.2 防伪重复聚合与非参数统计检验
 
-| 指标 | 定义 | 范围 | 方向 | **不能用来判断什么** |
+每首测试曲运行 **5 个固定随机种子** `[1337, 2024, 3407, 42, 777]`：
+
+- **主切分 `64/10/18`**：18 首 test × 5 种子 = **90 次自由解码试验 / 模型**；
+- **复核切分 `74/9/9`**：9 首 test × 5 种子 = **45 次自由解码试验 / 模型**。
+
+统计检验单元严格限定为**逐曲跨成功种子均值（per-piece mean across covered seeds）**，再在 `N=18`（或 `N=9`）首配对曲目上同时报告三项零 SciPy 依赖的非参数检验：
+
+| 检验量 | 定义与用途 |
+|---|---|
+| `W / L / T` | 候选模型逐曲胜 / 负 / 平次数（对有方向指标 `↑` 更大为胜、`↓` 更小为胜） |
+| **精确双侧符号检验 `p_sign`** | 基于二项分布的精确双侧 p 值，对极端离群单曲完全稳健 |
+| **配对置换检验 `p_perm`** | `N ≤ 12` 时穷举全部 $2^N$ 种符号翻转精确计算；`N > 12` 时执行 10,000 次固定种子蒙特卡洛置换，度量均值差显著性 |
+| **配对 Bootstrap 95% CI** | 2,000 次固定种子逐曲有放回重采样，CI 不含 0 记为显著 |
+
+### 2.3 核心指标与接缝/真曲贴近度
+
+除 `notes_per_bar`、`mean_duration_steps`、`in_key_ratio`、`pitch_class_entropy`、`clash_rate`、`groove_consistency` 外，专门计算：
+
+- **接缝密度跳变 `seam_abs_log2_density`**：`abs(log2(续写窗平均密度 / 前奏末2小节平均密度))`（逐曲计算，杜绝正负抵消）；同步通过 `--audit-continuity` 给出 92 首原曲的真实接缝自然波动基准（中位 0.258、p90 0.860）。
+- **与人类真曲后续的贴近度 MAE**：`|notes_per_bar - human|`、`|seam_|log2| - human|`、`|groove - human|`、`|mean_dur - human|`、`|pc_entropy - human|`，用于检验有目标区间而非单调越极值越好的特征。
+
+### 2.4 双敏感性复核规范
+
+由于 VGM-92 规模较小且存在已知的同主题编曲候选（`FF4` 在 train、`ff4_piano_collections-main_theme` 在 test，存在 37.1% 移调不变 12 事件窗口重合），v5 规定对主线结论执行**双敏感性复核**：
+
+1. **剔除同主题候选与单曲离群复核（N=17）**：移除 `ff4_piano_collections-main_theme` 后重算全部配对检验，确认增益既不依赖疑似同主题泄露，也不被单曲极端离群值扭曲。
+2. **微调移调开关复核（`aug=0` vs `aug=6`，全量 N=18）**：在不剔除任何曲目的前提下，对比微调阶段关闭移调（`ft_pop909_t18_aug0`）与开启移调（`ft_pop909_t18_aug6`），验证预训练增益不依赖特定增广组合。
+
+## 3. 26 维标准指标体系（`scripts/evaluate.py`）
+
+`evaluate.py` 从每首测试曲第 128 token 处切开并续写 896 token，与同长度真实后续及三个共用同一语法状态机的基线（`random`、`unigram`、`order-1 Markov`）对比，给出集合级 JS 散度与 1,000 次 Bootstrap 95% CI。时间网格统一为 480 PPQ、1/16 音符（每拍 4 格）。
+
+| 指标 | 分组 | 定义 | 方向 | **不能用来判断什么** |
 |---|---|---|---|---|
-| `pitch_class_entropy` | 12 音级直方图的归一化熵 /log2(12) | 0–1 | 过低=只用少数音 | 高不代表好听，随机音阶也能很高 |
-| `scale_consistency` | 按 Krumhansl 估计的调性，时值加权落在调内音的比例 | 0–1 | ↑ | 只衡量「是否守调」，不衡量和声进行是否合理 |
-| `key_strength` | Krumhansl-Schmuckler 相关峰值 | 0–1 | ↑ | 小片段上不稳定 |
-| `groove_consistency` | 相邻小节 onset 0/1 向量的 1 − 归一化 Hamming 距离 | 0–1 | — | 高也可能是「每小节都一样」的贫乏 |
-| `empty_beat_rate` | 没有任何 onset 的拍数占比 | 0–1 | — | 慢速抒情曲天然偏高 |
-| `duration_entropy` | 时值分布归一化熵（按 32 个可能值） | 0–1 | — | 低=节奏平板，高也可能只是噪声 |
-| `mean_duration_steps` | 平均时值（格） | ≥1 | — | 与 tempo 无关，不能当速度用 |
-| `ioi_entropy` / `mean_ioi_steps` | 相邻 onset 间隔的熵与均值 | — | — | 复调/和弦会掩盖真实节奏 |
-| `chord_rate` | 多音同击的 onset 占比 | 0–1 | — | 高不是缺点，取决于织体 |
-| `mean_polyphony` | 每个 onset 的平均音数 | ≥1 | — | 钢琴织体里 2–3 是常态，>5 通常偏重 |
-| `harsh_interval_rate` | 同击音里小二度/大七度（音级差 1）占比 | 0–1 | ↓ | 只是「刺耳」的粗代理，现代和声里也会有 |
-| `mean_abs_interval` | 旋律线（每 onset 最高音）平均绝对音程 | 半音 | — | 分解和弦会被误判成大跳 |
-| `leap_rate` | ≥5 半音的音程占比 | 0–1 | — | 同上 |
-| `interval_entropy` | 音程分布熵（49 档） | 0–1 | — | 高=多样，也可能是乱跳 |
-| `repetition_rate` / `novelty` | 4-gram（onset, pitch, dur）重复率 / 唯一率 | 0–1 | ↓ / ↑ | 短片段（<400 token）几乎恒为 0，**只在长片段上有意义** |
-| `bar_similarity` | 相邻小节特征（音级直方图 + onset 模式）余弦相似度 | 0–1 | — | 太高=单调，太低=没有结构 |
-| `motif_reuse` | 每个小节与间隔 ≥4 小节的其他小节的最大相似度均值 | 0–1 | — | 依赖小节数，短片段不稳定 |
-| `compression_ratio` | 音高序列 zlib 压缩率 | 0–1 | ↓ | **越低 = 越可压缩 = 越重复**；越高 = 越接近噪声。早先版本把它命名成 compressibility 且方向写反了 |
-| `notes_per_bar` | 每小节平均音符数 | ≥0 | — | 与 tempo、织体强相关，跨风格不可比 |
-| `pitch_range` / `mean_pitch` | 音域 / 平均音高（MIDI 号） | — | — | 转调类指标，策略性移调会整体偏移 |
-| `velocity_mean/std/entropy` | 力度统计 | — | — | 8 档量化后再解码，**参考集方差会被量化抹平** |
+| `pitch_class_entropy` | tonal | 12 音级直方图归一化熵 `/log2(12)` | — | 高不代表好听，随机音阶也能很高 |
+| `scale_consistency`（`in_key_ratio`） | tonal | 按 Krumhansl 估计调性，时值加权调内音比例 | ↑ | 只衡量是否守调，不衡量和声进行合理性 |
+| `key_strength` | tonal | Krumhansl-Schmuckler 调性相关峰值 | ↑ | 短片段上估计方差较大 |
+| `pitch_range` / `mean_pitch` | tonal | 音域 / 平均音高（MIDI 编号） | — | 移调会整体平移平均音高 |
+| `groove_consistency` | rhythm | 相邻小节 onset 0/1 向量的 `1 - 归一化 Hamming 距离` | — | 过高也可能是每小节机械雷同 |
+| `empty_beat_rate` | rhythm | 无任何 onset 的拍数占比 | — | 慢板抒情曲天然偏高 |
+| `duration_entropy` / `mean_duration_steps` | rhythm | 时值分布归一化熵 / 平均时值（1/16 格） | — | 与 BPM 无关，不能替代播放速度感 |
+| `ioi_entropy` / `mean_ioi_steps` | rhythm | 相邻 onset 间隔熵与均值 | — | 密集和弦会掩盖旋律节奏骨架 |
+| `chord_rate` / `mean_polyphony` | texture | 多音同击比例 / 每起音平均同时起音数 | — | 钢琴织体 2–3 为常态，不代表绝对优劣 |
+| `harsh_interval_rate`（`clash_rate`） | texture | 同起音内小二度/大七度（音级差 1）比例 | ↓ | 仅覆盖同起音音高对，不含持续音跨时冲突 |
+| `mean_abs_interval` / `leap_rate` / `interval_entropy` | melody | 每起音最高音序列的音程均值、≥5 半音大跳率与音程熵 | — | 分解和弦会被误计入大跳 |
+| `repetition_rate` / `novelty` | structure | 相对起音间隔 4-gram 重复率 / 唯一率 | ↓ / ↑ | 短片段（<400 token）几乎恒为 0，仅在长续写有效 |
+| `bar_similarity` | structure | 相邻小节（音级直方图 + onset 模式）余弦相似度 | — | 过高=单调，过低=散乱 |
+| `motif_reuse` | structure | 各小节与间隔 ≥4 小节他节的最大相似度均值 | — | 依赖小节总数，短片段不稳定 |
+| `compression_ratio` | structure | 音高序列 zlib 压缩率（越低越重复，越高越随机） | ↓ | 不能单独判定结构优劣，须与 `repetition_rate` 联看 |
+| `notes_per_bar` | density | 固定窗口每小节平均音符数 | — | 与风格、织体强相关，跨曲库不可直接比 |
+| `velocity_mean` / `std` / `entropy` | expression | 8 档量化力度的均值、标准差与熵 | — | 8 档离散化会抹平细微力度起伏 |
 
-## 4. 统计口径
+### 3.1 分布距离与自动告警阈值
 
-- **划分**：按曲目哈希切 74/9/9（`splits.json`），测试曲目从不参与训练。
-- **对齐**：从上位 test 曲第 128 个 token 处切开，所有方法续写 896 token；
-  参考集取同一首的**同长度后续**，保证长度、风格、音域可比。
-- **区间**：对「曲目」做 bootstrap（1000 次，可放回重采样），给差值的 2.5%/97.5% 分位。
-  `report.md` 里 `显著=是` 表示 95% CI 不含 0。
-- **9 首 test 曲目**：这是本仓库最大的统计弱点。差值 <0.05 的音乐指标基本不必解读。
-- **多 seed**：`remi_1337` 与 `remi_1338` 的 best val 差 0.013，说明单 seed 的似然差异在 0.01 量级内不可信。
+- **集合级分布距离**（`distribution_comparison`）：`pc_js`、`interval_js`、`duration_js`、`velocity_js` 与 `pc_hist_intersection`。
+- **失效告警阈值**（`src/musicgen/metrics/report.py: ALERTS`，仅用于捕获明显崩塌，不用于排序）：
 
-## 5. 明确不用的指标
-
-| 指标 | 为什么不用 |
-|---|---|
-| **FMD**（Fréchet Music Distance） | n≈92 时噪声地板在 10 量级（论文 Table 3：1276 参考 vs 100 测试已是 11.14），模型间 <10 的差异不可解读；且它对力度不敏感 |
-| **CLaMP 语义分** | 需要数百 MB 预训练权重，且其训练语料与「游戏/影视钢琴转录」分布差异大；列入 roadmap |
-| **单一 perplexity** | 似然与听觉质量脱钩（REMI 1.525 vs TSD 1.497，但结构指标 REMI 明显更好），本仓库只用它做训练监控 |
-
-## 6. 告警阈值
-
-`report.md` 末尾会自动列出越界项（`metrics/report.py: ALERTS`）：
-
-| 指标 | 阈值 | 含义 |
+| 指标 | 告警阈值 | 含义 |
 |---|---|---|
-| `pitch_class_entropy` | < 0.55 | 音级过于集中（调性崩塌） |
-| `empty_beat_rate` | > 0.55 | 大面积静音 |
-| `repetition_rate` | > 0.55 | 复读机 |
-| `duration_entropy` | < 0.15 | 节奏平板 |
-| `harsh_interval_rate` | > 0.18 | 和声刺耳 |
-| `motif_reuse` | < 0.30 | 结构松散 |
-| `notes_per_bar` | > 40 | 音簇 |
+| `pitch_class_entropy` | `< 0.55` | 音级塌陷（只用极少数音） |
+| `empty_beat_rate` | `> 0.55` | 大面积静音 |
+| `repetition_rate` | `> 0.55` | 严重复读机 |
+| `duration_entropy` | `< 0.15` | 节奏完全平板 |
+| `harsh_interval_rate` | `> 0.18` | 和声严重刺耳 |
+| `motif_reuse` | `< 0.30` | 结构完全松散 |
+| `notes_per_bar` | `> 40` | 音簇失控 |
 
-阈值来自 test 参考分布的观察值，只用于「明显异常」，不用于排序。
+### 3.2 明确不采用的指标
 
-## 7. 新增一个指标
+- **FMD（Fréchet Music Distance）**：`n ≈ 92` 小样本下噪声地板在 10 量级，模型间细微差异不可解读。
+- **单一 Perplexity / NLL**：`74/9/9` 2×2 消融直接证明，纯小语料开启移调增广会降低 NLL（1.5143 → 1.4025），却在自由解码中显著恶化 `in_key_ratio`（0.844 → 0.766）；因此 NLL 仅作训练早停监控，绝不作为最终音乐质量判据。
 
-1. 在 `src/musicgen/metrics/core.py` 里实现函数，输入 `PieceFeatures`，返回 `float`；
-2. 在 `METRIC_SPECS` 注册（名字、说明、方向、分组）——**必须写清「不能用来判断什么」**；
-3. 在 `compute_metrics` 里调用；
-4. 在 `tests/test_dataset_metrics.py` 加一个可复算的断言（例如全同音曲子的熵应为 0）。
+## 4. 离线试听与盲听协议
 
-## 8. 接缝指标（只用于「条件控制」实验）
+客观指标仅能刻画统计性质，不能替代人耳听评。仓库配套 `scripts/make_listening_test.py`、`scripts/collect_submissions.py` 与华为云 OBS 提交后端（`deploy/listening-results/`）：
 
-整段均值之比**不是**接缝指标：密度变化有正有负，取平均会互相抵消
-（实测 `ff8-lfp` 2.64 → 5.75、`sobf` 11.33 → 8.22，整段均值却「几乎不变」）。
-`scripts/measure_seam.py` 改成逐曲配对：
+1. **等长、同接缝、共享增益**：对比两侧共用同一前奏、同一时间轴与同一响度归一化系数（`shared_peak`），不补静音、不插过渡淡入淡出。
+2. **中性匿名界面**：答题过程不标正误与模型名，全部完成后揭晓并导出 JSON（本地 `localStorage` 防刷新丢失）。
+3. **统计口径**：偏好题仅报告 A / B / 听不出 分布，不虚构「准确率」。
 
-| 量 | 定义 |
-|---|---|
-| 接缝前 | 前奏最后 2 个**完整**小节 |
-| 接缝后 | 续写最初 2 个**完整**小节 |
-| 接缝比 | 接缝后 / 接缝前（`notes_per_bar`、`mean_duration_steps`、`polyphony`） |
-| 汇总 | `|log2 比值|` 的中位数 / p90 / max |
-| **自然比** | 同一首真曲在 prompt 之后那 2 小节的同样比值 |
-| 整段比 | 全段均值之比，保留只为对照，不用于结论 |
+## 5. 新增指标扩展步骤
 
-判读规则：
-
-- 接缝比 ≈ 1 **且**来自方法定义（把前奏节奏铺开）→ 这是**操作检查**，说明条件控住了，
-  不说明音乐更好；
-- 接缝比落在自然比量级内 → 可以说「和真人发展时的波动同量级」；
-- 只有当接缝比超出自然比的 p90 时，才说「接缝不自然」。
-
-## 9. 盲听协议（偏好题）
-
-审计指出旧页面的三个问题，现已固定为流程：
-
-1. **等长且同接缝**：两侧共用同一个前奏、同一条时间轴、同一段时长；接缝处不插静音、
-   不做淡入淡出。生成没覆盖窗口就记为失败，**不允许补静音凑长度**；
-2. **中性**：选中只是选中，不显示绿/红、不立即揭示方法名；全部答完才揭晓；
-3. **可导出**：逐题记录 `choice / 揭晓后的方法名 / 时间戳`，页面提供 JSON 导出，
-   同时写 `localStorage` 防误刷新。
-
-统计口径：只报 A / B / 听不出 的分布，**不算命中率**（偏好题没有正确答案）。
-`n=9` 只能看出方向；要谈显著性需要同学互相独立做一轮，且不要在他们做之前讨论方法差异。
-
+1. 在 `src/musicgen/metrics/core.py` 实现计算函数（输入 `PieceFeatures` 返回 `float`）；
+2. 在 `METRIC_SPECS` 注册名称、方向、分组与「不能用来判断什么」；
+3. 在 `compute_metrics` 调用，并在 `tests/test_dataset_metrics.py` 增加可复算的单元测试断言。

@@ -1,33 +1,25 @@
 # 01 论文阅读与技术选型
 
-本节回答三个问题。为什么用小节和拍位表示 MIDI，为什么用因果 Transformer 续写，以及为什么还要用试听检查变化。组内交付一页文献对照、一页讲解幻灯片和各自报告所需的原文引用。`docs/` 中的重构文档保留早期讨论与试验背景，报告的作者、年份和方法以原文核对结果为准。[历史选型记录](../../docs/REFACTOR_PLAN.md)
+本节回答三个核心问题：为什么用显式小节和拍位表示 MIDI（REMI）、为什么采用因果 Transformer + RoPE 进行全事件监督预训练与纯自由续写，以及为什么必须结合多随机种子配对统计与离线盲听进行评估。组内交付一页文献对照、一页 MIDI→REMI 示例讲解幻灯片和各自报告所需的原文引用。[重构与选型背景](../../docs/REFACTOR_PLAN.md)
 
-## 四篇文献怎么读
+## 五篇核心文献怎么读
 
-| 文献 | 阅读时要回答的问题 | 项目中的对应关系 |
+| 文献 | 阅读重点 | 项目中的对应关系（v5-pop909） |
 | --- | --- | --- |
-| Yu-Siang Huang、Yi-Hsuan Yang，*Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions*，ACM Multimedia 2020 | 小节内拍位与时值如何表示，显式节拍结构怎样帮助模型处理时间？读摘要和 REMI 方法，画出一段音符的事件序列。[论文](https://arxiv.org/abs/2002.00212) | **采用了 REMI 的节拍表示思路。** 本项目用 `Bar`、`Position`、`Pitch`、`Velocity` 和 `Duration` 等事件，配置保留拍号并关闭 Tempo token。用项目自己的片段画图，具体参数以最终配置和冻结词表为准。[分词实现](../../src/musicgen/tokenizer.py) |
-| Cheng-Zhi Anna Huang 等，*Music Transformer*，arXiv 初版 2018，ICLR 2019 | 原论文的相对注意力如何降低相对位置中间量的内存开销？作者如何展示给定动机之后的续写？读摘要、相对注意力和生成实验。[论文](https://arxiv.org/abs/1809.04281) | **用于解释架构选型。** 项目自建 decoder-only Transformer，采用因果注意力和 RoPE。原论文的相对注意力、长序列验证和伴奏生成任务归于原论文。报告可以展示自身的下一 token 预测，并指出 1,024 token 能覆盖的音乐时长取决于片段密度。[模型实现](../../src/musicgen/model.py) |
-| Yashan Wang 等，*NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms*，2025 预印本 | 作者如何用 ABC 乐谱预训练、微调和 CLaMP-DPO，如何评价生成音乐？读训练流程和主观 A/B 部分，记录模型规模或语料要求以及任务差别。[论文](https://arxiv.org/abs/2502.18008) | **作为近期工作讨论。** 本项目用 MIDI 事件，在 MAESTRO 上预训练并在目标语料上微调，关注从给定前奏续写短片段。NotaGen 的 ABC 数据、权重、CLaMP-DPO 和论文结果归于该论文。两种训练流程和评价任务的差异可作讨论题。[项目调参证据](../05_tuning/) |
-| Alexander Lerch 等，*Survey on the Evaluation of Generative Models in Music*，2025 预印本 | 哪类评价能回答技术正确性、生成质量或听者体验？读摘要和主客观评价部分，为项目的每一项结论选择证据。[论文](https://arxiv.org/abs/2506.05104) | **用作评价解释的参考。** 技术验收回答 MIDI 和试听是否按同一边界生成。指标解释可观察的音符行为。听者偏好和对乐句的判断通过试听收集。展示时给每个结论标注对应证据。 |
+| Yu-Siang Huang、Yi-Hsuan Yang，*Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions*，ACM Multimedia 2020 | 显式 `Bar / Position / Duration` 如何让节拍与结构成为可学习对象？读摘要与 REMI 编码设计。[论文](https://arxiv.org/abs/2002.00212) | **核心表示范式。** 本项目采用 206 词表 REMI（`Bar`、`Position`、`Pitch`、`Velocity(8 档)`、`Duration(1–64 格)`、`TimeSig`，关闭稀疏的 Tempo token），并保留 TSD 分词用于消融对照。[分词实现](../../src/musicgen/tokenizer.py) |
+| Cheng-Zhi Anna Huang 等，*Music Transformer*，arXiv 2018 / ICLR 2019 | 相对位置注意力如何支持长距离动机呼应与给定前奏续写？读摘要、相对位置机制与续写任务设置。[论文](https://arxiv.org/abs/1809.04281) | **架构与续写任务范式。** 项目实现 6 层 / d=192 / 2.70M 参数的因果 decoder-only Transformer，以 RoPE 替代经典相对位置偏置，配合 RMSNorm + SwiGLU + KV cache 支持高效自回归续写。[模型实现](../../src/musicgen/model.py) |
+| Ziyu Wang 等，*POP909: A Pop-song Dataset for Music Arrangement Generation*，ISMIR 2020 | POP909 的主旋律/伴奏织体结构与 `beat_midi.txt` 节拍标注如何组织？读数据集采集与节拍对齐说明。[论文](https://arxiv.org/abs/2008.07142) | **同构预训练源域。** 项目将 POP909 909 首钢琴编配经 `beat_midi.txt` 强拍锚定（网格命中率中位 2.08% → 97.65%）与 CC64 延音展开后，作为与 VGM-92 高度同构的全事件监督预训练语料。[对齐实现](../../src/musicgen/pop909.py) |
+| Yashan Wang 等，*NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms*，2025 预印本 | 符号音乐的「预训练 → 域内微调 → 偏好对齐」范式与空小节过滤工程细节（§3.1）。[论文](https://arxiv.org/abs/2502.18008) | **训练范式参照与工程启发。** 本项目呼应其预训练→微调两阶段范式，并借鉴 §3.1 压缩曲首与曲中过长连续空小节防止退化；NotaGen 的 ABC 乐谱表示、大模型规模与 CLaMP-DPO 归属原论文，作对比讨论。[调参证据](../05_tuning/README.md) |
+| Alexander Lerch 等，*Survey on the Evaluation of Generative Models in Music*，2025 预印本 | 如何区分似然指标、客观音乐指标与主观听评，避免「单指标误判」？[论文](https://arxiv.org/abs/2506.05104) | **评估体系理论依据。** 支撑本项目拒绝单一 NLL 或总分：用 `eval_multiseed.py` 5 种子纯自由解码防伪重复配对检验 + 26 维多样性验证 + 共享增益 A/B 试听分别回答不同维度的质量问题。[评估体系](../../docs/EVALUATION.md) |
 
-## 把阅读变成能讲的证据
+## 把阅读转化为 S1–S4 汇报证据（成员 A）
 
-1. **选同一段真实前奏。** 从已经核对的样本中取约一小节，把 MIDI 音符、钢琴卷帘、`Bar` 前后的若干实际 token 放在一页。口头解释同一个起音位置如何容纳多个音符，听众据此理解何以同一节奏骨架可由不同音高填充。数据或表示负责人核对事件值和拍号。
-2. **为每个项目主张找一条实验依据。** 表示选型可用历史 REMI/TSD 对照，注明 TSD 采用修复后产物。两种 tokenizer 的 NLL 按不同的 token 定义计算，用同一音乐窗口内的结构指标描述差异更合适。相邻小节相似度、节奏一致性和音符密度可能给出不同方向，逐项解释即可。[调参和对照](../05_tuning/)
-3. **讲清采用和讨论的边界。** 训练负责人可以给出采用的架构图、下一个 token 预测和验证曲线。解码负责人在音频或钢琴卷帘上标出强制节奏区。听评负责人把指标、开发反馈及独立听评分别标注。用一句完整的话记录每个选择，例如“固定前奏、权重和采样设置后，比较四小节骨架续写与前二小节骨架、后二小节自由采样”。
-4. **把本轮结果限定在实际观察范围。** 六对四小节原型来自三首开发曲，每首两个种子。用户听到句尾旋律跳转，没有给出明确的逐对 A/B 偏好。一次宽松密度上限只改动两对输出，改变音符数量属于执行结果。可把这段经历连到评价综述，解释为什么需要听乐句的连续性与整体偏好。[调参及诊断](../05_tuning/)
-
-## 课程评分与署名
-
-课程图片把论文阅读列在完整项目流程的第一步，把新颖性、新模型和效果分别列入讲解评价。图片的原话是“新模型（每早一年减半分）”，计年起点、认可的模型版本和改造认定方式未细化。组内统一记录论文正式发表或预印本的日期，以及项目真正采用的架构。可请老师明确计年及认定口径。在汇报中把近期工作的年份写在相关工作页，把自己实现的模型和方法写在技术页。
-
-组内四人各在自己的讲解和不少于 3000 字的技术报告中写清个人完成的阅读、复现、实验或分析。共同使用一张文献对照表，各自正文引用自己负责部分实际查读的文献和证据。保留每篇文献对应的方法图、章节或页码笔记。对工具辅助生成的实验代码，说明本人完成的设计、核验与结果解释。
+1. **真实 MIDI → REMI 事件流拆解**：选取目标语料中约 1 小节的真实前奏，对照展示钢琴卷帘与 `TimeSig / Pos / Pitch / Vel / Dur / Bar` token 序列，解释同一起音位置上多音升序排列如何自然表达复调与和弦，以及 `Duration` 显式时长为何避免悬空 Note-On。
+2. **阐明 206 词表与状态机约束**：结合 `src/musicgen/tokenizer.py` 与 `src/musicgen/events.py` 说明 8 档力度与关闭 `Tempo` token 的工程权衡，并用 `baselines.py`（`random` / `unigram` / `Markov`）展示共享同一语法状态机的公平对比基线。
+3. **对应文献评估观与盲听后端**：结合 Lerch et al. (2025) 阐述本项目为何同时报告多随机种子自由解码、26 维防复读指标与离线盲听工具（`deploy/listening-results/` 与 `scripts/make_listening_test.py`、`scripts/collect_submissions.py`）。
 
 ## 提交前检查
 
-- [ ] 一页文献对照包含原文链接、正确作者和年份、项目采用的做法以及实际证据。
-- [ ] 一页讲解幻灯片展示真实 MIDI 到事件序列的例子，并能用约一分钟说明其与骨架控制的关系。
-- [ ] 每项结果有可复核的配置、实验表、图或试听记录，近期论文结果与本项目效果的归属清楚。
-- [ ] 旧实验引用修复后产物，所有数字保留对应版本和比较条件。
-- [ ] 四名组员都能说明自己的实际贡献，个人报告中的论据和自己的口头讲解一致。
+- [ ] 文献对照表包含全部 5 篇论文的准确作者、年份、原文链接及与 `v5-pop909` 的精确对应关系。
+- [ ] S1–S4 幻灯片包含真实 MIDI 到 REMI 206 词表事件序列的直观示例，明确区分原论文成果与本项目自研实现。
+- [ ] 盲听页面与提交汇总工具（`test_tokenizer.py`、`test_collect_submissions.py`）通过测试且口径与 [docs/EVALUATION.md](../../docs/EVALUATION.md) 一致。

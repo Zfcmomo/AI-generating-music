@@ -1,8 +1,8 @@
 [
   {
-    "name": "scratch_92",
+    "name": "pop909_pretrain",
     "bytes": 32564721,
-    "sha256": "bc44e4b5d87ccccdd550cd1b04c0380c208340e958f36cd4681eb15b6e565fbe",
+    "sha256": "49a96599acf41ae0b6af4195d82364ecb01310c07d309d1402f8bdf64526b28c",
     "parts": [
       "part-000.bin",
       "part-001.bin",
@@ -23,9 +23,55 @@
     ]
   },
   {
-    "name": "ft_maestro",
+    "name": "ft_pop909_t18_aug6",
     "bytes": 32564721,
-    "sha256": "2d8e2c9a0904d4fa2ceabb12dbc8a7ef08cd309827667f07f7df77074f6f3fc2",
+    "sha256": "e9586071a3309408d8f4132cd7b65fa8ca833ca1b9b11bc892f8ddaf5e0c02e7",
+    "parts": [
+      "part-000.bin",
+      "part-001.bin",
+      "part-002.bin",
+      "part-003.bin",
+      "part-004.bin",
+      "part-005.bin",
+      "part-006.bin",
+      "part-007.bin",
+      "part-008.bin",
+      "part-009.bin",
+      "part-010.bin",
+      "part-011.bin",
+      "part-012.bin",
+      "part-013.bin",
+      "part-014.bin",
+      "part-015.bin"
+    ]
+  },
+  {
+    "name": "ft_pop909_t18_aug0",
+    "bytes": 32564294,
+    "sha256": "c09aabf6a9abb79122754a072f8c41936f8e6cc33936d69a6b54d7c671753f54",
+    "parts": [
+      "part-000.bin",
+      "part-001.bin",
+      "part-002.bin",
+      "part-003.bin",
+      "part-004.bin",
+      "part-005.bin",
+      "part-006.bin",
+      "part-007.bin",
+      "part-008.bin",
+      "part-009.bin",
+      "part-010.bin",
+      "part-011.bin",
+      "part-012.bin",
+      "part-013.bin",
+      "part-014.bin",
+      "part-015.bin"
+    ]
+  },
+  {
+    "name": "scratch_t18_aug6",
+    "bytes": 32564721,
+    "sha256": "a426d6af70d71149c1475f7a0aece1616d4a25bdd58090bbb8e55d61f8b4eed9",
     "parts": [
       "part-000.bin",
       "part-001.bin",

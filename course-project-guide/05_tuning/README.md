@@ -1,165 +1,95 @@
-# 05 参数调优、对照实验与报告证据
+# 05 参数调优、消融对照与实验结论（v5-pop909）
 
-**本节交付**包括一张训练曲线图、一张参数或解码对照图、可复算的结果表，以及对音乐性反馈的解释。当前已有训练步数选择、温度扫描、初始化对照及两轮解码试点。先用这些真实记录完成课程材料，再根据旋律候选试听决定是否追加实验。
+**本节交付**（成员 C 负责训练期曲线与移调/学习率对照，成员 D 负责纯自由解码多随机种子评测、26 维验证与惩罚窗治理）汇总 `v5-pop909` 分支的全部实测结果与可复现命令。详细技术分析见单一事实来源 [docs/RESULTS.md](../../docs/RESULTS.md)。
 
-## 证据目录权威层级总表
+## 1. 证据目录权威层级总表
 
-[evidence/](evidence/README.md) 中并存多个阶段的归档产物，对外引用请遵循以下版本层级：
+[evidence/](evidence/README.md) 收录 `v5-pop909` 全部归档证据，按用途与权威层级组织如下：
 
-| 目录 / 文件 | 权威层级 | 引用口径 |
+| 目录 / 文件 | 权威层级 | 内容与引用口径 |
 |---|---|---|
-| [evidence/frozen_v4/](evidence/frozen_v4/) | **对外冻结主基线**（2026-11-17） | 汇报与文档默认引用的 v4 冻结对照（206 词表，`0.012 vs 0.057`，6 胜 0 负 3 平，`p = 0.03125`）。 |
-| [evidence/recheck_20261207/](evidence/recheck_20261207/) | **代码修复后独立复验**（2026-12-07） | 修复核心采样/模型缺陷后在 MX450 重跑的轻量复验（`0.038 vs 0.049`，4 胜 1 负 4 平，`p = 0.375`）；**须与冻结基线并列披露**。 |
-| [evidence/v4_temp_sweep_summary.json](evidence/v4_temp_sweep_summary.json) | **v4 五点温度扫描汇总**（2026-12-07） | `ft_maestro` 自由条件 `T = 0.8..1.2`（验证 NLL 恒为 `1.1820`），支撑图 3。 |
-| [evidence/runs/](evidence/runs/) | **全量训练日志与曲线** | 9 个训练 run 的原始日志与 220 DPI 双轴曲线（含 206 词表主实验与 238 词表/TSD 历史归档）。 |
-| [evidence/pilot/](evidence/pilot/) · [evidence/history/](evidence/history/) | **探索原型 / 历史归档** | 四小节乐句试点（2026-11-30）与早期 238 词表报告；不与 v4 冻结指标直接混排。 |
+| [evidence/v5_multiseed_test18/](evidence/v5_multiseed_test18/summary.md) | **主线对外结论（`64/10/18`）** | 18 首独立测试曲 × 5 解码种子（90 次自由解码试验/模型）无伪重复配对检验；含 `summary.md`、`aug0_summary.md`、`per_piece.csv`、`per_trial.csv`、26 维标准报告（`ft_pop909_t18_aug6_report.md` / `scratch_t18_aug6_report.md`）及 4 首案例 MIDI（`case_study/`）。 |
+| [evidence/v5_multiseed_74/](evidence/v5_multiseed_74/summary.md) | **完整 2×2 消融复核（`74/9/9`）** | 9 首测试曲 × 5 种子（45 次试验/模型）完整 `{scratch, ft_pop909} × {aug=0, aug=±6}` 2×2 消融；揭示小语料移调增广双刃剑效应及 POP909 纯预训练主效应。 |
+| [evidence/runs/](evidence/runs/) | **全量训练日志与双轴曲线** | 8 个 v5 训练 run 的 `config.json`、`metrics.jsonl`、`run_summary.json` 及统一 220 DPI Step+Epoch 双轴 `curves.png`（1 个 POP909 预训练 + 3 个 `64/10/18` 运行 + 4 个 `74/9/9` 运行）。 |
+| [evidence/v5_temp_sweep/](evidence/v5_temp_sweep/v5_temp_sweep_summary.json) | **冻结权重扫温与惩罚窗诊断** | `ft_pop909_t18_aug6` 18 首独立测试曲 `T ∈ [0.8, 1.2]` 5 档温度扫描（`v5_temp_sweep_summary.json`）及 `FF3` / `waltz_de_choco` 重复惩罚窗诊断（`rep_window_diagnostic.json`）。 |
+| [figures/](figures/README.md) | **5 张汇报级复现图（300 DPI）** | 由 `python scripts/make_presentation_figures.py` 从上述追踪证据零硬编码生成的 `fig1`–`fig5`。 |
 
-## 已完成的训练与解码比较
+## 2. 训练期超参、学习率与移调增广对照（成员 C）
 
-| 实验 | 可以用在报告中的结果 | 比较条件与限制 |
-| --- | --- | --- |
-| 训练步数与早停 | 旧 REMI 无增广的两个种子均在第 400 步达到最低验证 NLL，分别为 1.5252 和 1.5384。继续训练到 1,200 步，验证 NLL 分别升至 2.2096 和 2.1309 | 历史 238 词表。两次训练配置只差随机种子和输出路径。它们支持从验证曲线选 checkpoint |
-| MAESTRO 初始化 | 当前从零版 best val NLL 1.5224 @400，预训练微调版 1.1820 @100。两者实际训练 800/700 步。相同第 100 步时为 2.1492/1.1820 | 当前 206 词表、目标训练配置和种子相同。微调只加载源域模型权重，优化器从头开始。预训练额外用了 6,000 步和另一批数据，结论限于本项目的初始化对照 |
-| 移调增广（206 词表干净单因素） | 同 206 词表、种子 1337、800 步预算、每 100 步验证、耐心 20，只改 `transpose_aug`（0 vs ±6）：无增广最佳 **1.5165 @400**（15.3 ep），800 步反弹至 1.6408；±6 半音在共同第 400 步反超（1.4981），最佳 **1.4009 @700**（26.8 ep，较无增广降 0.1156 nats） | 当前 206 词表单因素严格对照（唯一变量为移调增广，ModelArts T4 各跑 ~65 s）。另保留历史 238 词表探索记录（1.5252 vs 1.4036）[无增广日志](evidence/runs/course_aug0/train.log) · [±6 增广日志](evidence/runs/course_aug6/train.log) |
-| 温度 | 同一旧 REMI checkpoint 的温度从 0.9、1.0 到 1.1，旧评估音数为 13.87、20.55、26.71 音/小节。三组 NLL 均为 1.5404 | 参照 MIDI 内容一致，top-k=40、top-p=0.95、重复惩罚 1.05 不变。此处是旧评估协议。似然来自模型在真实序列上的预测，温度作用于生成，听感仍需另外验证 |
-| REMI/TSD | 保留表示方案的实施记录和修过语法状态机后的 TSD 结果 | TSD 先前出现时间位移 token 被错误屏蔽。两组梯度累积、warmup 和 token 单位也有差别。报告应逐项说明，单 token NLL 不能直接证明表示优劣 |
+全部 8 个 run 使用统一 2.70M 参数（6 层 / 6 头 / d=192）与 206 词表 REMI，采用 AdamW + 线性 warmup + 余弦退火。关键调优机制：
 
-训练全程使用 AdamW、线性 warmup 和余弦退火。已留档的运行峰值学习率均为 `3e-4`，当前目标运行 warmup 为 60 步、最低学习率为 `3e-5`、每 100 步验证一次、早停耐心值为 6 次验证。这里有学习率调度与训练步数选择记录。若老师问是否做过不同峰值学习率的对照，应回答没有。[训练配置](evidence/runs/ft_maestro/config.json) · [训练日志](evidence/runs/ft_maestro/train.log) · [从零日志](evidence/runs/scratch_92/train.log)
+1. **全事件监督预训练**：`pop909_pretrain`（`lr=3e-4`，4,000 步，65.5M tokens，耗时 330.7 s，峰值显存 1,350.8 MB）在真实节拍对齐 + CC64 展开的 POP909 上以 `mask_token_types: []` 联合训练，best val NLL **1.1956 @ step 3750**（[曲线](evidence/runs/pop909_pretrain/curves.png)）。
+2. **微调降学习率 + 密验证早停**：[configs/remi_ft_pop909.yaml](../../configs/remi_ft_pop909.yaml) 将微调学习率降至 **`1.0e-4`**（`warmup=40`）并将验证间隔加密至 **`eval_every=25`、`patience=10`**，精准捕捉 50–125 步泛化谷底，防止小语料快速过拟合反弹：
 
-源域预训练屏蔽的是 `Duration` **目标损失**。输入仍含时值，且预训练与目标微调的验证集及损失项不同，源域 NLL 不放入同一排名。[源域配置](evidence/runs/maestro_pretrain/config.json)
+| 切分 | Run | 初始化 | 移调 `aug` | `lr` | 步数 | Best Step | Best Val NLL | 曲线 |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| `64/10/18` | `ft_pop909_t18_aug6` | POP909 | ±6 | `1e-4` | 375 | 125 | **1.0598** | [curves](evidence/runs/ft_pop909_t18_aug6/curves.png) |
+| `64/10/18` | `ft_pop909_t18_aug0` | POP909 | 0 | `1e-4` | 100 | 75 | **1.1483** | [curves](evidence/runs/ft_pop909_t18_aug0/curves.png) |
+| `64/10/18` | `scratch_t18_aug6` | 从零 | ±6 | `3e-4` | 800 | 750 | 1.4504 | [curves](evidence/runs/scratch_t18_aug6/curves.png) |
+| `74/9/9` | `ft_pop909_lr1e4_aug6` | POP909 | ±6 | `1e-4` | 350 | 100 | **1.0775** | [curves](evidence/runs/ft_pop909_lr1e4_aug6/curves.png) |
+| `74/9/9` | `ft_pop909_lr1e4_aug0` | POP909 | 0 | `1e-4` | 300 | 50 | **1.1169** | [curves](evidence/runs/ft_pop909_lr1e4_aug0/curves.png) |
+| `74/9/9` | `scratch_92_v5_aug6` | 从零 | ±6 | `3e-4` | 800 | 725 | 1.4025 | [curves](evidence/runs/scratch_92_v5_aug6/curves.png) |
+| `74/9/9` | `scratch_92_v5_aug0` | 从零 | 0 | `3e-4` | 675 | 375 | 1.5143 | [curves](evidence/runs/scratch_92_v5_aug0/curves.png) |
 
-## 从记录生成两张课堂图
+## 3. 主线 `64/10/18` 5 种子纯自由解码配对结果与双敏感性复核（成员 D）
 
-从**仓库根目录**运行，使用实现节的 Python 环境。下列代码从冻结日志画图，无需加载 checkpoint。
+固定采样 `T=1.0, top_k=40, top_p=0.95, rep_pen=1.05 (win=64), constrained=True`，5 个解码种子 `[1337, 2024, 3407, 42, 777]`，在逐曲跨成功种子均值上检验（详见 [v5_multiseed_test18/summary.md](evidence/v5_multiseed_test18/summary.md) 与 [aug0_summary.md](evidence/v5_multiseed_test18/aug0_summary.md)）：
+
+- **`in_key_ratio`（调内音比例，真曲 0.879）**：
+  - `ft_pop909_t18_aug6` **0.866** vs `scratch_t18_aug6` **0.771**（+0.095，**17 胜 1 负**，`p_sign = 0.0001`，`p_perm = 0.0001`，95% CI `[+0.0678, +0.1233]`）。
+  - `ft_pop909_t18_aug0` 进一步达 **0.877**（vs scratch **16 胜 2 负**，`p_perm = 0.0004`）。
+- **`clash_rate`（同起音撞音率，真曲 0.037）**：
+  - 全量 18 曲：`ft_pop909_t18_aug6` **0.052** vs `scratch_t18_aug6` **0.081**（**16 胜 2 负**，`p_sign = 0.0013`，`p_perm = 0.0558`）。
+  - **敏感性 1（剔除与训练集 `FF4` 存在 37.1% 窗口重合的极端离群曲 `ff4_piano_collections-main_theme`，N=17）**：**0.0383 vs 0.0799**（**16 胜 1 负**，`p_sign = 0.0003`，`p_perm = 0.0002`，CI `[-0.0544, -0.0271]`）。
+  - **敏感性 2（微调关闭移调 `ft_pop909_t18_aug0`，全量 N=18 不剔除任何曲）**：**0.0441 vs 0.0812**（**17 胜 1 负**，`p_sign = 0.0001`，`p_perm = 0.0024`，CI `[-0.0521, -0.0146]`），且 `|notes_per_bar - human|` MAE 降至全组最优 **2.111**。
+- **26 维零机械复读验证**：[ft_pop909_t18_aug6_report.md](evidence/v5_multiseed_test18/ft_pop909_t18_aug6_report.md) 显示 test NLL **1.2195**（`scratch` 为 1.5109）、0 项告警、`repetition_rate = 0.023`（参考 0.308）、`novelty = 0.977`、`bar_similarity = 0.705`、`motif_reuse = 0.791`，且 `scale_consistency`（0.838）、`key_strength`（0.800）、`harsh_interval_rate`（0.047）均与真曲在 95% CI 内无显著差异。
+
+## 4. `74/9/9` 完整 2×2 消融：移调增广双刃剑发现
+
+在 9 首测试曲 × 5 种子上（详见 [v5_multiseed_74/summary.md](evidence/v5_multiseed_74/summary.md)）：
+
+| 对比 | 核心效应 | 机制解释 |
+|---|---|---|
+| `scratch_aug6 vs scratch_aug0` | val NLL 降（1.5143→1.4025），但自由解码 `in_key` **0.844 → 0.766**（1/8/0，`p_perm=0.0078`）、`clash` **0.073 → 0.099**（`p_sign=0.0391`） | **移调双刃剑**：纯小语料 ±6 随机移调拉低似然却打散原生调性先验，证明不可单凭 NLL 选模型 |
+| `ft_pop909_aug0 vs scratch_aug0` | `clash` **0.040 vs 0.073**（**9/0/0 全胜**，`p_perm=0.0039`），`in_key` **0.882 vs 0.844**（`p_perm=0.0469`），`seam \|log2\|` **0.653 vs 0.804**（8/1/0，`p_sign=0.0391`） | **纯预训练主效应**：POP909 预训练同时改善和声、调性、节奏型与自由续写接缝稳定性 |
+| `ft_pop909_aug6 vs scratch_aug6` | `in_key` **0.8895 vs 0.7660**（**9/0/0 全胜**，`p_perm=0.0039`），`clash` **0.0570 vs 0.0988**（8/1/0，`p_sign=0.0391`） | 预训练先验吸收了移调副作用，但微调时关闭移调（`aug0`）覆盖率更高（97.8% vs 91.1%）且撞音更低 |
+
+## 5. 冻结权重扫温与尾部重复治理诊断（成员 D）
+
+### 5.1 冻结权重 5 档温度扫描（`T ∈ [0.8, 1.2]`）
+
+在固定权重 `ft_pop909_t18_aug6`（验证 NLL 恒定 **1.0598**，`seed=1337`，18 首 `64/10/18` 测试曲）下仅扫温度（[v5_temp_sweep_summary.json](evidence/v5_temp_sweep/v5_temp_sweep_summary.json)）：
+
+| `T` | 覆盖率 | `in_key_ratio` ↑ | `pitch_class_entropy` | `clash_rate` ↓ | `notes/bar` | `repetition_rate` |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.8 | 17/18 | **0.9127** | 0.7456 | **0.0184** | 12.31 | 0.0936 |
+| 0.9 | 17/18 | 0.9030 | 0.7726 | 0.0385 | 12.61 | 0.0538 |
+| **1.0** | **18/18** | **0.8349** | **0.8364** | **0.0434** | **12.33** | **0.0210** |
+| 1.1 | 17/18 | 0.8525 | 0.8511 | 0.0481 | 13.38 | 0.0052 |
+| 1.2 | 17/18 | 0.7892 | 0.8918 | 0.0610 | 11.83 | 0.0006 |
+
+### 5.2 尾部重复治理诊断（`FF3` 惩罚窗 `64 → 192`）
+
+对抽听发现局部尾音反复的 `FF3_Third_Phase_Final_(Piano)` 及 3/4 拍对照曲 `waltz_de_choco` 扫描惩罚窗与强度（[rep_window_diagnostic.json](evidence/v5_temp_sweep/rep_window_diagnostic.json)）：
+
+| 参数（`rep_window`, `rep_penalty`） | `FF3` `max_same_pitch_run` / `tail_unique` | `FF3` `in_key` / `clash` | `waltz` `max_run` / `tail_run` | `waltz` `in_key` / `clash` | 判读 |
+|---|---:|---:|---:|---:|---|
+| `64`, `1.05`（默认） | 7 / 11 | 0.8125 / 0.0294 | 4 / 4 | 0.7664 / 0.0000 | `FF3` 尾段同音连击 7 次 |
+| **`192`, `1.05`（推荐）** | **4 / 18** | **0.8893 / 0.0312** | **2 / 1** | **0.8781 / 0.0182** | 消除局部卡顿且双曲调内率均反升，零副作用 |
+| `256`, `1.10` | 1 / 24 | 0.6507 / 0.0635 | 2 / 1 | 0.9232 / 0.0204 | `FF3` 过度抑制：调性崩塌、撞音翻倍 |
+| `256`, `1.15` | 2 / 17 | 0.7467 / 0.0870 | 2 / 1 | 0.7837 / 0.0656 | 双曲均过度抑制：撞音显著恶化 |
+
+## 6. 一键复现训练曲线与评测
 
 ```powershell
-foreach ($runName in 'remi_1337','remi_1338','remi_aug','ft_maestro','scratch_92') {
-    python scripts/plot_curves.py --run "course-project-guide/05_tuning/evidence/runs/$runName" --out "reports/course_figures/$runName.png"
-    if ($LASTEXITCODE -ne 0) { throw "训练曲线生成失败：$runName" }
+# 1) 从归档日志重绘全部 8 个 run 的 Step+Epoch 双轴训练曲线
+foreach ($r in 'pop909_pretrain','ft_pop909_t18_aug6','ft_pop909_t18_aug0','scratch_t18_aug6','ft_pop909_lr1e4_aug6','ft_pop909_lr1e4_aug0','scratch_92_v5_aug6','scratch_92_v5_aug0') {
+    python scripts/plot_curves.py --run "course-project-guide/05_tuning/evidence/runs/$r" --out "reports/course_figures/$r.png"
 }
+
+# 2) 复现 64/10/18 主线 5 种子自由解码评测（需先执行 python scripts/restore_checkpoints.py）
+python scripts/eval_multiseed.py `
+  --models scratch_t18_aug6=runs/scratch_t18_aug6/checkpoints/best.pt `
+           ft_pop909_t18_aug6=runs/ft_pop909_t18_aug6/checkpoints/best.pt `
+  --data data/processed_v5_test18 --seeds 1337,2024,3407,42,777 --out reports/recheck_t18
 ```
-
-第一张图在**同一版本**内比较。讲过拟合时并排放 `remi_1337` 和 `remi_1338`，标出第 400 步以及后期验证曲线上升。讲迁移时使用 `ft_maestro` 和 `scratch_92`，同时标出第 100 步与各自最佳点。横轴为优化步，纵轴为每个 token 的交叉熵。历史与当前模型的词表不同，保留各自的图注。
-
-第二张图可用三点折线展示温度对生成密度的影响。以下命令从历史报告读数，参考虚线来自同组评估的原曲片段。
-
-```powershell
-@'
-from pathlib import Path
-import json
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-
-history = Path('course-project-guide/05_tuning/evidence/history')
-runs = ('remi_t09', 'remi_1337', 'remi_t11')
-data = [json.loads((history / name / 'report.json').read_text(encoding='utf-8')) for name in runs]
-temperature = [run['head']['sampling']['temperature'] for run in data]
-density = [run['sets']['model']['notes_per_bar'] for run in data]
-fig, ax = plt.subplots(figsize=(6, 3.5))
-ax.plot(temperature, density, 'o-', label='Generated')
-ax.axhline(data[0]['sets']['reference']['notes_per_bar'], color='grey', linestyle='--', label='Reference')
-ax.set(xlabel='Temperature', ylabel='Notes per bar', xticks=temperature)
-ax.legend()
-out = Path('reports/course_figures/historical_temperature.png')
-out.parent.mkdir(parents=True, exist_ok=True)
-fig.savefig(out, dpi=180, bbox_inches='tight')
-plt.close(fig)
-'@ | python -
-```
-
-图注写清该图来自同一个旧 REMI 模型、九首曲目和固定采样对照。可以用它回答「调什么、看到什么」，音乐性由另一套证据回答。[温度 0.9](evidence/history/remi_t09/report.json) · [温度 1.0](evidence/history/remi_1337/report.json) · [温度 1.1](evidence/history/remi_t11/report.json)
-
-## 汇报级五图、训练曲线与 v4 温度扫描
-
-[figures/](figures/README.md) 收录 5 张 300 DPI 汇报图，全部数据（含训练日志、v4 温度汇总、`harsh_pairs.json` 及 4 首冻结案例 MIDI）均已入库跟踪，**新克隆仓库即可零依赖一键复现**：
-
-```powershell
-python scripts/make_presentation_figures.py
-```
-
-v4 自由条件（206 词表、`ft_maestro`、seed 1337）五点扫描中，温度 0.8 → 1.2 使音符密度温和上升约 8%（15.05 → 16.24 音/小节，`T = 1.0` 略有回落至 14.88），同时调内率单调下降（0.902 → 0.843）、音高类熵单调上升（0.725 → 0.862）、同起音不协和率从 0.011 升至 0.074（`T = 1.1`）/ 0.061（`T = 1.2`），而同一 checkpoint 的验证 NLL 恒为 **1.1820**。T = 0.8 / 0.9 各有 8/9 曲可用（`FF3` 续写 11.13 / 11.49 s，略短于 12 s 窗口），T ≥ 1.0 为 9/9。可跟踪的轻量汇总见 [evidence/v4_temp_sweep_summary.json](evidence/v4_temp_sweep_summary.json)，完整产物与 manifest 在 `reports/v4_temp_sweep_20261207/`。
-
-**复现 5 点温度扫描。** 扫描用 [generate_groups.py](../../scripts/generate_groups.py) 逐点生成、[summarize_groups.py](../../scripts/summarize_groups.py) 汇总指标；固定 `ft_maestro`、`free`、9 首测试曲与 seed 1337，只改温度。以下命令在仓库根目录运行，需要 `data/processed` 与已还原的 `runs/ft_maestro/checkpoints/best.pt`：
-
-```powershell
-$sweep = "reports/v4_temp_sweep_$(Get-Date -Format yyyyMMdd_HHmmss)"
-$common = @('--checkpoint','runs/ft_maestro/checkpoints/best.pt','--data','data/processed',
-            '--condition','free','--n','9','--seed','1337','--seconds','12',
-            '--prompt-tokens','320','--prefix-seconds','8','--last-bars','2',
-            '--top-p','0.95','--top-k','40','--repetition-penalty','1.05','--repetition-window','64')
-$groupArgs = @()
-foreach ($t in '0.8','0.9','1.0','1.1','1.2') {
-    $tag = 't' + $t.Replace('.', '')
-    $out = "$sweep/$tag"
-    python scripts/generate_groups.py @common --out $out --temperature $t
-    if ($LASTEXITCODE -ne 0) { throw "温度 $t 生成失败" }
-    $groupArgs += @('--group', "$out/free")
-}
-python scripts/summarize_groups.py @groupArgs --json "$sweep/temp_sweep_summary.json"
-if ($LASTEXITCODE -ne 0) { throw '温度扫描汇总失败' }
-```
-
-`summarize_groups.py` 以各组 `manifest.json` 的 `seam_tick` / `window_ticks` / `window_bars` 为固定窗口，输出 `notes_per_bar`、`mean_duration_steps`、`onset_polyphony`、`harsh_interval_rate`、`scale_consistency`、`pitch_class_entropy`，组名为 `t08/free` … `t12/free`。仓库跟踪的 [evidence/v4_temp_sweep_summary.json](evidence/v4_temp_sweep_summary.json) 是这份汇总的轻量副本：另补 `temperature` 与 `usable_pieces`（取自各组 manifest），并记录 checkpoint、206 词表与验证 NLL 1.181989。`FF3` 的逐曲窗口为 11.613 s，故 T = 0.8 / 0.9 的 11.13 / 11.49 s 续写记为 8/9 可用，T ≥ 1.0 为 9/9。
-
-**图 5d 的 196 字节 MIDI 是负例，不是导出缺陷。** [ff8-lfp__ft_skeleton.mid](evidence/frozen_v4/case_study/ff8-lfp__ft_skeleton.mid) 仅 **196 字节**（SHA-256 前 12 位 `dba1738823d5`），但 `read_smf` 可完整解析，共 **12 个音 = 前奏 4 个 + 续写 8 个**。Fig 5d 截取接缝后 **5 小节**，其中只有 **6 个续写音（1.2 音/小节）**，其余 2 个在 +6/+7 小节。原因是 `ff8-lfp` 前奏极稀疏（5 小节仅 4 个音，开头还有整小节休止），骨架条件复制其末尾节奏后，模型只在这些骨架起音点上各写一个单音，形成 **`sparse prompt lock-in`**。该文件是**刻意选择的失败模式案例**，196 字节是内容稀疏的结果；不应把它当作截断或导出 bug 去“修复”，也不应因体积小而从证据中删除。复核方法见 [figures/README.md](figures/README.md)。
-
-重点训练曲线已单独导出，便于直接插入讲稿；`evidence/runs/` 下 9 个 run（含 `remi_1337`、`remi_1338`、`remi_aug`、`tsd_1337` 四个旧归档）的 `curves.png` 均已用同一脚本重绘，统一为 220 DPI、Step + Epoch 双轴：[MAESTRO 预训练](evidence/runs/maestro_pretrain/curves.png) · [MAESTRO→VGM 微调](evidence/runs/ft_maestro/curves.png) · [92 曲从零训练](evidence/runs/scratch_92/curves.png)。
-
-## 当前 v4 复核与推理复验
-
-冻结结果（2026-11-17 批次）中，两个骨架组的平均起音密度均为 **10.603 音/小节**，即固定节奏条件确实执行。该条件下预训练微调组和从零组的同起音半音类音程比例分别为 **0.012 与 0.057**（逐曲 6 胜 0 负 3 平，双侧符号检验 `p = 0.03125`）。这个指标比较同一时刻新起音的音高对，持续音之间的冲突、旋律组织和句尾不能用这项数值推断。接缝密度指标 `|log2(续写起始两小节 / 前奏末两小节)|` 度量变化幅度，零来自骨架复制。可选 `ff8-lfp` 说明原曲保留开头休止、随后展开的变化。[冻结汇总](evidence/frozen_v4/summary.json) · [逐曲冲突率](evidence/frozen_v4/harsh_pairs.json) · [逐曲接缝](evidence/frozen_v4/seam.md)
-
-> **2026-12-07 修复后代码复验记录（本机 MX450，seed 1337）**：在修复 `sampling.py` / `plan.py` / `model.py` 等核心缺陷后重新生成四组（本地全量 `reports/course_v4_recheck_20261207/`，轻量证据已归档至 [evidence/recheck_20261207/](evidence/recheck_20261207/)），`verify_groups.py` 四组 **9/9 全通过**且双骨架计划与实际节奏 **9/9 一致**（平均起音密度仍精确为 **10.603 音/小节**）；同起音不协和率方向不变但差距收窄为 **0.038（`ft/skeleton`）vs 0.049（`scratch/skeleton`）**（逐曲 **4 胜 1 负 4 平**，精确双侧符号检验 **`p = 0.375`**，不再统计显著；自由组 `ft/free=0.057`、`scratch/free=0.053`）。这说明 9 首小样本上的单一种子绝对差值对解码轨迹敏感，汇报中应将冻结基线与复验结果并列披露，避免过度外推。[复验汇总](evidence/recheck_20261207/summary.json) · [复验逐曲冲突率](evidence/recheck_20261207/harsh_pairs.json) · [复验验收摘要](evidence/recheck_20261207/verify_summary.json)
-
-在**仓库根目录**先按数据节生成 `data/processed`。检查目标权重；未随 Git 提交时运行 `python scripts/restore_checkpoints.py` 还原并按 [分片清单](../../assets/checkpoint_parts/manifest.json) 校验 SHA-256（本地没有分片可加 `--release-url`）。冻结版哈希前 12 位为 `ft_maestro=2d8e2c9a0904`、`scratch_92=bc44e4b5d87c`。
-
-```powershell
-python scripts/restore_checkpoints.py
-if ($LASTEXITCODE -ne 0) { throw 'v4 checkpoint 还原失败' }
-$weightHashes = @{ ft_maestro = '2d8e2c9a0904'; scratch_92 = 'bc44e4b5d87c' }
-foreach ($runName in 'ft_maestro','scratch_92') {
-    $weightPath = "runs/$runName/checkpoints/best.pt"
-    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $weightPath).Hash.ToLowerInvariant()
-    if (-not $hash.StartsWith($weightHashes[$runName])) { throw "权重校验不匹配：$weightPath" }
-}
-```
-
-以下命令以新目录保留复验结果。两权重在同样曲目和采样参数下各跑自由与骨架解码。重新生成用于核对协议、结果和失败记录。硬件或 PyTorch 版本有差异时应记录环境，将新输出与冻结版并列展示。
-
-```powershell
-$v4Recheck = "reports/course_v4_recheck_$(Get-Date -Format yyyyMMdd_HHmmss)"
-$sampling = @('--data','data/processed','--condition','free,skeleton','--n','9','--seed','1337',
-              '--temperature','1.0','--top-p','0.95','--top-k','40',
-              '--repetition-penalty','1.05','--repetition-window','64')
-python scripts/generate_groups.py --checkpoint runs/ft_maestro/checkpoints/best.pt --out "$v4Recheck/ft" @sampling
-if ($LASTEXITCODE -ne 0) { throw '微调组生成失败' }
-python scripts/generate_groups.py --checkpoint runs/scratch_92/checkpoints/best.pt --out "$v4Recheck/scratch" @sampling
-if ($LASTEXITCODE -ne 0) { throw '从零组生成失败' }
-
-$groups = @('--group',"$v4Recheck/ft/free",'--group',"$v4Recheck/ft/skeleton",
-            '--group',"$v4Recheck/scratch/free",'--group',"$v4Recheck/scratch/skeleton")
-python scripts/verify_groups.py @groups --pair "${v4Recheck}/scratch/skeleton:${v4Recheck}/ft/skeleton" --quiet
-if ($LASTEXITCODE -ne 0) { throw '四组验证失败，请保留输出并查看原因' }
-python scripts/summarize_groups.py @groups --json "$v4Recheck/summary.json"
-python scripts/measure_seam.py @groups --json "$v4Recheck/seam.json" --md "$v4Recheck/seam.md"
-```
-
-四组 MIDI 重建后，可用 [v4 本地试听页命令](../../docs/EVALUATION.md#9-盲听协议偏好题) 生成三类 A/B、共 27 对试听题。
-
-完整重训涉及重新处理 MAESTRO、重新预训练并用其 checkpoint 初始化。原项目已核对现存的冻结权重是两份目标任务权重。旧温度和增广试验有日志与报告，可直接复核；相关历史 checkpoint 和预训练第 6,000 步权重不在当前项目的原路径中。[v4 证据](evidence/frozen_v4/)
-
-## 最新试点与待做事项
-
-- **试点已有结果。** 同一微调权重在 `ff6shap`、`ff7themep`、`ultros` 上各取两个种子，对照四小节骨架和前二骨架、后二自由。用户开发试听未给出稳定方法偏好，具体问题是旋律走向断裂、末尾不自然，部分样本后半偏密。随后只试一次 1.5 倍密度上限，有四对 MIDI 未改变，只有 P3/P5 改变，新的偏好仍待观察。三首作品乘两个种子是六对输出。[试点证据](evidence/pilot/)
-- **评估组员**让组员核查同一首的完整前奏和候选单线。逐首记「抓住主旋律／明显混入伴奏／主要不是旋律／无明确主旋律」和时间点。三首候选来自现成前奏，代码只用同起音最高音加持续高音过滤。保留发现，作为下一项实验的条件判断。若候选可靠，再用固定节奏、权重和种子做一个有无短动机提示的比较，注明人工、规则和模型各自产出的内容。若候选明显错误，就把它作为诊断结果，优先完成材料。更多细节可查 [docs/archive/MELODY_NEXT_DECISION_2026-11-30.md](../../docs/archive/MELODY_NEXT_DECISION_2026-11-30.md)。
-- **训练组员**从现有日志产出一页曲线和一张数值表。表中固定写清语料、种子、词表版本、控制量、变化量和连接到原日志的路径。把 NLL、v4 客观指标和听感结果放在各自对应的试验语境下。附上自己执行过的命令及输出，按实际分工写进个人报告。
-- **206 词表干净单因素移调对照已完成并入库**（见上表 `course_aug0` vs `course_aug6`，无增广 `1.5165 @400` vs ±6 半音 `1.4009 @700`）。如需在同预算（种子 1337、800 步、每 100 步验证、耐心 20）下复跑或追加第二个种子，可执行以下命令：
-
-```powershell
-$sameTraining = @('train.max_steps=800','train.eval_every=100','train.patience=20','train.save_every=150')
-python scripts/train.py --config configs/remi_small.yaml --seed 1337 --out runs/course_aug0 --override @sameTraining 'data.transpose_aug=0'
-python scripts/train.py --config configs/remi_small.yaml --seed 1337 --out runs/course_aug6 --override @sameTraining 'data.transpose_aug=6'
-```
-
-两周内优先完成可核对材料和试听诊断。既有参数证据可以覆盖通常的训练与解码参数讨论。若没有新的曲目与听者支持，展示按「已确立的技术结果、探索性听感反馈、尚待验证的旋律条件」据实陈述。

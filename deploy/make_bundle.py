@@ -17,7 +17,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "deploy" / "ai-music-bundle.zip"
+DEST = ROOT / "deploy" / "ai-music-pop909-bundle.zip"
 
 BASE_ITEMS = [
     "src",
@@ -27,18 +27,10 @@ BASE_ITEMS = [
     "requirements.txt",
     "Classical Piano Midi Music/midi_songs",
     "data/processed",
-    "deploy/run_all.sh",
-    "deploy/run_pretrain.sh",
-    "deploy/run_aug_ablation.sh",
+    "data/processed_v5_test18",
+    "deploy/run_pop909.sh",
     "deploy/README.md",
 ]
-
-EXTRA_ITEMS = [
-    "data/processed_tsd",
-    "data/processed_maestro",
-]
-
-ITEMS = BASE_ITEMS + EXTRA_ITEMS
 
 POP909_ITEMS = [
     "src",
@@ -53,13 +45,13 @@ POP909_ITEMS = [
     "deploy/run_pop909.sh",
     "deploy/README.md",
 ]
-MAESTRO_CKPT_ITEM = "runs/ft_maestro/checkpoints/best.pt"
 
-SKIP_DIRS = {"__pycache__", ".pytest_cache", ".git"}
+ITEMS = POP909_ITEMS
+
+SKIP_DIRS = {"__pycache__", ".pytest_cache", ".git", "musicgen.egg-info"}
 SKIP_SUFFIX = {".pyc", ".pyo"}
-# MAESTRO / POP909 的 pieces.json 体积较大，预训练阶段用不到（预训练不导出参考 MIDI）
+# POP909 的 pieces.json 体积较大，预训练阶段用不到（预训练不导出参考 MIDI）
 SKIP_RELATIVE = {
-    "data/processed_maestro/pieces.json",
     "data/processed_pop909/pieces.json",
 }
 
@@ -85,17 +77,12 @@ def main() -> int:
     parser.add_argument(
         "--target-only",
         action="store_true",
-        help="仅打包 92 首目标域与代码（跳过 data/processed_maestro 和 data/processed_tsd，适合只跑 run_aug_ablation.sh）",
+        help="仅打包 92 首目标域与代码（跳过 data/processed_pop909，适合仅跑目标域微调或评测）",
     )
     parser.add_argument(
         "--pop909",
         action="store_true",
-        help="打包 POP909 预训练 + VGM-92 双切分云端实验包（默认输出 deploy/ai-music-pop909-bundle.zip）",
-    )
-    parser.add_argument(
-        "--include-maestro-ckpt",
-        action="store_true",
-        help="配合 --pop909 使用：若 runs/ft_maestro/checkpoints/best.pt 存在则顺带打包作为对照标尺",
+        help="打包 POP909 预训练 + VGM-92 双切分云端实验包（默认模式，输出 deploy/ai-music-pop909-bundle.zip）",
     )
     parser.add_argument("--out", default=None, help="自定义输出 zip 路径")
     args = parser.parse_args()
@@ -103,20 +90,12 @@ def main() -> int:
     if args.target_only and args.pop909:
         parser.error("--target-only 与 --pop909 不能同时指定")
 
-    if args.pop909:
-        items = list(POP909_ITEMS)
-        if args.include_maestro_ckpt:
-            if (ROOT / MAESTRO_CKPT_ITEM).exists():
-                items.append(MAESTRO_CKPT_ITEM)
-            else:
-                print(f"[!] 未找到 {MAESTRO_CKPT_ITEM}，跳过内部对照标尺")
-        default_name = "ai-music-pop909-bundle.zip"
-    elif args.target_only:
+    if args.target_only:
         items = list(BASE_ITEMS)
-        default_name = "ai-music-aug-bundle.zip"
+        default_name = "ai-music-target-bundle.zip"
     else:
-        items = list(ITEMS)
-        default_name = "ai-music-bundle.zip"
+        items = list(POP909_ITEMS)
+        default_name = "ai-music-pop909-bundle.zip"
 
     dest = Path(args.out) if args.out else (ROOT / "deploy" / default_name)
 

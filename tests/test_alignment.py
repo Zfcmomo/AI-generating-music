@@ -19,7 +19,6 @@ from musicgen.config import Config, ModelConfig
 from musicgen.generate import Generator, cut_prompt
 from musicgen.midi_io import Note, Piece, TempoChange, TimeSignature
 from musicgen.model import TransformerLM
-from musicgen.plan import build_rhythm_plan, extract_pattern
 from musicgen.tokenizer import REMITokenizer
 
 
@@ -214,41 +213,3 @@ def test_boundary_seconds_differs_from_last_note():
     assert cut.bars == 2
     assert cut.boundary_seconds == pytest.approx(2 * 2.0)  # 120 BPM 4/4：每小节 2 秒
     assert cut.last_note_seconds < cut.boundary_seconds
-
-
-# ---------------------------------------------------------------------------
-# 4. 末尾空小节
-# ---------------------------------------------------------------------------
-def test_pattern_includes_trailing_rest_bar():
-    """窗口必须用「已知小节边界」，否则末尾休止会把模式相位挪一小节（ff8-lfp）。"""
-    tokenizer = REMITokenizer()
-    vocab = tokenizer.vocab
-    step = 120
-    notes = []
-    for bar in (0, 1):
-        base = bar * 16 * step
-        notes += [Note(60, base, 2 * step, 80), Note(64, base + 8 * step, 4 * step, 80)]
-    base = 3 * 16 * step  # 第 2 小节整小节休止，第 3 小节再进来
-    notes += [Note(67, base, 2 * step, 80)]
-    piece = Piece(
-        notes=notes, ppq=480, tempos=[TempoChange(0, 500_000)], time_signatures=[TimeSignature(0, 4, 4)]
-    )
-    cut = cut_prompt(
-        tokenizer.encode(piece), vocab=vocab, tokenizer=tokenizer, time_signature=(4, 4),
-        default_bpm=120.0, max_tokens=320, min_bars=1, prefer_seconds=6.0,
-    )
-    assert cut.bars == 3, cut.bars  # 第 0/1 小节有音、第 2 小节休止
-    pattern, bar_steps, end_bar = extract_pattern(cut.piece, last_bars=2, end_bar=cut.bars - 1)
-    assert end_bar == 2 and bar_steps == 16
-    assert pattern[0], "倒数第二小节（第 1 小节）有音"
-    assert pattern[1] == [], "最后一个小节是休止，必须保留为空小节"
-
-    plan = build_rhythm_plan(cut.piece, vocab, last_bars=2, output_bars=4, end_bar=cut.bars - 1)
-    first_bar = [n for n in plan.notes if n.onset_step < 16]
-    second_bar = [n for n in plan.notes if 16 <= n.onset_step < 32]
-    assert first_bar, "计划第一小节应来自 prompt 倒数第二小节（有音）"
-    assert second_bar == [], "计划第二小节应来自 prompt 最后一小节（休止）"
-
-    # 不传 end_bar 的旧行为会把窗口整体前移一小节
-    naive, _, _ = extract_pattern(cut.piece, last_bars=2)
-    assert naive[1] != []

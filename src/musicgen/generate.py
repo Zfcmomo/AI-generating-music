@@ -19,16 +19,10 @@ from .config import Config, SamplingConfig
 from .dataset import ProcessedData
 from .midi_io import Piece, TimeSignature
 from .model import build_model
-from .plan import (
-    FORCE,
-    PITCH,
-    VELOCITY,
+from .prompt_cut import (
     PromptCut,
-    RhythmPlan,
     bars_for_seconds,
-    build_rhythm_plan,
     cut_prompt,
-    extract_pattern,
 )
 from .sampling import Sampler
 from .tokenizer import Vocab, build_tokenizer
@@ -39,10 +33,8 @@ __all__ = [
     "generate_tokens",
     "tokens_to_piece",
     "generate_pieces",
-    "build_rhythm_plan",
     "cut_prompt",
     "bars_for_seconds",
-    "RhythmPlan",
     "PromptCut",
 ]
 
@@ -223,133 +215,6 @@ class Generator:
             start_bar=0,
         )
 
-    def generate_with_plan(
-        self,
-        *,
-        prompt: Optional[Sequence[int]] = None,
-        plan: RhythmPlan,
-        sampling: Optional[SamplingConfig] = None,
-        seed: Optional[int] = None,
-    ) -> List[int]:
-        """按「节奏骨架」生成：Bar / Position / Dur 强制给定，只采样音高与力度。
-
-        这一层替代了「模型自己决定小节线」的自由采样，所以它是本研究里唯一能
-        直接断言「节奏按计划」的地方。三条硬约束，违反就抛错、绝不静默降级
-        （审计里 18 段 MIDI 没有一段符合计划，正是静默降级的结果）：
-
-        1. prompt 必须完整进上下文；装不下就报错，**不许裁 prompt**；
-        2. 每个强制 token 必须被当前语法状态允许；
-        3. 每个采样槽只能在同一类型的 token 里抽（音高槽抽不到 Bar / Position / EOS）。
-        """
-        return self._decode_plan(prompt=prompt, plan=plan, sampling=sampling, seed=seed)
-
-    def _decode_plan(
-        self,
-        *,
-        prompt: Optional[Sequence[int]],
-        plan: RhythmPlan,
-        sampling: Optional[SamplingConfig] = None,
-        seed: Optional[int] = None,
-        anchors: Optional[Dict[int, int]] = None,
-        strength: float = 0.0,
-    ) -> List[int]:
-        sampling = sampling or self.cfg.sampling
-        device = next(self.model.parameters()).device
-        max_len = self.cfg.model.max_seq_len
-
-        prompt_tokens = _as_prompt(self.vocab, prompt)
-        if len(prompt_tokens) + len(plan) + 1 > max_len:
-            raise ValueError(
-                f"上下文装不下 (Context): prompt {len(prompt_tokens)} + 计划 {len(plan)} + 1 > "
-                f"max_seq_len {max_len}；应当减少 output_bars，而不是裁掉 prompt"
-            )
-        if not plan.steps:
-            raise ValueError("空计划：prompt 里没有可提取的节奏")
-
-        if seed is not None:
-            torch.manual_seed(int(seed))
-
-        sampler = Sampler(
-            sampling, self.vocab, steps_per_beat=self.cfg.data.steps_per_beat,
-            time_signature=plan.time_signature,
-        )
-        sampler.reset()
-        for token in prompt_tokens:
-            sampler.constraint.observe(int(token))
-
-        pitch_allow = _type_mask(self.vocab, "pitch", device)
-        velocity_allow = _type_mask(self.vocab, "velocity", device)
-
-        generated = list(prompt_tokens)
-        model = self.model
-        model.eval()
-        steps = plan.steps
-        remaining = 0
-        pitch_slots = {}
-        for index in range(len(steps) - 1, -1, -1):
-            kind, value = steps[index]
-            if kind == PITCH:
-                pitch_slots[index] = remaining
-                remaining += 1
-            elif kind == FORCE and self.vocab.token_types[int(value)] in ("bar", "position"):
-                remaining = 0
-
-        anchor_pitches = {}
-        if anchors and strength:
-            pitch_ids = self.vocab.ids_of_type("pitch")
-            pitch_values = torch.tensor(
-                [int(self.vocab.token(tid).split("_")[1]) for tid in pitch_ids], device=device
-            )
-            anchor_pitches = {
-                index: strength * (pitch_values - pitch).abs() for index, pitch in anchors.items()
-            }
-        with torch.no_grad():
-            logits, _, past = model(
-                torch.tensor([generated], dtype=torch.long, device=device),
-                past_kv=None,
-                use_cache=True,
-            )
-            for index, (kind, value) in enumerate(steps):
-                if kind == FORCE:
-                    token = int(value)
-                    allowed = sampler.constraint.allowed_mask(device)
-                    if allowed is not None and not bool(allowed[token]):
-                        raise ValueError(
-                            f"计划第 {index} 步要求 {self.vocab.token(token)}，"
-                            f"但语法状态 {sampler.constraint.state} 不允许它"
-                        )
-                else:
-                    allow = pitch_allow if kind == PITCH else velocity_allow
-                    if allow is None:
-                        raise ValueError(f"词表里没有 {kind} token，无法按骨架采样")
-                    scores = logits[:, -1, :]
-                    if index in anchor_pitches:
-                        scores = scores.float().clone()
-                        scores[:, pitch_ids] -= anchor_pitches[index]
-                    token = sampler.sample(
-                        scores,
-                        torch.tensor([generated], dtype=torch.long, device=device),
-                        allow=allow,
-                        remaining_pitches=pitch_slots.get(index, 0),
-                    )
-                generated.append(token)
-                sampler.constraint.observe(token)
-                if index + 1 < len(steps):
-                    logits, _, past = model(
-                        torch.tensor([[token]], dtype=torch.long, device=device),
-                        past_kv=past,
-                        use_cache=True,
-                    )
-        self.last_run = {
-            "prompt_input": 0 if prompt is None else len(prompt),
-            "prompt_used": len(prompt_tokens),
-            "prompt_dropped": 0,
-            "plan_steps": len(plan),
-            "plan_notes": len(plan.notes),
-            "plan_bars": plan.bars,
-        }
-        return generated[len(prompt_tokens):]
-
 
 def _as_prompt(vocab: Vocab, prompt: Optional[Sequence[int]]) -> List[int]:
     """prompt → 以 BOS 起头、**不裁剪**的 token 序列。"""
@@ -367,16 +232,6 @@ def _leading_kind(vocab: Vocab, tokens: Sequence[int]) -> str:
             continue
         return kind
     return "empty"
-
-
-def _type_mask(vocab: Vocab, kind: str, device: torch.device) -> Optional[torch.Tensor]:
-    """某一类 token（pitch / velocity）的 bool 掩码；词表里没有这类时返回 None。"""
-    ids = vocab.ids_of_type(kind)
-    if not ids:
-        return None
-    mask = torch.zeros(len(vocab), dtype=torch.bool, device=device)
-    mask[torch.tensor(ids, device=device, dtype=torch.long)] = True
-    return mask
 
 
 def make_prompt(vocab: Vocab, prompt: Optional[Sequence[int]], budget: int) -> List[int]:

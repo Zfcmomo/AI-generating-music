@@ -1,94 +1,83 @@
-# 02 数据集选取、制作与验收
+# 02 数据集选取、对齐制作与泄露审计（v5-pop909）
 
-**本节交付**包括数据来源记录、一张数据及划分图、一份可复核的处理命令记录，以及报告中的数据限制。现有证据在 [`evidence/target`](evidence/target/) 和 [`evidence/maestro`](evidence/maestro/)。训练所需的逐曲中间文件由脚本生成。
+**本节交付**（成员 B，S5–S7）包括双语料数据卡、POP909 `beat_midi.txt` 强拍对齐与 CC64 延音展开实证、VGM-92 双切分与延续性审计报告，以及跨曲库 0 泄露 / 域内同主题候选核查记录。核心证据归档于 [`v5_pop909_audit/`](v5_pop909_audit/pop909_manifest.json) 与 [`evidence/target/`](evidence/target/manifest.json)。
 
-## 数据来源与用途
+## 1. 双语料来源与定位
 
-| 语料 | 为什么选 | 已有产物核对 |
-| --- | --- | --- |
-| 小组收集的目标 MIDI | 92 首 **JRPG / 视频游戏钢琴改编（VGM Piano）**，包含《最终幻想》《王国之心》《塞尔达》《宝可梦》等作品。课题聚焦钢琴前奏续写，用这批曲目定义目标分布。仓库目录名 `Classical Piano Midi Music` 是上游遗留命名，仅用于定位原件 | 92 个 MIDI，293,166 token。train/val/test 为 74/9/9，按曲名和固定种子做稳定哈希划分 |
-| MAESTRO v3.0.0 | 规模更大的**真实古典钢琴音乐会演奏** MIDI，用于预训练初始化。源域是古典演奏，目标域是游戏钢琴改编，可在项目中检验跨域迁移效果 | 1,276 段演奏 MIDI，24,736,568 token。沿用官方 train/validation/test 列，分别为 962/137/177 |
+| 语料 | 领域与作用 | 实测规模与切分 | 关键预处理 |
+|---|---|---|---|
+| **POP909**（预训练源域） | 909 首中文流行钢琴编配（清晰主旋律 + 伴奏织体），与目标域在织体与乐谱拍节语义上高度同构，用于**全事件监督预训练** | **909 首 / 0 失败**，**5,252,677 token**，1,486,001 音符；按曲目哈希切分 **727 / 91 / 91** | `beat_midi.txt` 强拍锚定至 480 PPQ + CC64 延音展开 + 曲首/曲中过长空小节压缩 |
+| **VGM-92**（微调与评测目标域） | 92 首 **JRPG / 视频游戏钢琴改编（VGM Piano）**（《最终幻想》《王国之心》《塞尔达》《宝可梦》等），定义续写目标分布 | **92 首 / 0 失败**，**293,166 token**，81,721 音符；主切分 **64 / 10 / 18**（测试集扩大 2×），复核切分 **74 / 9 / 9** | 统一 480 PPQ、1/16 网格、保留首拍号与主速度、去重与同音重叠截断、复调上限 10 |
 
-### 领域澄清：目录名是上游遗留，不代表古典风格
+### 领域命名澄清：`Classical Piano Midi Music` 是上游遗留目录名
 
-目标库的项目内入口是仓库根目录下的 `Classical Piano Midi Music/midi_songs`。这个目录名镜像了 Kaggle / Skuldur 公开数据集的命名（`Classical-Piano-Composer/midi_songs`），保留它是为了兼容既有配置、冻结清单和历史命令，**不代表这 92 首是古典作品**。实际内容是从《最终幻想》《王国之心》《塞尔达》《宝可梦》等游戏音乐改编而来的钢琴独奏，多为旋律驱动的改编，与 MAESTRO 的古典音乐会录音在时值、踏板、rubato 和曲式上都不同。
+目标库在仓库根目录的路径仍为 `Classical Piano Midi Music/midi_songs/`，沿用了公开教育数据集上游（[Skuldur/Classical-Piano-Composer](https://github.com/Skuldur/Classical-Piano-Composer/tree/15724e2600ff0a1d53afcdfb0565a095c74cf369/midi_songs) · [上游许可](https://github.com/Skuldur/Classical-Piano-Composer/blob/15724e2600ff0a1d53afcdfb0565a095c74cf369/LICENSE)）的目录命名，**仅用于兼容既有配置与脚本，不代表这 92 首是古典钢琴作品**。全部 92 份文件已按 Git blob 哈希与上游逐一核对一致，实际内容为旋律驱动的 VGM 钢琴改编。POP909 不随本仓库分发，按上游论文（Wang et al., ISMIR 2020）学术许可获取并置于 `data/raw/pop909/POP909/`。
 
-因此本项目检验的是 **classical-to-VGM cross-domain transfer（古典到 VGM 的跨域迁移）**，而不是 intra-classical（古典到古典）迁移。解释 NLL、密度或和声指标时，必须同时说明源域与目标域的风格/演奏差异；92 首的规模也决定了结论只对此批曲目及相近的 VGM 钢琴改编成立。
+## 2. POP909 真实节拍对齐与 CC64 延音展开实证
 
-目标库的 92 份文件已按 Git blob 哈希与 Skuldur 的公开目录核对，文件逐一一致。这能确定一份可核对的公开副本。请最初收集者补记实际取得渠道、取得日期，以及原曲和具体 MIDI 编配的可分享范围。仓库 MIT 文本说明软件与文档的许可，逐曲授权仍需核对。MAESTRO 从官方页面下载 **V3.0.0 MIDI-only**，来源与许可记为 CC BY-NC-SA 4.0。[目标 MIDI 对照目录](https://github.com/Skuldur/Classical-Piano-Composer/tree/15724e2600ff0a1d53afcdfb0565a095c74cf369/midi_songs) · [上游许可文本](https://github.com/Skuldur/Classical-Piano-Composer/blob/15724e2600ff0a1d53afcdfb0565a095c74cf369/LICENSE) · [MAESTRO 官方页面](https://magenta.tensorflow.org/datasets/maestro)
+POP909 原始 MIDI 直接裸量化存在三大致命畸变（详见 `src/musicgen/pop909.py`）：
 
-冻结统计见 [目标数据清单](evidence/target/manifest.json)、[目标清洗审计](evidence/target/audit.csv)、[MAESTRO 清单](evidence/maestro/manifest.json)。
+1. **617/909 首头部拍号被写成 `1/4`**，且带音频同步前导偏移（例如 `001.mid` 首拍在 `0.055333s` = 40 ticks，导致全曲整体偏离 1/16 网格）；
+2. **365/909 首含多段 tempo map 变化**（最多 178 段），直接按 raw tick 量化产生持续拍点漂移；
+3. **832/909 首广泛使用 CC64 延音踏板**，忽略踏板会导致 1 格极短音暴涨至 34.5%。
 
-## 从原始 MIDI 生成当前数据
+`src/musicgen/pop909.py` 与 `scripts/prepare_pop909.py` 通过分段积分 tempo map → 解析 `beat_midi.txt` 锚定强拍至 `bar_idx * beats_per_bar * 480` → 分段线性插值对齐音符 → 开启 `read_smf(..., apply_sustain_pedal=True)` 展开延音踏板 → 压缩曲首与曲中超长连续空小节，全部 909 首实测统计如下（来源：[pop909_manifest.json](v5_pop909_audit/pop909_manifest.json)）：
 
-以下命令在 PowerShell 中从**仓库根目录**运行（即同时包含 `configs/`、`scripts/` 与 `Classical Piano Midi Music/` 的那一级）。`python` 使用 [实现节](../04_implementation/README.md) 安装依赖的环境。`configs/remi_small.yaml` 的 `data.midi_dir` 已指向 `Classical Piano Midi Music/midi_songs`，无需再生成临时 YAML。
+| 审计指标 | 实测值 | 工程意义 |
+|---|---:|---|
+| 处理曲目 / 失败数 | **909 / 0** | 全量无损转换（耗时 75.53 s） |
+| 1/16 网格命中率（对齐前 → 对齐后） | 中位 **2.08% → 97.65%** | 均值 30.04% → **94.18%**，音符加权 30.74% → **94.45%** |
+| 恢复真实拍号分布 | `4/4`: **880** 首 / `3/4`: **29** 首 | 彻底消除原始 `1/4` 假拍号 |
+| CC64 延音展开后截断极短音（`<1/16` 格） | **2.29%**（33,998 / 1,486,001） | 1 格音符占 21.87%，截断长音仅 0.48%；平均时值 **4.67 格**（中位 3.0 格） |
+| 空小节压缩与保留率 | 曲首 **646** 节 / 曲中 **17** 节 | 曲目保留比例中位 **97.46%**；平均密度 **19.99 音/小节**（中位 20.04） |
+| 词表与目标域一致性 | **206 tokens（100% 逐 token 同构）** | 预训练无需时值屏蔽补丁，直接实施全事件联合监督 |
+
+## 3. VGM-92 双切分与原曲节奏延续性审计
+
+### 3.1 目标语料规范化与双切分
+
+92 首 VGM 原始 PPQ 跨度 48–1024（74 首首拍号 4/4，36 首含多速度事件、最多 896 个）；规范化解析 83,707 音符，合并 1,986 重复后保留 **81,721 音符**（另有 3,179 次同音重叠截短），编码为 **293,166 token**（单曲中位 2,589，最大 12,301，词表 **206**）。详见 [目标清单](evidence/target/manifest.json) 与 [目标清洗审计](evidence/target/audit.csv)。
+
+为克服历史 9 首测试集统计检验力偏弱的问题，`v5-pop909` 采用双切分设计（均按曲名稳定哈希切分，短曲在 `WindowDataset` 中右填充 `<pad>` 且损失忽略，零曲目丢失）：
+
+- **主切分 `64 / 10 / 18`**（`configs/remi_small_test18.yaml` → `data/processed_v5_test18`）：独立测试集扩大 2 倍至 **18 首**，348 训练窗 / 34 验证窗，支撑主线 5 种子纯自由解码配对检验。
+- **复核切分 `74 / 9 / 9`**（`configs/remi_small.yaml` → `data/processed`）：418 训练窗 / 22 验证窗，用于完整 2×2 初始化 × 移调增广消融与跨切分稳健性复核。
+
+### 3.2 原曲节奏延续性实证诊断（为什么摒弃固定节奏模板）
+
+对全部 92 首原曲在 8.0s 完整小节接缝处执行 `scripts/eval_multiseed.py --audit-continuity`（完整报告见 [vgm92_continuity_audit.md](v5_pop909_audit/vgm92_continuity_audit.md)）：
+
+| 划分 | 曲数 | 真实接缝 `\|log2\|` 中位 [IQR] / p90 | 真实连续 Groove 中位 | 硬复制末 2 小节模板 Jaccard 中位 | 完整小节逐格一致率均值 | 稀疏前奏（<4 音/节） | 稀疏转密突增（≥2×） |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| train | 74 | 0.283 [0.419] / 0.847 | 0.871 | 0.780 | 0.451 | 5/74 (6.8%) | 4/74 (5.4%) |
+| val | 9 | 0.138 [0.080] / 0.758 | 0.887 | 0.661 | 0.413 | 0/9 (0.0%) | 1/9 (11.1%) |
+| test | 9 | 0.263 [0.265] / 1.078 | 0.875 | 0.744 | 0.419 | 2/9 (22.2%) | 1/9 (11.1%) |
+| **all** | **92** | **0.258 [0.418] / 0.860** | **0.875** | **0.778** | **0.444** | **7/92 (7.6%)** | **6/92 (6.5%)** |
+
+真实原曲在 8.0s 接缝处存在显著密度发展（如 `ff8-lfp` 由 1.00 跃升至 6.71 音/小节，`|log2|=2.747`），硬复制前奏末 2 小节模板仅能匹配 **44.4%** 的完整小节。该审计直接确立了 v5 采用**纯自由解码**而非硬模板复读的方法论基础。
+
+## 4. 数据泄露审计与敏感性边界
+
+1. **跨曲库泄露审计（POP909 vs VGM-92）**：POP909 为中文流行钢琴编配（909 首），VGM-92 为 JRPG/游戏钢琴改编（92 首），跨曲库 **0 曲目重合、0 泄露**。
+2. **VGM-92 域内同主题候选披露**：基于移调不变 12 事件窗口核查，发现 `FF4`（train）与 `ff4_piano_collections-main_theme`（test）存在 108 个重叠窗口（占较小集合的 **37.1%**），属于同主题不同编配候选。为保持可复现性，主切分保留原始确定性哈希划分，同时在 [docs/RESULTS.md](../../docs/RESULTS.md#32-主线配对检验与双敏感性复核) 中显式给出**剔除该曲后的 N=17 敏感性复核**——剔除后 `in_key_ratio`（0.870 vs 0.774，`p_perm=0.0002`）与 `clash_rate`（0.038 vs 0.080，`p_perm=0.0002`）双指标均更加显著。
+
+## 5. 从原始 MIDI 重建全部数据
+
+以下命令均在**仓库根目录**运行：
 
 ```powershell
+# 1) 重建 POP909 预训练语料（需先将 POP909 解压至 data/raw/pop909/POP909）
+python scripts/prepare_pop909.py --config configs/remi_pop909_pretrain.yaml --root data/raw/pop909/POP909 --out data/processed_pop909
+
+# 2) 重建 VGM-92 主切分（64/10/18，扩大测试集）
+python scripts/prepare_data.py --config configs/remi_small_test18.yaml --out data/processed_v5_test18
+
+# 3) 重建 VGM-92 复核切分（74/9/9，2×2 消融对照）
 python scripts/prepare_data.py --config configs/remi_small.yaml --out data/processed
+
+# 4) 验证三份语料词表 100% 逐 token 一致（206 tokens）
+python -c "import json; from pathlib import Path; v=[json.loads((Path(d)/'vocab.json').read_text(encoding='utf-8'))['tokens'] for d in ('data/processed_pop909','data/processed_v5_test18','data/processed')]; assert v[0]==v[1]==v[2]; print('OK vocab =', len(v[0]))"
+
+# 5) 复现原曲延续性审计
+python scripts/eval_multiseed.py --audit-continuity --data data/processed --out reports/continuity_audit
 ```
-
-目标脚本从配置中的 `data.midi_dir` 读 `.mid` 文件。生成结果包括 `pieces.json`、`tokens.npz`、`tokenizer.json`、`vocab.json`、`splits.json`、`audit.csv` 和 `manifest.json`。复验时检查命令退出状态与清单中的 `n_failures`，脚本会记录并跳过无法处理的单个文件。若仓库目录布局不同，请修改 `configs/remi_small.yaml` 的 `data.midi_dir`，不要另建分叉副本。
-
-需要复做预训练数据时，将 `$maestroRoot` 指向解压后同时包含 `maestro-v3.0.0.csv` 和年份目录的那一级。只运行现有目标权重的生成和 v4 推理复现时，处理目标库即可。
-
-```powershell
-$maestroRoot = Read-Host '输入包含 maestro-v3.0.0.csv 的本机绝对路径'
-$maestroRoot = (Resolve-Path -LiteralPath $maestroRoot -ErrorAction Stop).Path
-python scripts/prepare_maestro.py --config configs/remi_small.yaml --root $maestroRoot --out data/processed_maestro
-```
-
-复现旧 TSD 分词入口时，可单独生成 `data/processed_tsd`。历史产物的模型和指标另见调优节，当前权重使用 REMI。
-
-```powershell
-python scripts/prepare_data.py --config configs/remi_small.yaml --tokenizer tsd --out data/processed_tsd
-```
-
-## 数据验收与课堂图表
-
-运行下列核对命令。目标库应与冻结清单的总数、划分和词表一致。MAESTRO 已处理时还会比较两份词表 JSON 的内容，核对 token 的顺序、索引与类型。
-
-```powershell
-@'
-from pathlib import Path
-import json
-
-def load(directory, name):
-    return json.loads((directory / name).read_text(encoding='utf-8'))
-
-target = Path('data/processed')
-reference = Path('course-project-guide/02_data/evidence/target')
-manifest = load(target, 'manifest.json')
-for key in ('n_pieces', 'n_failures', 'total_tokens', 'vocab_size', 'split_sizes'):
-    expected = load(reference, 'manifest.json')[key]
-    assert manifest[key] == expected, (key, manifest[key], expected)
-for name in ('splits.json', 'vocab.json'):
-    assert load(target, name) == load(reference, name), name
-maestro = Path('data/processed_maestro')
-if (maestro / 'manifest.json').is_file():
-    source_reference = Path('course-project-guide/02_data/evidence/maestro')
-    source = load(maestro, 'manifest.json')
-    for key in ('n_pieces', 'n_failures', 'total_tokens', 'vocab_size', 'split_sizes'):
-        assert source[key] == load(source_reference, 'manifest.json')[key], key
-    assert load(maestro, 'splits.json') == load(source_reference, 'splits.json')
-    assert load(maestro, 'vocab.json') == load(target, 'vocab.json')
-print('target verified; MAESTRO verified when present')
-'@ | python -
-```
-
-课堂图可以用四个框画出「原始 MIDI → 规范化 → REMI → 按曲目划分的训练窗口」，下方加两组划分数量。框内写以下实测数和处理动作，报告附 `audit.csv` 核对方法。
-
-| 图中位置 | 应展示的事实 |
-| --- | --- |
-| 原始 MIDI | 目标库原始 PPQ 为 48–1024。92 首中 74 首的首拍号为 4/4。36 首记录了多个速度事件，最多 896 个 |
-| 规范化 | 统一 480 PPQ、每四分音符 4 格、音高范围 MIDI 21–108。使用首拍号和一个主速度，合并同起音同音高重复，处理同音重叠。审计计数为解析 83,707 个音符，合并 1,986 个重复后保留 81,721 个音符，另有 3,179 次重叠截短 |
-| REMI | 当前词表 206，八档力度，事件包括 `Bar`、`Position`、`Pitch`、`Velocity`、`Duration` 和拍号。历史实验中 238 是旧词表 |
-| 划分与窗口 | 按文件曲名先划分，再在单曲内部切 1,024 token 窗口，步长 512。当前目标运行训练窗口 411、验证窗口 20。显示曲目数与窗口数的独立单位 |
-
-## 证据边界及具体剩余任务
-
-- **数据组员**用原曲 MIDI 和审计 CSV 核对一首常规曲与一首存在多速度或不同拍号的曲目，画出量化前后的同一小段。报告写明保留首拍号和主速度后会损失部分原始节拍、速度变化及演奏细节。MAESTRO 的琴键按下时长与乐谱时值有别，量化得出的小节未必与原曲真实小节一致。
-- **数据组员**补目标语料的收集来源记录，并人工核查 `FF4`（train）与 `ff4_piano_collections-main_theme`（test）。初查发现两首有 108 个重叠的移调不变 12 事件窗口，约为较小集合的 37.1%。这是可能同主题编曲的线索。报告写明划分键是文件曲名，日后的外部评测按作品和编曲关系归组，当前 v4 数字仍按冻结时的划分引用。MAESTRO 写明沿用官方拆分列，标题相同的不同演奏或乐章需要另查。
-- **训练组员**收到可复核的目标清单、词表对照和数据目录后，记录 checkpoint 对应的 run 配置。移调只在训练窗口执行，使用时确认实验配置及训练日志，避免把旧增广 run 写进当前微调设定。
-- **评估组员**标明试点 `ff6shap`、`ff7themep`、`ultros` 来自验证集，三个作品各有两个种子。六首保留验证曲已参与过训练 checkpoint 的选择，可检验新解码在其他曲目上的表现。若要给出独立泛化结论，另做去重确认并选未用于训练、选参和反复试听的作品。
-- **短曲滑窗截断边界**：历史训练在 `seq_len=1024` 且未填充短曲的设置下，token 数不足 1,025 的曲目未生成训练/验证窗口——具体为训练集 7/74 首（`8`、`FF6epitaph_piano`、`Kingdom_Hearts_Dearly_Beloved`、`Oppressed`、`ff7-mainmidi`、`lurk_in_dark`、`pkelite4`）和验证集 2/9 首（`ff6shap`、`waltz_de_choco`），即历史目标域训练/验证窗口实际来自 67/7 首。后续代码已改为短曲右填充并在损失中忽略 `<pad>`，报告引用历史冻结权重时仍按该实际进窗范围如实说明。
-- **MAESTRO 延音踏板（CC64）说明**：历史预训练使用的 `read_smf` 跳过 Control Change 事件，未把 Disklavier 演奏中的延音踏板（CC64）合并进音符时长，这是 MAESTRO 在量化后出现大量 1 格短音（74%）的直接技术原因之一。新版读取器已增加可选的 `apply_sustain_pedal` 开关供后续实验使用，历史权重仍基于未展开踏板的版本。

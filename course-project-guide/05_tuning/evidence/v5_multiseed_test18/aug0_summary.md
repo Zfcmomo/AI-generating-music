@@ -1,0 +1,39 @@
+# 多随机种子纯自由解码配对评测报告
+
+## 评测配置
+
+- 数据目录：`data/processed_v5_test18`（split=`test`，曲目数=`18`）
+- 随机种子：`[1337, 2024, 3407, 42, 777]`（每模型 `90` 次自由解码试验）
+- 续写窗口：前奏目标 `8.0s`（完整小节边界，上限 `320` token），续写目标 `12.0s`（固定小节窗口 `[seam_bar, seam_bar + window_bars)`，不补静音）
+- 采样超参：`T=1.0`, `top_k=40`, `top_p=0.95`, `rep_pen=1.05` (win=64), `constrained=True`
+- 配对检验基准模型：`ft_pop909_t18_aug0` | 代码哈希：`5d13d927c789`
+
+| 模型标签 | Checkpoint | SHA256(12) | 窗口覆盖率 (covered/total) | 至少1种子覆盖曲数 |
+|---|---|---|---:|---:|
+| ft_pop909_t18_aug0 | `runs\ft_pop909_t18_aug0\checkpoints\best.pt` | `c09aabf6a9ab` | 87/90 (96.7%) | 18/18 |
+
+## 核心指标汇总（逐曲跨成功种子均值 → 再跨曲均值，无伪重复）
+
+| 模型 | notes/bar | mean_dur | in_key ↑ | pc_ent | clash ↓ | groove | seam \|log2\| |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **human_ref (真曲)** | 13.343 | 3.644 | 0.879 | 0.731 | 0.037 | 0.863 | 0.396 |
+| ft_pop909_t18_aug0 | 14.461 | 3.387 | 0.877 | 0.815 | 0.044 | 0.889 | 0.618 |
+
+## 全样本参考汇总（全部成功试验 pieces × seeds，均值 / 中位数）
+
+| 模型 | notes/bar | mean_dur | in_key ↑ | pc_ent | clash ↓ | groove | seam \|log2\| |
+|---|---|---|---|---|---|---|---|
+| ft_pop909_t18_aug0 | 14.281 / 12.714 | 3.423 / 2.643 | 0.877 / 0.901 | 0.815 / 0.817 | 0.045 / 0.036 | 0.887 / 0.900 | 0.632 / 0.437 |
+
+## 与人类真实续写（human_ref）的贴近度（逐曲均值）
+
+重点关注 `|notes_per_bar - human_ref|` 与 `seam_abs_log2_density` 是否贴近人类真曲分布：
+
+| 模型 | notes/bar (vs human Δ) | \|notes/bar - human\| MAE ↓ | seam \|log2\| (vs human Δ) | \|seam \|log2\| - human\| MAE ↓ | \|groove - human\| MAE ↓ | \|mean_dur - human\| MAE ↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| ft_pop909_t18_aug0 | 14.461 (+1.118) | **2.111** | 0.618 (+0.222) | **0.295** | 0.078 | 0.974 |
+## 原曲节奏延续性附注
+
+详细统计已同步输出至同目录 `continuity_audit.json` 与 `continuity_audit.md`。
+- 全体原曲（N=92）：真实 `seam_abs_log2_density` 中位=0.258（IQR=0.418，p90=0.860），硬复制末2小节模板起音 Jaccard 中位=0.778，稀疏前奏占比=7.6%。
+

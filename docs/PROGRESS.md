@@ -1,92 +1,32 @@
-# 项目状态
+# 项目里程碑与状态
 
-> 更新：2026-12-09 · v4-clean 交付整理完成，**110 passed, 1 skipped**（含音频依赖补跑 `3 passed`）；
-> 已归档 5 张 300 DPI 汇报图、206 词表干净移调增广对照、v4 5 点温度扫描与 2026-12-07 修复复验轻量证据。
+> 更新：2026-12-11 · 分支 `v5-pop909` · 单元测试 **104 passed, 1 skipped**（跳过项为可选 `tinysoundfont` 音频测试）。
 
-## 提交后端（2026-11-17）
+## v5-pop909 核心里程碑
 
-Cloudflare Worker 在境内提交不了，已换成**华为云 OBS 直传**，控制台配置完成并实测：
+1. **源域升级为真实节拍对齐的 POP909**：
+   - 新增 `src/musicgen/pop909.py` 与 `scripts/prepare_pop909.py`，对 909 首 POP909 钢琴编配实施 `beat_midi.txt` 强拍锚定 + CC64 延音踏板展开 + 空小节压缩，0 失败产出 5,252,677 token（206 词表与目标域 VGM-92 逐 token 同构）。
+   - 1/16 网格命中率中位数由 **2.08% 跃升至 97.65%**，截断极短音压至 **2.29%**；预训练全面升级为**全事件联合监督**（`mask_token_types: []`），彻底移除时值屏蔽补丁。
+2. **数据实证确立纯自由解码范式**：
+   - 新增 `src/musicgen/prompt_cut.py` 与 `scripts/eval_multiseed.py`，彻底清理历史上强依赖固定节奏模板的实验代码与旧归档。
+   - 对全部 92 首 VGM 原曲运行延续性审计（[vgm92_continuity_audit.md](../course-project-guide/02_data/v5_pop909_audit/vgm92_continuity_audit.md)）：真实接缝 `|log2|` 中位 0.258（p90=0.860），硬复制末 2 小节模板的逐格一致率均值仅 0.444，稀疏前奏占比 7.6%——从数据层面论证必须以纯自由解码衡量真实生成能力。
+3. **ModelArts T4 全矩阵训练与双切分评测闭环**：
+   - 完成 POP909 4,000 步全事件监督预训练（best val NLL **1.1956 @ step 3750**，耗时 330.7s）。
+   - 在扩大测试集主切分 **`64/10/18`**（测试集扩大 2 倍）上完成 `ft_pop909_t18_aug6`（best **1.0598 @ step 125**）、`ft_pop909_t18_aug0`（best **1.1483 @ step 75**）与 `scratch_t18_aug6`（best **1.4504 @ step 750**）对照；18 曲 × 5 种子纯自由解码配对检验中，`in_key_ratio` **0.866 vs 0.771**（17/18 胜，`p_perm = 0.0001`），双敏感性复核下 `clash_rate` 亦全面显著（剔除 `FF4` 离群曲后 0.038 vs 0.080，`p_perm = 0.0002`；`aug=0` 全 18 曲 0.044 vs 0.081，`p_perm = 0.0024`）。
+   - 在复核切分 **`74/9/9`** 上完成完整 2×2（初始化 × 移调增广）消融，揭示小语料从零训练开启移调增广的「降似然、损调性」双刃剑效应，以及 POP909 预训练在无移调下对 `clash_rate` 的 **9/9 全胜**（0.040 vs 0.073，`p_perm = 0.0039`）。
+4. **工程验收与交付治理**：
+   - 26 维标准评测确认 `ft_pop909_t18_aug6` 零告警、零机械复读（`repetition_rate = 0.023`，`novelty = 0.977`）。
+   - 重复惩罚窗诊断（`reports/v5_temp_sweep/rep_window_diagnostic.json`）确立推荐安全窗 `rep_window=192, rep_penalty=1.05`（`FF3` 尾段同音连击 7 → 4，`in_key` 0.8125 → 0.8893）。
+   - 4 份 v5 checkpoint 元数据与 SHA-256 写入 [assets/checkpoint_parts/manifest.json](../assets/checkpoint_parts/manifest.json)；2 首真实 A/B 速听 WAV 归档于 [course-project-guide/04_implementation/demo/v5_samples/](../course-project-guide/04_implementation/demo/README.md)。
+   - 测试套件精简重构并全部通过：**104 passed, 1 skipped**。
 
-| 检查 | 结果 |
-|---|---|
-| 匿名 `PUT https://<your-obs-bucket>.obs.cn-north-4.myhuaweicloud.com/ab/...` | 200 |
-| 越界写（桶根 / 相邻前缀）与匿名删除 | 403 |
-| 匿名读账号上传的对象、匿名列桶 | 403 |
-| CORS 预检 + `Access-Control-Allow-Origin` | 200 / 回显 |
-| 从 `https://zfcmomo.github.io` 页面真实 `fetch PUT` | 200（端到端） |
+## 当前交付物状态
 
-计费按量，10 人 × 30KB 合计 < ¥0.001（单价与券以控制台为准）。
-细节、权限矩阵与两个踩坑见本地笔记 `reports/share/OBS_SETUP_STATUS.md`（未入库）。
-
-## 现在是什么状态
-
-- **代码**：`src/musicgen/` + `scripts/` + `configs/` + `tests/`（**110 passed, 1 skipped**，跳过项为可选音频/SoundFont 模块，Python 3.12 音频环境补跑 `3 passed`）。
-- **数据**：`data/processed/`（REMI，92 首，293,166 token，词表 206），`data/processed_maestro/`（1,276 首，24.7M token）。
-- **实验**：从零训练 / MAESTRO 预训练+微调，见 [RESULTS.md](RESULTS.md) §2、§7。
-- **当前主线**：**节奏骨架条件下的可控续写** —— 把时间轴从模型手里拿走，只让它采样音高与力度。
-- **权重**：`ft_maestro` / `scratch_92` 已从云端取回本地（各 31 MB），**以后所有推理都在本地跑，不再需要开实例**。
-- **云端**：可以停掉实例了；之后的实验不再依赖它。
-
-## 这一轮改了什么（审计后）
-
-上一轮「骨架」的产物经逐文件核查后**结论不成立**，已撤回并重做：
-
-| 撤回 | 原因 |
-|---|---|
-| 「接缝只跳变 1.06 倍」 | 那是整段均值之比，逐曲看有 2× 和反向的例子 |
-| 「骨架严格按计划」 | 18 段里 0 段符合计划：音高槽能采到 Bar、强制 token 不过语法检查、计划缺起始 Bar |
-| 「25 分钟 / ¥6」 | 无法用本地文件时间证明实例开机时长，成本看云账单 |
-| 「自由 vs 骨架是同一解码器」 | 自由组用了旧产物，未随状态机更新重跑 |
-
-代码侧修复 11 项（见 RESULTS §9.2），新增 12 个测试；新增四个脚本：
-
-- `scripts/generate_groups.py` —— 按「模型 × 条件」生成，并把采样参数、checkpoint 哈希、
-  代码哈希、prompt 切分、计划、耗时全部写进 `manifest.json`；
-- `scripts/verify_groups.py` —— 自动验收：节奏逐事件等于计划、无重复事件、覆盖窗口、
-  两个模型节奏完全一致；
-- `scripts/measure_seam.py` —— 逐曲接缝指标（附「自然比」参照）；
-- `scripts/make_pair_test.py` —— 中性偏好页，同一时间轴渲染、等长、答完才揭晓。
-
-## 与最初计划的差异（都已记录在文档里）
-
-| 计划 | 实际 |
-|---|---|
-| 1500 步训练 | **400 步就到 best**，之后过拟合；早停生效（RESULTS §2.1） |
-| 只做 REMI | 额外做了 TSD 消融，并发现/修复了「状态机误用」的 bug（RESULTS §2.3） |
-| 原始计划里没有增广 | 加了移调增广（`data.transpose_aug`），val NLL 1.525 → 1.404（RESULTS §2.2） |
-| 计划用 2 小时 / ¥29 | 实际约 40 分钟 / ¥10（T4 实测 200k token/s，比预估快 20 倍） |
-| 「让模型学会节奏」 | 改成**解码期控制节奏**：那是确定性的、可验证的，比让 2.7M 参数学更靠谱 |
-
-## 下一步建议
-
-1. **听** `reports/ab_v2/`：先听 2–3 个接缝（自由 vs 骨架），确认没有技术性缺陷；
-   再做另外两组（固定节奏下的两模型、自由条件下的两模型），得到方向性偏好。
-2. **然后才考虑**改方法：骨架的重复感（给节奏型加轻微扰动）、密度只跟随不发展
-   （让骨架逐段加密/放宽）、旋律层约束（音域/调性/动机回现）。
-3. 长期：扩语料（ASAP / 更多游戏钢琴）、n=9 太小、需要多 seed。
-
-## 已有结论（v4，见 RESULTS §11）
-
-- 节奏与音高/力度可以分开控制：骨架把接缝比钉在 1.000，代价是密度只能跟随前奏
-  （10.6 vs 参考 12.1 音/小节）。
-- 预训练的收益在**音高**：同一节奏下小二度/大七度同击 0.012（预训练）vs 0.057（从零），
-  逐曲 6 胜 0 负 3 平，双侧 p=0.031（n=6，描述性）。
-- **本次预训练与微调设置未消除自由续写的接缝问题**：修好时间轴后，两个模型都超调
-  1.5–1.6 倍（真曲自然波动 1.2 倍）。上一版「预训练接缝更稳」是时间轴 bug 造成的假象。
-  可检验的解释：MAESTRO 的 `Bar` 是「2 秒一块」（RESULTS §7.1），与目标语料的小节语义不同；
-  换语义正确的语料预训练能否改善，本项目未做该对照。
-- 已知失败案例（保留）：`ff8-lfp` 骨架近乎空白，自由续写跳到 8 倍密度。
-
-## 206 词表单因素移调增广对照（2026-12-07，ModelArts T4）
-
-- **目的**：把图 2(b) 从历史 238 词表探索对照升级为同一份 206 词表 REMI 数据、只改 `data.transpose_aug` 的干净单因素对照。
-- **设置**：`configs/remi_small.yaml`，seed=1337，max_steps=800，eval_every=100，patience=20，batch=16；唯一变量 `transpose_aug` = 0 / 6。
-- **结果**：无增广 best_val_nll **1.5165** @ step 400（15.3 ep）；±6 半音增广 **1.4009** @ step 700（26.8 ep，同第 400 步 1.4981 vs 1.5165）。
-- **校验**：两个 `config.json` 逐字段比对，68 个字段中仅 `data.transpose_aug` 与 `run.out_dir` 不同 → 对照干净。
-- **产物**：轻量日志与曲线已归档至 `course-project-guide/05_tuning/evidence/runs/course_aug0` 与 `course_aug6`；本地原始包 `deploy/aug_ablation_results_20261207_200520.tar.gz`（未入库）。
-- **复现**：`bash deploy/run_aug_ablation.sh`；重画全部 5 张汇报图只需 `python scripts/make_presentation_figures.py`（自动读取已归档日志）。
-
-## 2026-12-07 修复后复验与交付整理（v4-clean）
-
-- **修复后四组复验（seed 1337，MX450）**：`verify_groups.py` 四组 **9/9 全通过**且双骨架计划/实际节奏 **9/9 一致**（起音密度仍精确为 **10.603 音/小节**）；同起音不协和率方向不变但差距收窄为 **0.038（`ft/skeleton`）vs 0.049（`scratch/skeleton`）**，逐曲 **4 胜 1 负 4 平**，精确双侧符号检验 **`p = 0.375`**（不再统计显著）。轻量证据已归档至 `course-project-guide/05_tuning/evidence/recheck_20261207/`。
-- **v4 5 点温度扫描与 5 张汇报图**：已归档至 `course-project-guide/05_tuning/evidence/v4_temp_sweep_summary.json` 与 `course-project-guide/05_tuning/figures/`，支持新克隆零依赖一键重绘。
+| 类别 | 位置 | 状态 |
+|---|---|---|
+| 核心代码与测试 | `src/musicgen/`、`scripts/`、`configs/`、`tests/` | 104 passed, 1 skipped |
+| 数据审计证据 | [course-project-guide/02_data/v5_pop909_audit/](../course-project-guide/02_data/README.md) | 已入库（POP909 清单 + VGM-92 延续性审计） |
+| 训练与评测证据 | [course-project-guide/05_tuning/evidence/](../course-project-guide/05_tuning/evidence/README.md) | 8 个训练 run 日志/曲线 + 双切分 5 种子报告 + 26 维报告 + 4 首案例 MIDI |
+| 离线试听 Demo | [course-project-guide/04_implementation/demo/](../course-project-guide/04_implementation/demo/README.md) | 合成冒烟 WAV + 2 首真实 v5 A/B 速听 WAV |
+| 云端实验包 | [deploy/README.md](../deploy/README.md) | `make_bundle.py --pop909` + `run_pop909.sh` |
+| 盲听收集后端 | [deploy/listening-results/README.md](../deploy/listening-results/README.md) · `scripts/ops/` | 华为云 OBS 直传 + GitHub Pages 已实测连通 |

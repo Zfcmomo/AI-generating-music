@@ -1,0 +1,15 @@
+{
+  "device": "cuda",
+  "params": 2696256,
+  "steps": 800,
+  "best_val_nll": 1.4503757883520687,
+  "best_step": 750,
+  "train_windows": 348,
+  "val_windows": 34,
+  "peak_mem_mb": 1350.8,
+  "elapsed_sec": 70.1,
+  "tokens_seen": 13107200,
+  "tokenizer": "remi",
+  "vocab_size": 206,
+  "n_pieces": 92
+}

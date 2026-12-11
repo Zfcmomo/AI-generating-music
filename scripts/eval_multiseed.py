@@ -15,11 +15,8 @@
        --data data/processed --out reports/continuity_audit
 
 设计原则：
-- 生成契约与 ``scripts/generate_groups.py`` 100% 对齐：完整小节切 prompt、自由解码显式
-  强制首个 ``Bar``、校验模型与数据词表一致、严格检查续写覆盖目标窗口且绝不补静音；
-- 指标口径与 ``musicgen.metrics.core`` / ``scripts/summarize_groups.py`` / ``scripts/measure_seam.py``
-  严格一致，所有指标都在固定窗 ``[seam_bar, seam_bar + window_bars)`` 上计算，同时计算
-  ``human_ref`` 真曲续写基线；
+- 自由解码生成契约：完整小节切 prompt、自由解码显式强制首个 ``Bar`` 进入下一小节、校验模型与数据词表一致、严格检查续写覆盖目标窗口且绝不补静音；
+- 指标口径与 ``musicgen.metrics.core`` 严格一致，所有指标都在固定窗 ``[seam_bar, seam_bar + window_bars)`` 上计算，同时计算 ``human_ref`` 真曲续写基线；
 - 统计检验先按曲目聚合跨所有成功种子的均值（消除同曲多种子的伪重复），再在逐曲均值上做
   精确双侧符号检验 ``p_sign``、精确/蒙特卡洛配对置换检验 ``p_perm``、以及 2,000 次固定种子
   Bootstrap 95% 置信区间（零 scipy 依赖，仅用 numpy + 标准库）。
@@ -115,7 +112,7 @@ def _code_hash() -> str:
     root = Path(__file__).resolve().parents[1]
     digest = hashlib.sha256()
     for relative in (
-        "src/musicgen/plan.py",
+        "src/musicgen/prompt_cut.py",
         "src/musicgen/generate.py",
         "src/musicgen/sampling.py",
         "src/musicgen/tokenizer.py",

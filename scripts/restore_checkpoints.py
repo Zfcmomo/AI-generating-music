@@ -1,4 +1,4 @@
-"""Restore and verify the two original v4 checkpoints from GitHub parts or a Release URL.
+"""Restore and verify the v5 POP909 checkpoints from local parts or a Release URL.
 
 Defaults to assembling the split files under ``assets/checkpoint_parts/<name>/``.
 If a checkpoint has no local parts, pass ``--release-url`` (or set
@@ -129,11 +129,11 @@ def no_source_message(record: dict) -> str:
         "served from split parts or a GitHub Release.\n"
         "  解决方式 / How to fix:\n"
         "    python scripts/restore_checkpoints.py --release-url "
-        "https://github.com/Zfcmomo/AI-generating-music/releases/download/v4-checkpoints\n"
+        "https://github.com/Zfcmomo/AI-generating-music/releases/download/v5-checkpoints\n"
         "    或先设置环境变量 MUSICGEN_CHECKPOINT_URL 再重跑。\n"
         "    (or set the MUSICGEN_CHECKPOINT_URL environment variable and re-run)\n"
         "  也可以从头训练 / Or retrain from scratch:\n"
-        "    python scripts/train.py --config configs/remi_small.yaml"
+        "    python scripts/train.py --config configs/remi_small_test18.yaml"
     )
 
 
@@ -164,14 +164,14 @@ def restore(record: dict, release_url: str, verify_only: bool) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Restore/verify v4 checkpoints from local parts or a Release URL."
+        description="Restore/verify v5 POP909 checkpoints from local parts or a Release URL."
     )
     parser.add_argument(
         "--release-url",
         default=DEFAULT_RELEASE_URL,
         help=(
             "Base URL containing <name>_best.pt assets, e.g. "
-            "https://github.com/Zfcmomo/AI-generating-music/releases/download/v4-checkpoints. "
+            "https://github.com/Zfcmomo/AI-generating-music/releases/download/v5-checkpoints. "
             "Defaults to the MUSICGEN_CHECKPOINT_URL environment variable."
         ),
     )

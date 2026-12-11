@@ -1,0 +1,62 @@
+[
+  {
+    "temperature": 0.8,
+    "val_nll": 1.0598,
+    "covered": 17,
+    "total": 18,
+    "in_key_ratio": 0.9127,
+    "pitch_class_entropy": 0.7456,
+    "clash_rate": 0.0184,
+    "notes_per_bar": 12.315,
+    "repetition_rate": 0.0936,
+    "elapsed_s": 234.6
+  },
+  {
+    "temperature": 0.9,
+    "val_nll": 1.0598,
+    "covered": 17,
+    "total": 18,
+    "in_key_ratio": 0.903,
+    "pitch_class_entropy": 0.7726,
+    "clash_rate": 0.0385,
+    "notes_per_bar": 12.612,
+    "repetition_rate": 0.0538,
+    "elapsed_s": 233.7
+  },
+  {
+    "temperature": 1.0,
+    "val_nll": 1.0598,
+    "covered": 18,
+    "total": 18,
+    "in_key_ratio": 0.8349,
+    "pitch_class_entropy": 0.8364,
+    "clash_rate": 0.0434,
+    "notes_per_bar": 12.333,
+    "repetition_rate": 0.021,
+    "elapsed_s": 200.3
+  },
+  {
+    "temperature": 1.1,
+    "val_nll": 1.0598,
+    "covered": 17,
+    "total": 18,
+    "in_key_ratio": 0.8525,
+    "pitch_class_entropy": 0.8511,
+    "clash_rate": 0.0481,
+    "notes_per_bar": 13.378,
+    "repetition_rate": 0.0052,
+    "elapsed_s": 210.8
+  },
+  {
+    "temperature": 1.2,
+    "val_nll": 1.0598,
+    "covered": 17,
+    "total": 18,
+    "in_key_ratio": 0.7892,
+    "pitch_class_entropy": 0.8918,
+    "clash_rate": 0.061,
+    "notes_per_bar": 11.829,
+    "repetition_rate": 0.0006,
+    "elapsed_s": 207.2
+  }
+]

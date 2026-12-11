@@ -1,99 +1,101 @@
-# 04 代码编写与复现
+# 04 代码编写、纯自由解码复现与验收（v5-pop909）
 
-以下命令均从**仓库根目录**执行（本文件位于 `course-project-guide/04_implementation/`，仓库根目录即 `../../`）。`src/`、`configs/`、`scripts/`、`tests/` 与 `assets/soundfonts/` 只有根目录这一份，不再有 `04_implementation/project/` 副本。若只取课程包而没有完整仓库，合成数据演示仍可按第二节运行；真实语料、权重与冻结证据需要完整检出。
+以下命令均从**仓库根目录**执行（本文件位于 `course-project-guide/04_implementation/`，仓库根目录即 `../../`）。`src/`、`configs/`、`scripts/`、`tests/` 与 `assets/soundfonts/` 仅在根目录维护唯一事实来源，不再保存副本。
 
-## 1. 环境与模块
+## 1. 环境安装与核心入口
 
-建议使用 PowerShell 和 **Python 3.9–3.12**（已验证 Python 3.9.13 / 3.12，PyTorch 2.0.1+cu118）。第一条流程需要 PyTorch、NumPy 和 PyYAML，依赖声明见 [pyproject.toml](../../pyproject.toml) 与 [requirements.txt](../../requirements.txt)。安装二选一：
+已验证环境：**Python 3.9–3.12**（实测 Python 3.9.13 / 3.12）、**PyTorch 2.0.1+cu118**。核心运行仅依赖 PyTorch、NumPy、PyYAML、Matplotlib（见 [pyproject.toml](../../pyproject.toml) 与 [requirements.txt](../../requirements.txt)），安装二选一：
 
 ```powershell
-pip install -e .                  # 可编辑安装；跑测试时用 pip install -e ".[dev]"
-pip install -r requirements.txt   # 只装运行依赖（已含 pytest）
+pip install -e ".[dev]"           # 可编辑安装 + pytest
+pip install -r requirements.txt   # 安装运行与测试依赖（已含 pytest）
 ```
 
-有可用 CUDA 时正式权重生成可用 GPU，下面的八步短训练固定在 CPU。钢琴音色渲染是可选依赖：`pip install -e ".[audio]"` 或 `pip install -r requirements-audio.txt`。源码中的音符约束、渲染链和实验审计适合分给组员逐项复核。
+如需采样钢琴音色（SoundFont）离线渲染，另装可选依赖：`pip install -e ".[audio]"` 或 `pip install -r requirements-audio.txt`（需 Python ≥3.10 + `tinysoundfont`）。
 
-| 阶段 | 入口 | 看什么 |
+| 阶段 | 命令行入口 | 核查重点 |
 |---|---|---|
-| 数据处理 | [prepare_data.py](../../scripts/prepare_data.py) | 失败数、分词配置、划分及逐曲审计 |
-| 训练 | [train.py](../../scripts/train.py) | 配置快照、训练／验证 NLL、best checkpoint |
-| 生成 | [generate_groups.py](../../scripts/generate_groups.py) | 曲目、Bar 切点、采样设置、导出时间轴 |
-| 四小节原型 | [generate_phrase_pilot.py](../../scripts/generate_phrase_pilot.py) | 前两小节一致、后两小节自由或受密度上限约束 |
-| 旋律诊断 | [inspect_melody_candidates.py](../../scripts/inspect_melody_candidates.py) | 候选单线供人工核对，三首开发前奏 |
-| 验收 | [tests](../../tests/) 与 [verify_groups.py](../../scripts/verify_groups.py) | 状态机、MIDI 回读、声部候选、冻结对照一致性 |
+| POP909 源域准备 | [prepare_pop909.py](../../scripts/prepare_pop909.py) | 909 首 0 失败、网格命中率中位 2.08%→97.65%、CC64 截断短音 2.29%、206 词表 |
+| 目标域准备 | [prepare_data.py](../../scripts/prepare_data.py) | 92 首 0 失败、206 词表、`64/10/18`（`remi_small_test18.yaml`）与 `74/9/9`（`remi_small.yaml`） |
+| 训练与微调 | [train.py](../../scripts/train.py) | 配置快照、全事件监督（`mask_token_types: []`）、`lr=1e-4` 每 25 步密验证、`best.pt` |
+| 单模型纯自由生成 | [generate.py](../../scripts/generate.py) | 完整小节边界切前奏、显式首个 `Bar` 进入下一小节、REMI 状态机纯自由采样 |
+| 5 种子自由解码评测 | [eval_multiseed.py](../../scripts/eval_multiseed.py) | 18 曲×5 种子无伪重复配对检验（`p_sign`/`p_perm`/Bootstrap CI）与原曲延续性审计 |
+| 26 维标准评测 | [evaluate.py](../../scripts/evaluate.py) | 26 项标量 + JS 散度 + `random`/`unigram`/`markov` 基线对照 + 零机械复读告警检查 |
+| 权重还原与校验 | [restore_checkpoints.py](../../scripts/restore_checkpoints.py) | 校验或拼装 4 份 v5 checkpoint（`assets/checkpoint_parts/manifest.json`） |
+| 单元测试套件 | [tests/](../../tests/) | **104 passed, 1 skipped**（SMF、POP909 对齐、tokenizer、状态机、多随机种子统计） |
 
-## 2. 在干净目录跑最小端到端流程
+## 2. 干净环境最小端到端冒烟流程（纯 CPU）
 
-在仓库根目录按顺序执行。运行中任一命令出现错误，先看最后一条错误再往下走。安装可在项目专属虚拟环境内完成。
+在仓库根目录按顺序执行，用于验证数据、训练、纯自由解码、音频渲染与全部单元测试链路：
 
 ```powershell
 python -m venv .venv
-$coursePython = ".\.venv\Scripts\python.exe"
-& $coursePython -m pip install --upgrade pip
-& $coursePython -m pip install -e ".[dev]"
-# 或只装运行依赖：& $coursePython -m pip install -e .
-# 或：& $coursePython -m pip install -r requirements.txt
-& $coursePython -m pytest -q -p no:cacheprovider
-& $coursePython scripts/make_demo_midis.py --out data/demo_raw
-& $coursePython scripts/prepare_data.py --config configs/course_smoke.yaml
-& $coursePython scripts/train.py --config configs/course_smoke.yaml
-& $coursePython scripts/generate.py --checkpoint runs/course_smoke/checkpoints/best.pt --data data/demo_processed --out reports/course_smoke --n 1 --prompt-tokens 32 --tokens 64 --seed 1337
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install --upgrade pip
+& $py -m pip install -e ".[dev]"
+& $py -m pytest -q -p no:cacheprovider
+& $py scripts/make_demo_midis.py --out data/demo_raw
+& $py scripts/prepare_data.py --config configs/course_smoke.yaml
+& $py scripts/train.py --config configs/course_smoke.yaml
+& $py scripts/generate.py --checkpoint runs/course_smoke/checkpoints/best.pt --data data/demo_processed --out reports/course_smoke --n 1 --prompt-tokens 32 --tokens 64 --seed 1337
 $demoMIDI = Get-ChildItem reports/course_smoke -File -Filter '*.mid' | Select-Object -First 1
-& $coursePython scripts/render_demo_wav.py --input $demoMIDI.FullName --out reports/course_smoke/preview.wav
+& $py scripts/render_demo_wav.py --input $demoMIDI.FullName --out reports/course_smoke/preview.wav
 ```
 
-依次检查 `data/demo_processed/manifest.json`、`runs/course_smoke/run_summary.json`、`reports/course_smoke/manifest.json` 与 WAV。预期 10 首合成 MIDI、8 个优化步、一份生成 MIDI 和一份 WAV。演示目的为验证接口与文件流；课程模型效果见 [05 的冻结资料](../05_tuning/README.md)。短训练输出默认复用路径，重跑请在新的检出目录执行。新生成的 WAV 路径已有文件时渲染脚本会报错，可以给 `--out` 一个新文件名。
+预期产物：`data/demo_processed/manifest.json`（10 首合成 MIDI）、`runs/course_smoke/run_summary.json`（8 步短训）、`reports/course_smoke/`（1 份生成 MIDI 与 `preview.wav`）。冒烟仅验证代码与文件流，真实效果见 [05 调优指南](../05_tuning/README.md)。当前测试套件实测为 **104 passed, 1 skipped**（跳过项为可选 `tinysoundfont` 音频测试）。
 
-当前测试集为 **110 passed, 1 skipped**；跳过项是可选音频/SoundFont 模块，安装 `requirements-audio.txt` 后可单独补跑。
+## 3. 复跑 v5 课程模型与 5 种子评测
 
-## 3. 复跑课程模型
+### 3.1 准备目标数据并还原 4 份 v5 权重
 
-先按 [数据指南](../02_data/README.md) 在仓库根目录处理目标语料并写到 `data/processed`，复核 **92 首、74/9/9、206 token**。目标 MIDI 的默认入口是仓库内的 `Classical Piano Midi Music/midi_songs`。
+4 份 v5 checkpoint 各约 32.6 MB，**不直接提交到 Git**；仓库跟踪 [assets/checkpoint_parts/manifest.json](../../assets/checkpoint_parts/manifest.json) 记录字节数与完整 SHA-256：
 
-两份 v4 checkpoint 各约 32.6 MB、合计约 65 MB，**不进入 Git**。从根目录运行还原命令，它会先校验已有文件，再按 [assets/checkpoint_parts/manifest.json](../../assets/checkpoint_parts/manifest.json) 拼装本地分片；GitHub 检出没有分片时，用 `--release-url` 从 Release 下载并逐份校验 SHA-256。适合本机已有完整权重时用 `--verify-only` 只校验。
+| Checkpoint 名称 | 字节数 | SHA-256 前 12 位 | 还原路径 |
+|---|---:|---|---|
+| `pop909_pretrain` | 32,564,721 | `49a96599acf4` | `runs/pop909_pretrain/checkpoints/best.pt` |
+| `ft_pop909_t18_aug6` | 32,564,721 | `e9586071a330` | `runs/ft_pop909_t18_aug6/checkpoints/best.pt` |
+| `ft_pop909_t18_aug0` | 32,564,294 | `c09aabf6a9ab` | `runs/ft_pop909_t18_aug0/checkpoints/best.pt` |
+| `scratch_t18_aug6` | 32,564,721 | `a426d6af70d7` | `runs/scratch_t18_aug6/checkpoints/best.pt` |
 
 ```powershell
+# 1) 生成 VGM-92 主切分（64/10/18）与复核切分（74/9/9）
+python scripts/prepare_data.py --config configs/remi_small_test18.yaml --out data/processed_v5_test18
+python scripts/prepare_data.py --config configs/remi_small.yaml --out data/processed
+
+# 2) 还原或校验 4 份 v5 checkpoint
 python scripts/restore_checkpoints.py
-# 本地没有分片时，显式指定 Release 基址：
-# python scripts/restore_checkpoints.py --release-url https://github.com/Zfcmomo/AI-generating-music/releases/download/v4-checkpoints
-# 只校验已有文件，不下载、不拼装：
+# 本地无分片时，显式指定 GitHub Release 基址下载并校验：
+# python scripts/restore_checkpoints.py --release-url <release_base_url>
+# 仅校验本机已有权重：
 # python scripts/restore_checkpoints.py --verify-only
 ```
 
-还原后的 checkpoint 位于 `runs/scratch_92/checkpoints/best.pt` 与 `runs/ft_maestro/checkpoints/best.pt`。比对哈希前 12 位 `bc44e4b5d87c`、`2d8e2c9a0904` 及[冻结清单](../05_tuning/evidence/frozen_v4/freeze.json)。以下各条输出用新目录：
+### 3.2 复现主线 5 种子纯自由解码配对评测与 26 维标准评测
 
 ```powershell
-Get-FileHash -Algorithm SHA256 runs/scratch_92/checkpoints/best.pt, runs/ft_maestro/checkpoints/best.pt
-python scripts/generate_groups.py --checkpoint runs/ft_maestro/checkpoints/best.pt --out reports/recheck_ft --condition free,skeleton --n 9 --seed 1337 --temperature 1.0 --top-p 0.95 --top-k 40 --repetition-penalty 1.05 --repetition-window 64
-python scripts/generate_groups.py --checkpoint runs/scratch_92/checkpoints/best.pt --out reports/recheck_scratch --condition free,skeleton --n 9 --seed 1337 --temperature 1.0 --top-p 0.95 --top-k 40 --repetition-penalty 1.05 --repetition-window 64
-python scripts/verify_groups.py --group reports/recheck_ft/free --group reports/recheck_ft/skeleton --group reports/recheck_scratch/free --group reports/recheck_scratch/skeleton --pair reports/recheck_scratch/skeleton:reports/recheck_ft/skeleton --quiet
+# 1) 复现 64/10/18 主线 18 首 × 5 种子纯自由解码配对评测
+python scripts/eval_multiseed.py `
+  --models scratch_t18_aug6=runs/scratch_t18_aug6/checkpoints/best.pt `
+           ft_pop909_t18_aug6=runs/ft_pop909_t18_aug6/checkpoints/best.pt `
+           ft_pop909_t18_aug0=runs/ft_pop909_t18_aug0/checkpoints/best.pt `
+  --data data/processed_v5_test18 `
+  --seeds 1337,2024,3407,42,777 `
+  --save-midis `
+  --out reports/recheck_multiseed_t18
+
+# 2) 复现 26 维标准评测（含 random / unigram / markov 基线与零复读验证）
+python scripts/evaluate.py --checkpoint runs/ft_pop909_t18_aug6/checkpoints/best.pt --data data/processed_v5_test18 --out reports/recheck_eval_ft_t18
+python scripts/evaluate.py --checkpoint runs/scratch_t18_aug6/checkpoints/best.pt --data data/processed_v5_test18 --out reports/recheck_eval_scratch_t18
+
+# 3) 推荐惩罚窗治理参数（rep_window=192, rep_penalty=1.05）单曲自由续写示例
+python scripts/generate.py --checkpoint runs/ft_pop909_t18_aug6/checkpoints/best.pt --data data/processed_v5_test18 --out reports/recheck_gen_win192 --n 4 --repetition-penalty 1.05 --repetition-window 192
 ```
 
-PyTorch、设备和采样实现可能影响重跑的逐音输出，报告所用环境和 manifest。完整训练配方和预训练初始化文件的情况见 [模型指南](../03_model/README.md)。
+## 4. 离线试听与交付核对
 
-### 四小节原型、密度与候选
+[`demo/`](demo/README.md) 直接内置两类无需训练即可播放的材料：
 
-```powershell
-$targetMidi = (Resolve-Path 'Classical Piano Midi Music/midi_songs').Path
-python scripts/generate_phrase_pilot.py --config configs/phrase_pilot.json --out reports/recheck_phrase
-python scripts/generate_phrase_pilot.py --config configs/phrase_density_cap.json --out reports/recheck_cap
-py -3.12 -m pip install -r requirements-audio.txt
-py -3.12 scripts/render_phrase_pilot.py --input reports/recheck_phrase
-py -3.12 scripts/render_phrase_pilot.py --input reports/recheck_cap
-py -3.12 scripts/inspect_melody_candidates.py --pilot reports/recheck_phrase --out reports/recheck_melody --midi-dir $targetMidi
-```
+- **8 步合成冒烟演示**：`preview.mid` / `preview.wav`，核对端到端代码与渲染链路；
+- **真实 v5 纯自由解码 A/B 速听对比（`demo/v5_samples/`）**：收录 `ff4-fight1` 与 `ff8-lfp` 两首代表曲目的等长共享增益 A/B 对比 WAV（A = `scratch_t18_aug6`，B = `ft_pop909_t18_aug6`）与完整 4 曲审计清单 `listening_manifest.json`，课堂可直接脱机播放。
 
-试听分别打开各自生成目录中的 HTML。候选诊断用 `reports/recheck_melody/index.html`。原型自己的两种音源有独立试题，方法对照请用同一种音源。旋律候选页是开发检查；按[旋律诊断记录](../../docs/archive/MELODY_NEXT_DECISION_2026-11-30.md)记录人工判读。
-
-## 4. 给提交负责人
-
-1. 在另一台机器或另一目录按第二节完成端到端流程。记录日期、系统、Python、PyTorch、CPU/GPU、通过和跳过的测试数。
-2. 从同目录打开至少一组课堂实际要播的音乐，核对前奏时间、两侧共同前奏、A/B 标签和失败案例。
-3. 交付课堂代码、配置、运行入口、必要的权重、离线音频与贡献记录。课程原曲音频按组内材料管理；对公开链接可直接用[合成演示](demo/README.md)。
-
-[`demo/`](demo/README.md) 同时提供两类可直接播放的材料：
-
-- **8 步合成冒烟演示**：`preview.mid` / `preview.wav`，用于核对数据、训练、推理与渲染链路；
-- **真实冻结 v4 对照**：`demo/v4_samples/` 中 2 首作品（`Eternal_Harvest`、`ff4_piano_collections-main_theme`）的骨架条件 MIDI，每首各有 `ft_maestro` 与 `scratch_92` 一版，可直接 A/B 试听真实模型输出。
-
-课程包此前的三处复现适配——CPU 训练和验证跳过 CUDA 专用 FP16 autocast、语料回归测试查找仓库原 MIDI 目录、旋律诊断支持显式传入 `--midi-dir`——都已合并回仓库根目录，因此不再维护 `04_implementation/project/` 分叉副本。原工作区与历史权重未改动，所有新命令以根目录为准。
+独立环境复验记录见 [VERIFICATION.md](VERIFICATION.md)。

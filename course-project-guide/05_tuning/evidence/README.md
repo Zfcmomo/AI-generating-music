@@ -1,14 +1,17 @@
 # 05 调优与实验证据索引（`evidence/`）
 
-本目录按实验阶段与权威层级归档所有已入库的定量证据，便于审阅者快速区分**对外冻结基线**、**代码修复后复验**与**历史/探索记录**。
+本目录按权威层级归档 `v5-pop909` 分支的全部轻量化定量证据（零历史废弃归档残留），所有数字均可从本目录 CSV / JSON / JSONL 文件直接复算。
 
-| 目录 / 文件 | 权威层级 | 词表 / 版本 | 内容与引用口径 |
+| 目录 / 文件 | 权威层级 | 切分 / 词表 | 包含内容与引用口径 |
 |---|---|---|---|
-| [frozen_v4/](frozen_v4/) | **对外冻结主基线**（2026-11-17） | 206 词表（v4） | 课程汇报与文档引用的冻结基准：四组汇总（`summary.json`）、逐曲同起音不协和（`harsh_pairs.json`：`0.012 vs 0.057`，6 胜 0 负 3 平，`p = 0.03125`）、接缝表（`seam.md`）、[验收报告](frozen_v4/V4_ACCEPTANCE.md) 及图 5 的 4 首案例 MIDI（`case_study/`）。 |
-| [recheck_20261207/](recheck_20261207/) | **修复后独立复验**（2026-12-07） | 206 词表（v4） | 修复 `sampling.py`/`plan.py`/`model.py` 缺陷后在本机 MX450、seed 1337 上重跑的轻量验收产物：四组 `9/9` 通过、骨架密度仍精确 `10.603`，不协和方向一致但差距收窄为 `0.038 vs 0.049`（4 胜 1 负 4 平，`p = 0.375`）。汇报时**与 `frozen_v4/` 并列披露**，避免过度外推。 |
-| [v4_temp_sweep_summary.json](v4_temp_sweep_summary.json) | **v4 温度扫描证据**（2026-12-07） | 206 词表（v4） | `ft_maestro` 自由条件 5 点温度扫描（`T = 0.8..1.2`），支撑 [图 3](../figures/fig3_temperature_decoupling.png)（验证 NLL 恒为 `1.1820`，而解码分布随温度显著偏移）。 |
-| [runs/](runs/) | **全量训练日志与曲线** | 206 & 238 词表 | 9 个完整训练 run 的 `config.json`、`metrics.jsonl`、`run_summary.json`、`train.log` 及统一 220 DPI 双轴 `curves.png`（含 `maestro_pretrain`、`ft_maestro`、`scratch_92`、`course_aug0`、`course_aug6` 与 4 个历史 238 词表/TSD 归档）。 |
-| [pilot/](pilot/) | **探索性原型记录**（2026-11-30） | 206 词表（v4） | 3 首开发曲上的四小节分段原型、1.5 倍密度上限与旋律候选诊断 manifest/audit；属开发探索，不等同于正式盲听结论。 |
-| [history/](history/) | **历史归档**（v2/v3） | 238 词表 / TSD | 早期 REMI/TSD 对比与旧版温度扫描（`T = 0.9/1.0/1.1`）评估报告；引用时须标注旧词表与旧评估协议，不与 v4 直接混排。 |
+| [v5_multiseed_test18/](v5_multiseed_test18/summary.md) | **主线核心证据** | `64/10/18` · 206 词表 | 18 首独立测试曲 × 5 种子纯自由解码配对检验：[summary.md](v5_multiseed_test18/summary.md)（`ft_pop909_t18_aug6 vs scratch_t18_aug6`）、[aug0_summary.md](v5_multiseed_test18/aug0_summary.md)（`ft_pop909_t18_aug0` 敏感性复核）、`per_piece.csv` / `per_trial.csv`、[continuity_audit.md](v5_multiseed_test18/continuity_audit.md)、26 维标准报告（[ft_pop909_t18_aug6_report.md](v5_multiseed_test18/ft_pop909_t18_aug6_report.md) · [scratch_t18_aug6_report.md](v5_multiseed_test18/scratch_t18_aug6_report.md)）及 4 首案例 MIDI（`case_study/`）。 |
+| [v5_multiseed_74/](v5_multiseed_74/summary.md) | **完整 2×2 消融复核** | `74/9/9` · 206 词表 | 9 首测试曲 × 5 种子 `{scratch, ft_pop909} × {aug=0, aug=±6}` 完整 2×2 消融：[summary.md](v5_multiseed_74/summary.md)、`summary.json`、`per_piece.csv`、`per_trial.csv`，支撑「移调增广双刃剑」与「POP909 纯预训练 9/9 全胜」结论。 |
+| [runs/](runs/) | **全量训练日志与曲线** | POP909 + VGM-92 · 206 词表 | 8 个 v5 训练 run（`pop909_pretrain`、`ft_pop909_t18_aug6`、`ft_pop909_t18_aug0`、`scratch_t18_aug6`、`ft_pop909_lr1e4_aug6`、`ft_pop909_lr1e4_aug0`、`scratch_92_v5_aug6`、`scratch_92_v5_aug0`）的 `config.json`、`metrics.jsonl`、`run_summary.json`（除本地短跑 `ft_pop909_t18_aug0`）与统一 220 DPI Step+Epoch 双轴 `curves.png`。 |
+| [v5_temp_sweep/](v5_temp_sweep/v5_temp_sweep_summary.json) | **冻结权重扫温与惩罚窗诊断** | `64/10/18` · 206 词表 | `v5_temp_sweep_summary.json`（`ft_pop909_t18_aug6` 18 首 test `T=0.8..1.2` 5 档扫温）与 `rep_window_diagnostic.json`（`FF3` & `waltz_de_choco` 惩罚窗 `64/192/256` 定向治理）。 |
 
-> 以上全部数据均被 [scripts/make_presentation_figures.py](../../../scripts/make_presentation_figures.py) 直接读取，可零额外下载一键复现 [../figures/](../figures/README.md) 中的 5 张 300 DPI 汇报图。
+## 关联证据位置
+
+- **数据对齐与延续性审计**：[02_data/v5_pop909_audit/pop909_manifest.json](../../02_data/v5_pop909_audit/pop909_manifest.json) · [02_data/v5_pop909_audit/vgm92_continuity_audit.md](../../02_data/v5_pop909_audit/vgm92_continuity_audit.md)
+- **解码扫温与惩罚窗诊断**：[v5_temp_sweep/v5_temp_sweep_summary.json](v5_temp_sweep/v5_temp_sweep_summary.json) · [v5_temp_sweep/rep_window_diagnostic.json](v5_temp_sweep/rep_window_diagnostic.json)（完整对照表见 [05_tuning/README.md](../README.md#5-冻结权重扫温与尾部重复治理诊断成员-d) 与 [docs/RESULTS.md](../../../docs/RESULTS.md#6-冻结权重温度扫描与尾部重复治理解码超参解耦)）
+- **离线 A/B 速听 WAV**：[04_implementation/demo/v5_samples/](../../04_implementation/demo/README.md)
+- **4 份 v5 Checkpoint 清单**：[assets/checkpoint_parts/manifest.json](../../../assets/checkpoint_parts/manifest.json)

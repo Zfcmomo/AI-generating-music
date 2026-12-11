@@ -1,0 +1,520 @@
+{
+  "meta": {
+    "data": "data/processed_v5_test18",
+    "split": "test",
+    "n_pieces": 18,
+    "piece_names": [
+      "0fithos",
+      "Eternal_Harvest",
+      "FF3_Third_Phase_Final_(Piano)",
+      "Ff7-One_Winged",
+      "JENOVA",
+      "ff4-airship",
+      "ff4-fight1",
+      "ff4_piano_collections-main_theme",
+      "ff6shap",
+      "ff7themep",
+      "ff8-lfp",
+      "fortresscondor",
+      "great_war",
+      "sandy",
+      "sera_",
+      "sobf",
+      "ultros",
+      "waltz_de_choco"
+    ],
+    "seeds": [
+      1337,
+      2024,
+      3407,
+      42,
+      777
+    ],
+    "prefix_seconds": 8.0,
+    "seconds": 12.0,
+    "prompt_tokens": 320,
+    "steps_per_beat": 4,
+    "sampling": {
+      "temperature": 1.0,
+      "top_k": 40,
+      "top_p": 0.95,
+      "repetition_penalty": 1.05,
+      "repetition_window": 64,
+      "constrained": true
+    },
+    "device": "cuda:0",
+    "torch": "2.0.1+cu118",
+    "code_hash": "5d13d927c789",
+    "generated_at": "2026-12-12T00:12:16",
+    "reference_baseline": "ft_pop909_t18_aug0",
+    "n_perm": 10000,
+    "n_boot": 2000,
+    "models": {
+      "ft_pop909_t18_aug0": {
+        "checkpoint": "runs\\ft_pop909_t18_aug0\\checkpoints\\best.pt",
+        "checkpoint_sha256_12": "c09aabf6a9ab",
+        "params": 2696256,
+        "max_seq_len": 1024,
+        "vocab_size": 206
+      }
+    }
+  },
+  "human_ref": {
+    "notes_per_bar": {
+      "n": 18,
+      "mean": 13.343246,
+      "std": 7.355956,
+      "median": 11.722222,
+      "q25": 7.85,
+      "q75": 18.59375,
+      "iqr": 10.74375,
+      "p90": 22.36,
+      "min": 2.6,
+      "max": 27.666667
+    },
+    "mean_duration_steps": {
+      "n": 18,
+      "mean": 3.643729,
+      "std": 2.14211,
+      "median": 3.550704,
+      "q25": 2.175173,
+      "q75": 4.25,
+      "iqr": 2.074827,
+      "p90": 5.401277,
+      "min": 1.427711,
+      "max": 10.625
+    },
+    "in_key_ratio": {
+      "n": 18,
+      "mean": 0.879184,
+      "std": 0.081705,
+      "median": 0.912217,
+      "q25": 0.840991,
+      "q75": 0.933036,
+      "iqr": 0.092045,
+      "p90": 0.944849,
+      "min": 0.675676,
+      "max": 1.0
+    },
+    "pitch_class_entropy": {
+      "n": 18,
+      "mean": 0.731059,
+      "std": 0.140461,
+      "median": 0.755708,
+      "q25": 0.720915,
+      "q75": 0.830342,
+      "iqr": 0.109426,
+      "p90": 0.850001,
+      "min": 0.302751,
+      "max": 0.884395
+    },
+    "clash_rate": {
+      "n": 18,
+      "mean": 0.036877,
+      "std": 0.060742,
+      "median": 0.021055,
+      "q25": 0.0,
+      "q75": 0.035406,
+      "iqr": 0.035406,
+      "p90": 0.08536,
+      "min": 0.0,
+      "max": 0.253333
+    },
+    "groove_consistency": {
+      "n": 18,
+      "mean": 0.863465,
+      "std": 0.163702,
+      "median": 0.894345,
+      "q25": 0.846354,
+      "q75": 0.966518,
+      "iqr": 0.120164,
+      "p90": 1.0,
+      "min": 0.328125,
+      "max": 1.0
+    },
+    "seam_abs_log2_density": {
+      "n": 18,
+      "mean": 0.395606,
+      "std": 0.66153,
+      "median": 0.160929,
+      "q25": 0.067908,
+      "q75": 0.311955,
+      "iqr": 0.244047,
+      "p90": 0.826793,
+      "min": 0.0,
+      "max": 2.747234
+    },
+    "onset_polyphony": {
+      "n": 18,
+      "mean": 2.012128,
+      "std": 0.605896,
+      "median": 2.00258,
+      "q25": 1.585938,
+      "q75": 2.510714,
+      "iqr": 0.924777,
+      "p90": 2.592636,
+      "min": 1.0,
+      "max": 3.333333
+    },
+    "pre_density": {
+      "n": 18,
+      "mean": 11.805556,
+      "std": 6.528532,
+      "median": 11.25,
+      "q25": 6.875,
+      "q75": 17.5,
+      "iqr": 10.625,
+      "p90": 20.65,
+      "min": 1.0,
+      "max": 22.0
+    },
+    "seam_2bar_abs_log2_density": {
+      "n": 18,
+      "mean": 0.393067,
+      "std": 0.337004,
+      "median": 0.281297,
+      "q25": 0.114345,
+      "q75": 0.654795,
+      "iqr": 0.54045,
+      "p90": 0.914202,
+      "min": 0.0,
+      "max": 1.0
+    }
+  },
+  "models": {
+    "ft_pop909_t18_aug0": {
+      "coverage": {
+        "n_trials": 90,
+        "n_covered": 87,
+        "coverage_rate": 0.966667,
+        "n_pieces_covered": 18
+      },
+      "per_piece_summary": {
+        "notes_per_bar": {
+          "n": 18,
+          "mean": 14.461093,
+          "std": 6.394933,
+          "median": 12.896104,
+          "q25": 10.785,
+          "q75": 18.625,
+          "iqr": 7.84,
+          "p90": 22.28,
+          "min": 5.94,
+          "max": 28.24
+        },
+        "mean_duration_steps": {
+          "n": 18,
+          "mean": 3.387144,
+          "std": 1.770076,
+          "median": 2.664981,
+          "q25": 2.321252,
+          "q75": 3.868273,
+          "iqr": 1.547021,
+          "p90": 6.485953,
+          "min": 1.46343,
+          "max": 7.424288
+        },
+        "in_key_ratio": {
+          "n": 18,
+          "mean": 0.877247,
+          "std": 0.055896,
+          "median": 0.884683,
+          "q25": 0.861583,
+          "q75": 0.911575,
+          "iqr": 0.049992,
+          "p90": 0.924861,
+          "min": 0.722453,
+          "max": 0.965261
+        },
+        "pitch_class_entropy": {
+          "n": 18,
+          "mean": 0.81486,
+          "std": 0.055771,
+          "median": 0.808574,
+          "q25": 0.7807,
+          "q75": 0.833813,
+          "iqr": 0.053113,
+          "p90": 0.886131,
+          "min": 0.721403,
+          "max": 0.941568
+        },
+        "clash_rate": {
+          "n": 18,
+          "mean": 0.04412,
+          "std": 0.034913,
+          "median": 0.038647,
+          "q25": 0.030148,
+          "q75": 0.04869,
+          "iqr": 0.018541,
+          "p90": 0.05646,
+          "min": 0.0,
+          "max": 0.171405
+        },
+        "groove_consistency": {
+          "n": 18,
+          "mean": 0.889417,
+          "std": 0.062219,
+          "median": 0.880781,
+          "q25": 0.846412,
+          "q75": 0.946875,
+          "iqr": 0.100463,
+          "p90": 0.955655,
+          "min": 0.7925,
+          "max": 1.0
+        },
+        "seam_abs_log2_density": {
+          "n": 18,
+          "mean": 0.617541,
+          "std": 0.606282,
+          "median": 0.406575,
+          "q25": 0.277011,
+          "q75": 0.680452,
+          "iqr": 0.403441,
+          "p90": 1.337762,
+          "min": 0.09111,
+          "max": 2.583241
+        },
+        "abs_err_notes_per_bar": {
+          "n": 18,
+          "mean": 2.111366,
+          "std": 1.628789,
+          "median": 1.95,
+          "q25": 0.741667,
+          "q75": 3.189091,
+          "iqr": 2.447424,
+          "p90": 4.084571,
+          "min": 0.0,
+          "max": 5.04
+        },
+        "abs_err_seam_abs_log2_density": {
+          "n": 18,
+          "mean": 0.294535,
+          "std": 0.293082,
+          "median": 0.196328,
+          "q25": 0.153493,
+          "q75": 0.350096,
+          "iqr": 0.196603,
+          "p90": 0.533211,
+          "min": 2.2e-05,
+          "max": 1.266816
+        },
+        "abs_err_groove_consistency": {
+          "n": 18,
+          "mean": 0.077723,
+          "std": 0.113168,
+          "median": 0.046825,
+          "q25": 0.013214,
+          "q75": 0.088628,
+          "iqr": 0.075414,
+          "p90": 0.16325,
+          "min": 0.0,
+          "max": 0.484375
+        },
+        "abs_err_mean_duration_steps": {
+          "n": 18,
+          "mean": 0.97405,
+          "std": 0.874862,
+          "median": 0.702751,
+          "q25": 0.44278,
+          "q75": 1.229986,
+          "iqr": 0.787206,
+          "p90": 2.120251,
+          "min": 0.036795,
+          "max": 3.200712
+        },
+        "abs_err_pitch_class_entropy": {
+          "n": 18,
+          "mean": 0.118433,
+          "std": 0.121758,
+          "median": 0.074303,
+          "q25": 0.043225,
+          "q75": 0.188455,
+          "iqr": 0.145231,
+          "p90": 0.221397,
+          "min": 0.00523,
+          "max": 0.506294
+        },
+        "onset_polyphony": {
+          "n": 18,
+          "mean": 2.314965,
+          "std": 0.635596,
+          "median": 2.359881,
+          "q25": 1.7097,
+          "q75": 2.754822,
+          "iqr": 1.045122,
+          "p90": 3.023666,
+          "min": 1.317104,
+          "max": 3.377168
+        }
+      },
+      "pooled_trial_summary": {
+        "notes_per_bar": {
+          "n": 87,
+          "mean": 14.280633,
+          "std": 7.568928,
+          "median": 12.714286,
+          "q25": 9.309524,
+          "q75": 18.5,
+          "iqr": 9.190476,
+          "p90": 22.77,
+          "min": 3.0,
+          "max": 51.8
+        },
+        "mean_duration_steps": {
+          "n": 87,
+          "mean": 3.423144,
+          "std": 2.267964,
+          "median": 2.642857,
+          "q25": 2.241065,
+          "q75": 3.781715,
+          "iqr": 1.54065,
+          "p90": 5.894427,
+          "min": 1.093023,
+          "max": 14.285714
+        },
+        "in_key_ratio": {
+          "n": 87,
+          "mean": 0.876938,
+          "std": 0.092623,
+          "median": 0.901493,
+          "q25": 0.839915,
+          "q75": 0.940086,
+          "iqr": 0.100171,
+          "p90": 0.966412,
+          "min": 0.538117,
+          "max": 1.0
+        },
+        "pitch_class_entropy": {
+          "n": 87,
+          "mean": 0.815046,
+          "std": 0.077821,
+          "median": 0.81701,
+          "q25": 0.772743,
+          "q75": 0.867759,
+          "iqr": 0.095016,
+          "p90": 0.911003,
+          "min": 0.516731,
+          "max": 0.973397
+        },
+        "clash_rate": {
+          "n": 87,
+          "mean": 0.044646,
+          "std": 0.061349,
+          "median": 0.035587,
+          "q25": 0.015991,
+          "q75": 0.055556,
+          "iqr": 0.039564,
+          "p90": 0.08159,
+          "min": 0.0,
+          "max": 0.5
+        },
+        "groove_consistency": {
+          "n": 87,
+          "mean": 0.887121,
+          "std": 0.087069,
+          "median": 0.9,
+          "q25": 0.833333,
+          "q75": 0.952679,
+          "iqr": 0.119345,
+          "p90": 1.0,
+          "min": 0.5625,
+          "max": 1.0
+        },
+        "seam_abs_log2_density": {
+          "n": 87,
+          "mean": 0.631982,
+          "std": 0.668039,
+          "median": 0.437064,
+          "q25": 0.204719,
+          "q75": 0.789268,
+          "iqr": 0.584549,
+          "p90": 1.363647,
+          "min": 0.00877,
+          "max": 3.421464
+        },
+        "onset_polyphony": {
+          "n": 87,
+          "mean": 2.28787,
+          "std": 0.7794,
+          "median": 2.125,
+          "q25": 1.597673,
+          "q75": 2.840336,
+          "iqr": 1.242663,
+          "p90": 3.378696,
+          "min": 1.088608,
+          "max": 4.157895
+        }
+      },
+      "vs_human_ref": {
+        "notes_per_bar": {
+          "n_paired": 18,
+          "model_mean": 14.461093,
+          "human_mean": 13.343246,
+          "delta_vs_human": 1.117847,
+          "mae_vs_human": 2.111366,
+          "median_abs_err_vs_human": 1.95
+        },
+        "mean_duration_steps": {
+          "n_paired": 18,
+          "model_mean": 3.387144,
+          "human_mean": 3.643729,
+          "delta_vs_human": -0.256584,
+          "mae_vs_human": 0.97405,
+          "median_abs_err_vs_human": 0.702751
+        },
+        "in_key_ratio": {
+          "n_paired": 18,
+          "model_mean": 0.877247,
+          "human_mean": 0.879184,
+          "delta_vs_human": -0.001937,
+          "mae_vs_human": 0.057721,
+          "median_abs_err_vs_human": 0.05835
+        },
+        "pitch_class_entropy": {
+          "n_paired": 18,
+          "model_mean": 0.81486,
+          "human_mean": 0.731059,
+          "delta_vs_human": 0.083801,
+          "mae_vs_human": 0.118433,
+          "median_abs_err_vs_human": 0.074303
+        },
+        "clash_rate": {
+          "n_paired": 18,
+          "model_mean": 0.04412,
+          "human_mean": 0.036877,
+          "delta_vs_human": 0.007242,
+          "mae_vs_human": 0.042547,
+          "median_abs_err_vs_human": 0.029173
+        },
+        "groove_consistency": {
+          "n_paired": 18,
+          "model_mean": 0.889417,
+          "human_mean": 0.863465,
+          "delta_vs_human": 0.025953,
+          "mae_vs_human": 0.077723,
+          "median_abs_err_vs_human": 0.046825
+        },
+        "seam_abs_log2_density": {
+          "n_paired": 18,
+          "model_mean": 0.617541,
+          "human_mean": 0.395606,
+          "delta_vs_human": 0.221934,
+          "mae_vs_human": 0.294535,
+          "median_abs_err_vs_human": 0.196328
+        }
+      }
+    }
+  },
+  "paired_comparisons": {},
+  "continuity_audit_summary": {
+    "all_n_pieces": 92,
+    "all_seam_median": 0.258395,
+    "all_seam_iqr": 0.41843,
+    "all_seam_p90": 0.860415,
+    "all_groove_span_median": 0.875,
+    "all_template_recall_median": 0.881162,
+    "all_template_jaccard_median": 0.777778,
+    "all_pre_sparse_rate": 0.0761,
+    "all_major_jump_2x_rate": 0.0652
+  }
+}

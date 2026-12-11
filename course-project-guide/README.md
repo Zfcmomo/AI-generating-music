@@ -1,54 +1,50 @@
-# AI 钢琴续写课程项目交接包
+# AI 钢琴续写课程项目交接包（v5-pop909）
 
-项目研究的是给定钢琴前奏，用事件序列 Transformer 生成续写。五个目录按课程要求组织。每节的 README 都有证据入口、组员步骤和交付清单。原项目里多次实验的配置不同，引用结果时保留实验版本与比较条件。
+本项目研究给定一段钢琴前奏，使用 **REMI 206 词表事件序列 + 2.70M Decoder-only Transformer** 进行**纯自由解码续写**。核心路线为 **POP909（909 首真实节拍对齐 + CC64 延音展开）全事件监督预训练 → VGM-92（`64/10/18` 主切分与 `74/9/9` 复核切分）低学习率密验证微调 → 5 解码种子纯自由解码配对评测**。
+
+五个目录按课程要求组织，每节 README 均包含证据入口、组员步骤与交付清单；技术正文统一由仓库根部 [docs/](../docs/README.md) 维护单一事实来源。
 
 | 环节 | 先读 | 组员要完成的材料 |
 |---|---|---|
-| 01 论文阅读 | [阅读与引用指南](01_literature/README.md) | 一页论文、采用机制、实验验证的对应关系 |
-| 02 数据集选取／制作 | [数据说明与重建](02_data/README.md) | 数据卡、MIDI 到 REMI 示例、曲目划分核查 |
-| 03 模型构建 | [模型与训练路径](03_model/README.md) | 一张模型和解码流程图、训练日志要点 |
-| 04 代码编写 | [复现与验收](04_implementation/README.md) | 在独立环境重跑的记录、可播放现场备用件 |
-| 05 参数调优 | [实验比较与结论](05_tuning/README.md) | 一张训练／推理调优表、一次失败案例分析 |
+| 01 论文阅读 | [阅读与引用指南](01_literature/README.md) | 文献对照表（REMI / Music Transformer / POP909 / NotaGen / 评估综述）、MIDI→REMI 示例 |
+| 02 数据集选取／制作 | [数据说明与重建](02_data/README.md) | POP909 节拍对齐与 CC64 数据卡、VGM-92 双切分与延续性审计、0 泄露核查 |
+| 03 模型构建 | [模型与训练路径](03_model/README.md) | 2.70M 架构与解码流程图、全事件监督预训练与 `lr=1e-4` 密验证训练曲线 |
+| 04 代码编写 | [复现与验收](04_implementation/README.md) | 独立环境冒烟与 `104 passed, 1 skipped` 测试验收、v5 权重还原、离线 A/B 试听件 |
+| 05 参数调优 | [实验比较与结论](05_tuning/README.md) | `64/10/18` 主线 5 种子对照、`74/9/9` 2×2 移调双刃剑、26 维验证与 `FF3` 惩罚窗治理 |
 
-## 快速导航：汇报图与两项新实验
+## 快速导航：v5-pop909 权威结论与核心证据
 
-- **5 张 300 DPI 汇报图**：[图表索引与复现命令](05_tuning/figures/README.md) · [图 1 跨域迁移](05_tuning/figures/fig1_transfer_learning.png) · [图 2 过拟合与移调增广](05_tuning/figures/fig2_overfitting_and_aug.png) · [图 3 温度与似然解耦](05_tuning/figures/fig3_temperature_decoupling.png) · [图 4 v4 消融与不协和](05_tuning/figures/fig4_v4_ablation_and_dissonance.png) · [图 5 Piano Roll 案例](05_tuning/figures/fig5_pianoroll_case_study.png)
-- **206 词表干净单因素移调增广**（唯一变量 `data.transpose_aug`，0 vs ±6；同种子 1337、800 步、每 100 步验证、耐心 20）：无增广 best **1.5165 @400（15.3 ep）**，±6 增广 best **1.4009 @700（26.8 ep）**，低 **0.1156 nats**；第 800 步差距扩大到 **0.2383 nats**。见 [05 调优说明](05_tuning/README.md)、[无增广日志](05_tuning/evidence/runs/course_aug0/train.log)、[±6 增广日志](05_tuning/evidence/runs/course_aug6/train.log)。
-- **v4 206 词表 5 点温度扫描**（`ft_maestro`、seed 1337、free 条件）：`T = 0.8..1.2` 时验证 NLL 恒为 **1.1820**；调内率 0.902 → 0.843 与音高类熵 0.725 → 0.862 单调偏移，同起音不协和率从 0.011 升至 **0.074**（`T = 1.1`），`T = 1.2` 回落至 0.061。可跟踪汇总见 [v4_temp_sweep_summary.json](05_tuning/evidence/v4_temp_sweep_summary.json)，解读见 [05 调优](05_tuning/README.md)。
+- **POP909 真实节拍对齐 + CC64 延音展开**（909 首，0 失败，5,252,677 token）：1/16 网格命中率中位由 **2.08% → 97.65%**，截断极短音压至 **2.29%**，实现无需任何时值屏蔽补丁的全事件联合监督预训练。见 [POP909 清单](02_data/v5_pop909_audit/pop909_manifest.json)。
+- **VGM-92 原曲延续性审计**（92 首全量）：真实接缝 `|log2|` 中位 **0.258**（p90=0.860），硬复制末 2 小节模板的完整小节一致率均值仅 **0.444**，稀疏前奏占 **7.6%**——数据实证确立纯自由解码协议。见 [延续性审计](02_data/v5_pop909_audit/vgm92_continuity_audit.md)。
+- **主线 `64/10/18`（18 首 test × 5 种子纯自由解码）**：`ft_pop909_t18_aug6 vs scratch_t18_aug6` 在调内音比例上 **0.866 vs 0.771**（17 胜 1 负，`p_sign = p_perm = 0.0001`）；双敏感性复核下撞音率均全面显著（剔除 `FF4` 候选重曲后 **0.038 vs 0.080**，`p_perm = 0.0002`；微调关闭移调 `ft_pop909_t18_aug0` 全 18 曲 **0.044 vs 0.081**，`p_perm = 0.0024`）。见 [64/10/18 汇总](05_tuning/evidence/v5_multiseed_test18/summary.md) · [aug=0 复核](05_tuning/evidence/v5_multiseed_test18/aug0_summary.md)。
+- **复核 `74/9/9` 完整 2×2 消融（移调增广双刃剑）**：小语料从零训练开启 ±6 移调虽降 val NLL（1.5143 → 1.4025），却使自由解码 `in_key_ratio` 显著跌落（0.844 → 0.766，`p_perm = 0.0078`）；POP909 预训练在无移调下使 `clash_rate` **9/9 全胜**（0.040 vs 0.073，`p_perm = 0.0039`）。见 [74/9/9 汇总](05_tuning/evidence/v5_multiseed_74/summary.md)。
+- **26 维零机械复读验证与 `FF3` 惩罚窗治理**：`ft_pop909_t18_aug6` 26 项指标 0 告警（`repetition_rate = 0.023`，`novelty = 0.977`）；重复惩罚窗由 `64 → 192`（`rep_penalty=1.05`）将 `FF3` 尾段同音连击从 7 降至 4 且 `in_key` 升至 0.8893。见 [05 调优说明](05_tuning/README.md) 与 [docs/RESULTS.md](../docs/RESULTS.md)。
+- **离线 A/B 速听演示**：[04_implementation/demo/README.md](04_implementation/demo/README.md) 收录 8 步冒烟 WAV 及 2 首真实 v5 纯自由解码 A/B 对比 WAV（`ff4-fight1`、`ff8-lfp`）。
 
-## 这一版应如何讲
+## 获取仓库
 
-- **v4 冻结对照**包含两个训练初始化和两种节奏条件。同一节奏条件下，微调权重的同起音不协和比例较低。这个指标只覆盖同一个时点新起音的特定音程。 [冻结指标](05_tuning/evidence/frozen_v4/summary.json)
-- **四小节原型**包含三首开发曲、每首两个种子。已收到的反馈没有显示旧骨架与分段解码之间有明确偏好。单次密度上限改变 2/6 对 MIDI，旋律音高走向和句尾仍待解决。 [原型反馈](../docs/archive/PILOT_FEEDBACK_2026-11-30.md)
-- **固定动机提示原型（开发原型）**在四小节试点之后，对三首开发曲各两个种子使用人工确认的旋律候选，做强度固定为 1.0 的软提示；这是「给定动机后的受控续写」，不证明算法能自动提取新曲旋律，也没有独立听评支持音乐性结论。 [动机提示记录](../docs/archive/MOTIF_GUIDANCE_2026-11-30.md)
-- **旋律候选诊断**只检查三首开发前奏。先由组员核对候选声部，才决定是否继续做旋律条件试验。 [诊断记录](../docs/archive/MELODY_NEXT_DECISION_2026-11-30.md)
-
-## 获取交付包
-
-从 GitHub 取 v4-clean 分支，完整检出可同时取得已有目标 MIDI。以下命令从你准备放置项目的目录执行；课程文档在 `course-project-guide/`，运行代码时以仓库根目录为准。
+从 GitHub 检出 `v5-pop909` 分支，完整检出即包含目标语料 `Classical Piano Midi Music/midi_songs/`、全部代码测试与归档证据：
 
 ```powershell
-git clone --branch v4-clean --single-branch https://github.com/Zfcmomo/AI-generating-music.git AI-generating-music-course
+git clone --branch v5-pop909 --single-branch https://github.com/Zfcmomo/AI-generating-music.git AI-generating-music-course
 Set-Location .\AI-generating-music-course
 ```
 
-本地整理版的 `local_audio/README.md` 可打开 v4、四小节原型、密度与旋律诊断的原始试听件。对外分支提供可播放的合成 WAV 和真实实验的重建步骤。
+## 16 页 / 20 分钟四人分工
 
-## 四人准备顺序
+课程汇报严格按 **16 页、20 分钟**（另留 2–3 分钟课堂讨论）组织，4 位成员按「机制 → 对应源码/测试 → 对应实验证据」形成完整闭环，且仓库全部源码、配置、脚本、测试均 **100% 零重叠、零遗漏归属**：
 
-1. **成员 A（文献与符号表征）**：照 `01` 核对引文、年份口径与评估框架，负责 `events.py`/`tokenizer.py`/`baselines.py` 表征编码验证与 `deploy/listening-results/` 盲听收集工具。
-2. **成员 B（数据工程与音频 I/O）**：照 `02` 核对双语料清洗、206 词表裁剪、划分边界与移调增广，负责 `midi_io.py`/`dataset.py` 与 `audio.py`/`piano_audio.py` 离线音频渲染。
-3. **成员 C（模型构建与训练实验）**：照 `03` 与 `05` 训练日志复现训练检查，负责 `model.py`/`train.py`/云端训练包，解释架构、时值损失屏蔽、早停与迁移/移调两组训练期实验。
-4. **成员 D（受控解码与效果评估）**：照 `04` 与 `05` 冻结证据复现受控解码与 26 维评估，负责 `sampling.py`/`plan.py`/`metrics/` 与 110 项测试验收，讲解状态机、温度解耦、固定骨架、2×2 消融、案例试听与失败边界。
+| 成员 | 汇报页码与时长 | 对应环节 | 核心职责 |
+|---|---|---|---|
+| **成员 A**（文献、符号表征与盲听收集） | **S1–S4（4.5 min）** | `01_literature` + 表征/基线与盲听后端 | 文献选型与年份口径、206 词表 REMI/TSD 编解码、统计基线、OBS/Pages 盲听收集系统 |
+| **成员 B**（数据工程、POP909 对齐与音频 I/O） | **S5–S7（4.5 min）** | `02_data` + MIDI/POP909 对齐与音频渲染 | POP909 `beat_midi.txt` 强拍对齐与 CC64 延音展开、VGM-92 双切分与延续性审计、离线加法/SF2 渲染 |
+| **成员 C**（模型构建、全事件监督预训练与云端训练） | **S8–S11（5.0 min）** | `03_model` + `05_tuning` 训练曲线与云端流水线 | 2.70M Transformer、全事件监督预训练、`lr=1e-4` 密验证微调、ModelArts T4 一键包与 4 份权重还原 |
+| **成员 D**（纯自由解码、多随机种子评估与工程交付） | **S12–S16（6.0 min）** | `04_implementation` + `05_tuning` 评测、治理与试听 | 完整小节切缝与状态机纯自由解码、5 种子防伪重复配对检验、双敏感性复核、26 维验证、`FF3` 惩罚窗治理与 A/B 试听 |
 
-按本人实际完成的设计、实现、复现或分析填[交付记录](TEAM_CHECKLIST.md)（完整源码、配置、脚本与测试文件归属表均列于该文档）。课程截图要求约 20 分钟分工讲解、另有 2–3 分钟讨论，组内建议预留 21 分钟给四人。每人技术报告不少于 3000 字且以本人工作为主。幻灯片和代码在讲解前一天提交，技术报告在最后一次课前提交。课堂日期和模型年份的评分口径以老师公布为准。
+详细到每一个代码/配置/脚本/测试文件的归属总表与个人交付核对表见 [TEAM_CHECKLIST.md](TEAM_CHECKLIST.md)。每人技术报告不少于 3,000 字且以本人负责模块与实跑分析为主。
 
-## 文件配置
+## 文件配置与权重获取
 
-可运行代码、配置、测试、公开采样音源都在**仓库根目录** [../](../)：`src/`、`configs/`、`scripts/`、`tests/`、`assets/soundfonts/`。本课程包不再复制一套 `04_implementation/project/`，根目录即唯一事实来源，所有命令都从根目录执行。
-
-技术主文档只保留在 **`../docs/`（单一事实来源，Single Source of Truth，见 [文档索引](../docs/README.md)）**：主文档为 `ARCHITECTURE.md`、`REFACTOR_PLAN.md`、`EVALUATION.md`、`RESULTS.md`、`PROGRESS.md`，阶段试点反馈与交接记录归档在 `../docs/archive/`。`course-project-guide/` 只放各阶段指南、数据与运行证据、演示和验收材料；正文引用上述文档时直接链接到 `../docs/`，不再在课程包内保存副本。
-
-两份 v4 权重各约 32.6 MB、合计约 65 MB，**不提交到 Git**。GitHub 检出后从根目录运行 `python scripts/restore_checkpoints.py`，默认按 [分片清单](../assets/checkpoint_parts/manifest.json) 校验或拼装本地分片；GitHub 版没有分片时，用 `--release-url`（或环境变量 `MUSICGEN_CHECKPOINT_URL`）从 Release 下载 `<name>_best.pt` 后再校验。本地整理版若已放好完整文件或分片，该命令会校验现有权重而不覆盖。本目录内另有自行构造 MIDI 的短训练音频，可离线播放。
-
-目标语料已位于仓库的 `Classical Piano Midi Music/midi_songs/`，可通过 [数据指南](02_data/README.md) 重建；MAESTRO 从官网获取。本包的历史听评收录实验记录、指标及映射，课堂原曲和旧版音频从组内原工作区取用或本地重建。历史证据保留其当时的环境与路径表述，执行以各节 README 的新路径为准。另有 [独立检出验证记录](04_implementation/VERIFICATION.md)。
+- **单一事实来源**：可运行代码、配置、测试与 SoundFont 仅存于仓库根目录（`src/`、`configs/`、`scripts/`、`tests/`、`assets/`）；技术正文仅存于 [../docs/](../docs/README.md)，本目录直接链接引用，不保留副本。
+- **4 份 v5 权重**：`pop909_pretrain`、`ft_pop909_t18_aug6`、`ft_pop909_t18_aug0`、`scratch_t18_aug6` 各约 32.6 MB，不直接入 Git，其字节数与 SHA-256 记录于 [assets/checkpoint_parts/manifest.json](../assets/checkpoint_parts/manifest.json)。执行 `python scripts/restore_checkpoints.py` 可校验本地权重、拼装分片或经 `--release-url` 从 Release 下载校验。
+- **独立环境验证记录**：见 [04_implementation/VERIFICATION.md](04_implementation/VERIFICATION.md)。

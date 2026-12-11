@@ -1,0 +1,90 @@
+[
+  {
+    "index": 1,
+    "song": "ff4-fight1",
+    "selection": "fixed_showcase",
+    "seed": 1337,
+    "seam_sec": 7.06,
+    "ab_clip_sec": 22.8,
+    "shared_peak": 0.50712,
+    "scratch_metrics": {
+      "notes_per_bar": 17.0,
+      "in_key_ratio": 0.8225,
+      "clash_rate": 0.082,
+      "seam_abs_log2_density": 0.0418
+    },
+    "ft_pop909_metrics": {
+      "notes_per_bar": 15.75,
+      "in_key_ratio": 0.8444,
+      "clash_rate": 0.0,
+      "seam_abs_log2_density": 0.152
+    },
+    "ab_wav": "reports\\v5_listening_audit\\01_ff4-fight1_AB速听对比_A从零_B微调.wav"
+  },
+  {
+    "index": 2,
+    "song": "ff8-lfp",
+    "selection": "fixed_showcase",
+    "seed": 1337,
+    "seam_sec": 8.0,
+    "ab_clip_sec": 22.8,
+    "shared_peak": 0.34992,
+    "scratch_metrics": {
+      "notes_per_bar": 7.4286,
+      "in_key_ratio": 0.7183,
+      "clash_rate": 0.0769,
+      "seam_abs_log2_density": 2.8931
+    },
+    "ft_pop909_metrics": {
+      "notes_per_bar": 5.4286,
+      "in_key_ratio": 0.9085,
+      "clash_rate": 0.0625,
+      "seam_abs_log2_density": 2.4406
+    },
+    "ab_wav": "reports\\v5_listening_audit\\02_ff8-lfp_AB速听对比_A从零_B微调.wav"
+  },
+  {
+    "index": 3,
+    "song": "FF3_Third_Phase_Final_(Piano)",
+    "selection": "random_seed_20261211",
+    "seed": 1337,
+    "seam_sec": 9.68,
+    "ab_clip_sec": 22.8,
+    "shared_peak": 0.56659,
+    "scratch_metrics": {
+      "notes_per_bar": 16.1667,
+      "in_key_ratio": 0.686,
+      "clash_rate": 0.1176,
+      "seam_abs_log2_density": 0.1143
+    },
+    "ft_pop909_metrics": {
+      "notes_per_bar": 11.1667,
+      "in_key_ratio": 0.839,
+      "clash_rate": 0.0357,
+      "seam_abs_log2_density": 0.6482
+    },
+    "ab_wav": "reports\\v5_listening_audit\\03_FF3_Third_Phase_Final_(Piano)_AB速听对比_A从零_B微调.wav"
+  },
+  {
+    "index": 4,
+    "song": "waltz_de_choco",
+    "selection": "random_seed_20261211",
+    "seed": 1337,
+    "seam_sec": 8.47,
+    "ab_clip_sec": 22.8,
+    "shared_peak": 0.42934,
+    "scratch_metrics": {
+      "notes_per_bar": 6.5455,
+      "in_key_ratio": 0.8584,
+      "clash_rate": 0.1,
+      "seam_abs_log2_density": 0.0101
+    },
+    "ft_pop909_metrics": {
+      "notes_per_bar": 6.3636,
+      "in_key_ratio": 0.7454,
+      "clash_rate": 0.0,
+      "seam_abs_log2_density": 0.0306
+    },
+    "ab_wav": "reports\\v5_listening_audit\\04_waltz_de_choco_AB速听对比_A从零_B微调.wav"
+  }
+]

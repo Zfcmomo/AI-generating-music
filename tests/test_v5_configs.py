@@ -158,7 +158,6 @@ def test_make_bundle_pop909_mode_and_backward_compat():
     spec.loader.exec_module(mod)
 
     assert "data/processed_pop909/pieces.json" in mod.SKIP_RELATIVE
-    assert "data/processed_maestro/pieces.json" in mod.SKIP_RELATIVE
 
     expected_pop909 = {
         "src",
@@ -175,5 +174,5 @@ def test_make_bundle_pop909_mode_and_backward_compat():
     }
     assert expected_pop909.issubset(set(mod.POP909_ITEMS))
     assert "data/processed_maestro" not in mod.POP909_ITEMS
-    assert "data/processed_maestro" in mod.ITEMS
+    assert "data/processed_maestro" not in mod.ITEMS
     assert "data/processed_maestro" not in mod.BASE_ITEMS

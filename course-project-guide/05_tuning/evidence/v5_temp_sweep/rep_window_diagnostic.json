@@ -1,0 +1,90 @@
+[
+  {
+    "piece": "FF3_Third_Phase_Final_(Piano)",
+    "rep_window": 64,
+    "rep_penalty": 1.05,
+    "n_notes": 78,
+    "max_same_pitch_run": 7,
+    "tail_max_run": 7,
+    "tail_unique_pitches": 11,
+    "in_key": 0.8125,
+    "clash": 0.0294
+  },
+  {
+    "piece": "FF3_Third_Phase_Final_(Piano)",
+    "rep_window": 192,
+    "rep_penalty": 1.05,
+    "n_notes": 86,
+    "max_same_pitch_run": 4,
+    "tail_max_run": 4,
+    "tail_unique_pitches": 18,
+    "in_key": 0.8893,
+    "clash": 0.0312
+  },
+  {
+    "piece": "FF3_Third_Phase_Final_(Piano)",
+    "rep_window": 256,
+    "rep_penalty": 1.1,
+    "n_notes": 90,
+    "max_same_pitch_run": 1,
+    "tail_max_run": 1,
+    "tail_unique_pitches": 24,
+    "in_key": 0.6507,
+    "clash": 0.0635
+  },
+  {
+    "piece": "FF3_Third_Phase_Final_(Piano)",
+    "rep_window": 256,
+    "rep_penalty": 1.15,
+    "n_notes": 75,
+    "max_same_pitch_run": 2,
+    "tail_max_run": 2,
+    "tail_unique_pitches": 17,
+    "in_key": 0.7467,
+    "clash": 0.087
+  },
+  {
+    "piece": "waltz_de_choco",
+    "rep_window": 64,
+    "rep_penalty": 1.05,
+    "n_notes": 80,
+    "max_same_pitch_run": 4,
+    "tail_max_run": 4,
+    "tail_unique_pitches": 19,
+    "in_key": 0.7664,
+    "clash": 0.0
+  },
+  {
+    "piece": "waltz_de_choco",
+    "rep_window": 192,
+    "rep_penalty": 1.05,
+    "n_notes": 68,
+    "max_same_pitch_run": 2,
+    "tail_max_run": 1,
+    "tail_unique_pitches": 19,
+    "in_key": 0.8781,
+    "clash": 0.0182
+  },
+  {
+    "piece": "waltz_de_choco",
+    "rep_window": 256,
+    "rep_penalty": 1.1,
+    "n_notes": 68,
+    "max_same_pitch_run": 2,
+    "tail_max_run": 1,
+    "tail_unique_pitches": 19,
+    "in_key": 0.9232,
+    "clash": 0.0204
+  },
+  {
+    "piece": "waltz_de_choco",
+    "rep_window": 256,
+    "rep_penalty": 1.15,
+    "n_notes": 70,
+    "max_same_pitch_run": 2,
+    "tail_max_run": 1,
+    "tail_unique_pitches": 21,
+    "in_key": 0.7837,
+    "clash": 0.0656
+  }
+]
