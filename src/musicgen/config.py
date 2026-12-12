@@ -106,6 +106,7 @@ class TrainConfig:
 @dataclass
 class SamplingConfig:
     temperature: float = 1.0
+    struct_temperature: Optional[float] = None
     top_k: int = 40
     top_p: float = 0.95
     repetition_penalty: float = 1.05
@@ -197,6 +198,19 @@ def _apply_override(cfg: Config, dotted: str, value: str) -> None:
         parsed = float(value)
     elif isinstance(current, list):
         parsed = [item for item in value.replace(" ", "").split(",") if item]
+    elif current is None:
+        if value.lower() in {"none", "null", ""}:
+            parsed = None
+        else:
+            field_type = next(
+                (str(f.type) for f in dataclasses.fields(target) if f.name == key), ""
+            )
+            if "float" in field_type:
+                parsed = float(value)
+            elif "int" in field_type:
+                parsed = int(value)
+            else:
+                parsed = value
     else:
         parsed = value
     setattr(target, key, parsed)

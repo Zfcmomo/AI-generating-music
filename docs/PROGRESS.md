@@ -1,6 +1,6 @@
 # 项目里程碑与状态
 
-> 更新：2026-12-11 · 分支 `v5-pop909` · 单元测试 **104 passed, 1 skipped**（跳过项为可选 `tinysoundfont` 音频测试）。
+> 更新：2026-12-12 · 分支 `v5-pop909` · 单元测试 **118 passed, 1 skipped**（跳过项为可选 `tinysoundfont` 音频测试）。
 
 ## v5-pop909 核心里程碑
 
@@ -18,13 +18,13 @@
    - 26 维标准评测确认 `ft_pop909_t18_aug6` 零告警、零机械复读（`repetition_rate = 0.023`，`novelty = 0.977`）。
    - 重复惩罚窗诊断（`reports/v5_temp_sweep/rep_window_diagnostic.json`）确立推荐安全窗 `rep_window=192, rep_penalty=1.05`（`FF3` 尾段同音连击 7 → 4，`in_key` 0.8125 → 0.8893）。
    - 4 份 v5 checkpoint 元数据与 SHA-256 写入 [assets/checkpoint_parts/manifest.json](../assets/checkpoint_parts/manifest.json)；2 首真实 A/B 速听 WAV 归档于 [course-project-guide/04_implementation/demo/v5_samples/](../course-project-guide/04_implementation/demo/README.md)。
-   - 测试套件精简重构并全部通过：**104 passed, 1 skipped**。
+   - 测试套件精简重构并全部通过：**118 passed, 1 skipped**。
 
 ## 当前交付物状态
 
 | 类别 | 位置 | 状态 |
 |---|---|---|
-| 核心代码与测试 | `src/musicgen/`、`scripts/`、`configs/`、`tests/` | 104 passed, 1 skipped |
+| 核心代码与测试 | `src/musicgen/`、`scripts/`、`configs/`、`tests/` | 118 passed, 1 skipped |
 | 数据审计证据 | [course-project-guide/02_data/v5_pop909_audit/](../course-project-guide/02_data/README.md) | 已入库（POP909 清单 + VGM-92 延续性审计） |
 | 训练与评测证据 | [course-project-guide/05_tuning/evidence/](../course-project-guide/05_tuning/evidence/README.md) | 8 个训练 run 日志/曲线 + 双切分 5 种子报告 + 26 维报告 + 4 首案例 MIDI |
 | 离线试听 Demo | [course-project-guide/04_implementation/demo/](../course-project-guide/04_implementation/demo/README.md) | 合成冒烟 WAV + 2 首真实 v5 A/B 速听 WAV |

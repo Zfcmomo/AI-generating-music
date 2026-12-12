@@ -16,7 +16,7 @@
   - **26 维多样性与零机械复读验证**：`ft_pop909_t18_aug6` 0 项失效告警，`repetition_rate` 仅 **0.023**（真曲 0.308）、`novelty` **0.977**、`motif_reuse` **0.791**，证明调性提升并非靠复读换取。
 - **复核切分 `74/9/9` 完整 2×2 消融（移调增广双刃剑发现）**：纯从零训练开启 ±6 移调（`scratch_aug6 vs scratch_aug0`）虽降低验证 NLL（1.5143 → 1.4025），却在自由解码中显著破坏调性（`in_key_ratio` **0.844 → 0.766**，1 胜 8 负，`p_perm = 0.0078`；`clash_rate` **0.073 → 0.099**）；而 POP909 预训练在无移调下对 `scratch_aug0` 实现 `clash_rate` **9/9 全胜**（0.040 vs 0.073，`p_perm = 0.0039`），且接缝跳变同步收窄（0.653 vs 0.804，8/9 胜，`p_sign = 0.0391`）。
 - **尾部重复惩罚窗治理（`FF3` 案例）**：将重复惩罚窗由 `64` 扩至 `192`（保持 `rep_penalty=1.05`）可将典型卡顿曲 `FF3_Third_Phase_Final_(Piano)` 的尾段最大同音连击从 **7 降至 4**、唯一音高数从 **11 增至 18**、`in_key` 由 **0.8125 升至 0.8893**，且在对照曲 `waltz_de_choco` 上无副作用；过度惩罚（`win=256, pen=1.10/1.15`）则会破坏调性与协和度。
-- **测试套件**：`python -m pytest -q` 实测 **104 passed, 1 skipped**（跳过项为可选 `tinysoundfont` 音频渲染测试）。
+- **测试套件**：`python -m pytest -q` 实测 **118 passed, 1 skipped**（跳过项为可选 `tinysoundfont` 音频渲染测试）。
 
 > **结果边界声明**：92 首目标语料规模依然有限，客观指标衡量的是调性、和声、节奏与接缝行为，**不直接等同于主观好听或长曲式构思能力**。详细统计与边界见 [docs/RESULTS.md](docs/RESULTS.md) 与 [05 调优与实验证据](course-project-guide/05_tuning/README.md)。
 
@@ -64,7 +64,7 @@ python -m venv .venv
 pip install -e .                  # 可编辑安装；跑测试用 pip install -e ".[dev]"
 pip install -r requirements.txt   # 安装运行与测试依赖
 
-# 1) 单元测试（当前 104 passed, 1 skipped）
+# 1) 单元测试（当前 118 passed, 1 skipped）
 python -m pytest -q
 
 # 2) 合成数据冒烟：10 首 fixture、8 个优化步，验证数据/训练/生成链路
@@ -77,7 +77,7 @@ python scripts/generate.py --checkpoint runs/course_smoke/checkpoints/best.pt --
 python scripts/prepare_pop909.py --config configs/remi_pop909_pretrain.yaml
 python scripts/prepare_data.py --config configs/remi_small_test18.yaml
 python scripts/train.py --config configs/remi_pop909_pretrain.yaml --out runs/pop909_pretrain
-python scripts/train.py --config configs/remi_ft_pop909.yaml --init-from runs/pop909_pretrain/checkpoints/best.pt --out runs/ft_pop909_t18_aug6 --override data.processed_dir=data/processed_v5_test18 data.transpose_aug=6
+python scripts/train.py --config configs/remi_ft_pop909_t18.yaml --init-from runs/pop909_pretrain/checkpoints/best.pt
 python scripts/train.py --config configs/remi_small_test18.yaml --out runs/scratch_t18_aug6 --override data.transpose_aug=6 train.max_steps=800 train.eval_every=25 train.patience=12
 python scripts/eval_multiseed.py --models scratch_t18_aug6=runs/scratch_t18_aug6/checkpoints/best.pt ft_pop909_t18_aug6=runs/ft_pop909_t18_aug6/checkpoints/best.pt --data data/processed_v5_test18 --seeds 1337,2024,3407,42,777 --out reports/multiseed_v5_test18
 ```
@@ -88,14 +88,20 @@ python scripts/eval_multiseed.py --models scratch_t18_aug6=runs/scratch_t18_aug6
 ## 仓库结构与脚本/配置索引
 
 ```text
-configs/                6 份 YAML 配置（唯一数据与训练配置来源）
-src/musicgen/           MIDI/POP909 对齐、REMI/TSD 分词、Transformer、采样、训练、纯自由续写、26 维指标与音频渲染
-scripts/                prepare_pop909 / prepare_data / train / eval_multiseed / evaluate / generate / 权重还原；ops/ 为云端运维
-tests/                  12 个测试模块（104 passed, 1 skipped）：SMF、POP909 对齐、tokenizer、KV cache、约束采样、多随机种子统计
-docs/                   技术文档单一事实来源：架构、评估、实验结果、重构方案与项目里程碑
+# 核心 ML 管线（Core ML Pipeline）
+configs/                7 份 YAML 配置（含 64/10/18 主线专属 remi_ft_pop909_t18.yaml）
+src/musicgen/           MIDI/POP909 对齐、REMI/TSD 分词、Transformer、分类型控温采样、优雅收尾续写、26 维指标与音频渲染
+scripts/                数据预处理、训练、多随机种子评测、温度扫描、图绘与三轨盲听构建/统计（主入口见 scripts/README.md）
+tests/                  14 个测试模块（118 passed, 1 skipped）：SMF、POP909 对齐、调性归一化、tokenizer、KV cache、分类型控温、多随机种子统计、三轨盲听
+
+# 课程文档与归档证据（Course Evidence & Docs）
+docs/                   技术文档单一事实来源：架构、评估、实验结果（含 Zero-shot 三阶拆解与分类型控温）与项目里程碑
+course-project-guide/   五阶段课程交付、v5 审计与实验证据、5 张 300 DPI 复现图、4 首 A/B 离线速听 demo
 assets/                 SoundFont；checkpoint_parts/manifest.json（4 份 v5 权重 SHA-256 清单，分片本身不入 Git）
-course-project-guide/   五阶段课程交付、v5 审计与实验证据、A/B 离线速听 demo
-deploy/                 ModelArts T4 一键 v5-pop909 云端实验包与盲听收集后端
+
+# 周边辅助与历史归档（Ops & Legacy）
+deploy/                 ModelArts T4 一键 v5-pop909 云端实验包与盲听收集后端（真实答案键经环境变量注入，不入 Git）
+scripts/ops/            华为云 OBS / GitHub Pages 盲听站点运维辅助脚本
 legacy/                 v1 归档（main.ipynb、music.mid），不参与当前流程
 ```
 

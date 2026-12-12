@@ -41,7 +41,7 @@ import torch  # noqa: E402
 
 from musicgen.dataset import ProcessedData  # noqa: E402
 from musicgen.generate import cut_prompt, load_generator  # noqa: E402
-from musicgen.metrics.core import PieceFeatures, compute_metrics  # noqa: E402
+from musicgen.metrics.core import PieceFeatures, compute_metrics, pitch_class_js_divergence  # noqa: E402
 from musicgen.midi_io import Note, Piece, TempoChange, TimeSignature, write_smf  # noqa: E402
 
 
@@ -56,6 +56,7 @@ CORE_METRICS: Tuple[str, ...] = (
     "clash_rate",
     "groove_consistency",
     "seam_abs_log2_density",
+    "prompt_cont_pc_js",
 )
 
 HUMAN_DIST_METRICS: Tuple[str, ...] = (
@@ -74,6 +75,7 @@ METRIC_DIRECTIONS: Dict[str, Optional[bool]] = {
     "clash_rate": False,
     "groove_consistency": None,
     "seam_abs_log2_density": False,
+    "prompt_cont_pc_js": False,
     "abs_err_notes_per_bar": False,
     "abs_err_seam_abs_log2_density": False,
     "abs_err_groove_consistency": False,
@@ -89,6 +91,7 @@ METRIC_LABELS: Dict[str, str] = {
     "clash_rate": "同起音撞音率 (clash_rate)",
     "groove_consistency": "节奏型一致性 (groove)",
     "seam_abs_log2_density": "接缝密度跳变 |log2|",
+    "prompt_cont_pc_js": "前后音级JS散度 (prompt_cont_pc_js)",
     "abs_err_notes_per_bar": "|notes_per_bar - human|",
     "abs_err_seam_abs_log2_density": "|seam_|log2| - human|",
     "abs_err_groove_consistency": "|groove - human|",
@@ -530,6 +533,19 @@ def compute_window_metrics(
         else float("nan")
     )
 
+    prompt_notes = [n for n in pre_src if n.start < seam_tick]
+    prompt_piece = Piece(
+        notes=prompt_notes,
+        ppq=ppq,
+        tempos=[TempoChange(0, us_per_beat)],
+        time_signatures=[TimeSignature(0, int(signature[0]), int(signature[1]))],
+    )
+    prompt_cont_pc_js = (
+        pitch_class_js_divergence(prompt_piece, win_piece)
+        if (prompt_notes and shifted)
+        else float("nan")
+    )
+
     return {
         "notes_in_window": count,
         "notes_per_bar": notes_per_bar,
@@ -542,6 +558,7 @@ def compute_window_metrics(
         "pre_density": pre_density,
         "seam_abs_log2_density": seam_abs_log2,
         "seam_2bar_abs_log2_density": seam_2bar_abs_log2,
+        "prompt_cont_pc_js": prompt_cont_pc_js,
     }
 
 
@@ -803,7 +820,7 @@ def render_continuity_markdown(report: Dict[str, Any]) -> str:
             f"稀疏前奏（<{cfg['sparse_threshold']} 音/小节）占比 **{all_s['pre_sparse_count']}/{all_s['n_pieces']}** "
             f"（**{all_s['pre_sparse_rate']*100:.1f}%**），其中接缝后密度突增 ≥2 倍的占比 "
             f"**{all_s['sparse_intro_surge_count']}/{all_s['n_pieces']}**（**{all_s['sparse_intro_surge_rate']*100:.1f}%**）。"
-            "固定节奏骨架会把稀疏前奏永久锁死为稀疏复读。",
+            "固定节奏模板会把稀疏前奏永久锁死为稀疏复读。",
             f"3. **原曲并不机械复读末 {cfg['last_bars']} 小节**：真实相邻小节 `groove_consistency` "
             f"中位数为 {_fmt(gr_span['median'], 3)}（后续窗内 {_fmt(gr_cont['median'], 3)}），"
             f"但若硬复制末 {cfg['last_bars']} 小节起音模板铺满后续 {cfg['seconds']}s，模板仅能解释真实起音的 "
@@ -1064,8 +1081,8 @@ def render_eval_markdown(summary: Dict[str, Any]) -> str:
         "",
         "## 核心指标汇总（逐曲跨成功种子均值 → 再跨曲均值，无伪重复）",
         "",
-        "| 模型 | notes/bar | mean_dur | in_key ↑ | pc_ent | clash ↓ | groove | seam \\|log2\\| |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| 模型 | notes/bar | mean_dur | in_key ↑ | pc_ent | clash ↓ | groove | seam \\|log2\\| | pc_js ↓ |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
 
     def _row_line(name: str, stats_dict: Dict[str, Any], field: str = "mean") -> str:
@@ -1081,8 +1098,8 @@ def render_eval_markdown(summary: Dict[str, Any]) -> str:
         "",
         "## 全样本参考汇总（全部成功试验 pieces × seeds，均值 / 中位数）",
         "",
-        "| 模型 | notes/bar | mean_dur | in_key ↑ | pc_ent | clash ↓ | groove | seam \\|log2\\| |",
-        "|---|---|---|---|---|---|---|---|",
+        "| 模型 | notes/bar | mean_dur | in_key ↑ | pc_ent | clash ↓ | groove | seam \\|log2\\| | pc_js ↓ |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for label in model_labels:
         ps = summary["models"][label]["pooled_trial_summary"]
@@ -1308,6 +1325,7 @@ def run_multiseed_eval(
                     "pre_density": float("nan"),
                     "seam_abs_log2_density": float("nan"),
                     "seam_2bar_abs_log2_density": float("nan"),
+                    "prompt_cont_pc_js": float("nan"),
                     "abs_err_notes_per_bar": float("nan"),
                     "abs_err_seam_abs_log2_density": float("nan"),
                     "failure_reason": "",
@@ -1635,6 +1653,7 @@ def run_multiseed_eval(
         "pre_density",
         "seam_abs_log2_density",
         "seam_2bar_abs_log2_density",
+        "prompt_cont_pc_js",
         "abs_err_notes_per_bar",
         "abs_err_seam_abs_log2_density",
         "failure_reason",
@@ -1661,6 +1680,7 @@ def run_multiseed_eval(
         "pre_density",
         "seam_abs_log2_density",
         "seam_2bar_abs_log2_density",
+        "prompt_cont_pc_js",
         "abs_err_notes_per_bar",
         "abs_err_seam_abs_log2_density",
         "abs_err_groove_consistency",

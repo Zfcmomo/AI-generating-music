@@ -71,7 +71,7 @@
 | `groove_consistency` | rhythm | 相邻小节 onset 0/1 向量的 `1 - 归一化 Hamming 距离` | — | 过高也可能是每小节机械雷同 |
 | `empty_beat_rate` | rhythm | 无任何 onset 的拍数占比 | — | 慢板抒情曲天然偏高 |
 | `duration_entropy` / `mean_duration_steps` | rhythm | 时值分布归一化熵 / 平均时值（1/16 格） | — | 与 BPM 无关，不能替代播放速度感 |
-| `ioi_entropy` / `mean_ioi_steps` | rhythm | 相邻 onset 间隔熵与均值 | — | 密集和弦会掩盖旋律节奏骨架 |
+| `ioi_entropy` / `mean_ioi_steps` | rhythm | 相邻 onset 间隔熵与均值 | — | 密集和弦会掩盖旋律节奏轮廓 |
 | `chord_rate` / `mean_polyphony` | texture | 多音同击比例 / 每起音平均同时起音数 | — | 钢琴织体 2–3 为常态，不代表绝对优劣 |
 | `harsh_interval_rate`（`clash_rate`） | texture | 同起音内小二度/大七度（音级差 1）比例 | ↓ | 仅覆盖同起音音高对，不含持续音跨时冲突 |
 | `mean_abs_interval` / `leap_rate` / `interval_entropy` | melody | 每起音最高音序列的音程均值、≥5 半音大跳率与音程熵 | — | 分解和弦会被误计入大跳 |

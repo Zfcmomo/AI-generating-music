@@ -33,6 +33,7 @@ __all__ = [
     "METRIC_SPECS",
     "MetricSpec",
     "pitch_class_histogram",
+    "pitch_class_js_divergence",
     "js_divergence",
     "estimate_key",
     "sounding_harsh_interval_rate",
@@ -165,6 +166,20 @@ def js_divergence(p: np.ndarray, q: np.ndarray, eps: float = 1e-9) -> float:
     p, q = p / p.sum(), q / q.sum()
     m = 0.5 * (p + q)
     return float(0.5 * (p * np.log2(p / m)).sum() + 0.5 * (q * np.log2(q / m)).sum())
+
+
+def pitch_class_js_divergence(
+    piece_a: Piece | PieceFeatures,
+    piece_b: Piece | PieceFeatures,
+    *,
+    eps: float = 1e-9,
+) -> float:
+    """两段音乐 12 维音级分布的 Jensen-Shannon 散度（取值 [0, 1]，越低表示调性/音级漂移越小）。"""
+    fa = piece_a if isinstance(piece_a, PieceFeatures) else PieceFeatures(piece_a)
+    fb = piece_b if isinstance(piece_b, PieceFeatures) else PieceFeatures(piece_b)
+    if not fa.has_notes or not fb.has_notes:
+        return float("nan")
+    return js_divergence(pitch_class_histogram(fa), pitch_class_histogram(fb), eps=eps)
 
 
 def histogram_intersection(p: np.ndarray, q: np.ndarray, eps: float = 1e-9) -> float:

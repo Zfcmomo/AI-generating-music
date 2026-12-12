@@ -28,6 +28,8 @@ from .tokenizer import Vocab
 
 __all__ = ["Sampler", "REMIStateMachine"]
 
+_STRUCT_TOKEN_TYPES = frozenset({"bar", "position", "timesig", "tempo"})
+
 
 class REMIStateMachine:
     """跟踪 REMI token 流的语法状态，给出下一步的合法 token 集合。
@@ -296,6 +298,10 @@ class Sampler:
                 vocab, steps_per_beat, enabled=enabled, time_signature=time_signature
             )
         self.pitch_ids = vocab.ids_of_type("pitch")
+        self._type_is_struct = torch.tensor(
+            [token_type in _STRUCT_TOKEN_TYPES for token_type in vocab.token_types],
+            dtype=torch.bool,
+        )
         self.generated: List[int] = []
 
     def reset(self) -> None:
@@ -359,9 +365,46 @@ class Sampler:
                     values / self.cfg.repetition_penalty,
                 )
 
-        # 3) 温度
+        # 3) 温度（支持按结构 token 与音符 token 解耦温度）
         temperature = max(1e-5, float(self.cfg.temperature))
-        logits = logits / temperature
+        struct_temperature = (
+            None
+            if self.cfg.struct_temperature is None
+            else max(1e-5, float(self.cfg.struct_temperature))
+        )
+        if struct_temperature is None or abs(struct_temperature - temperature) < 1e-12:
+            logits = logits / temperature
+        else:
+            if (
+                isinstance(self.constraint, REMIStateMachine)
+                and self.constraint.enabled
+                and allow is None
+                and self.constraint.state in ("start", "bar")
+            ):
+                logits = logits / struct_temperature
+            elif (
+                isinstance(self.constraint, REMIStateMachine)
+                and self.constraint.enabled
+                and allow is None
+                and self.constraint.state in ("pitch", "velocity")
+            ):
+                logits = logits / temperature
+            else:
+                is_struct = self._type_is_struct
+                if is_struct.device != logits.device:
+                    self._type_is_struct = is_struct = is_struct.to(device=logits.device)
+                if is_struct.numel() != logits.size(-1):
+                    is_struct = is_struct[: logits.size(-1)]
+                finite = torch.isfinite(logits)
+                safe = torch.where(finite, logits, torch.zeros_like(logits))
+                counts = finite.sum(dim=-1, keepdim=True).clamp_min(1)
+                mean_legal = safe.sum(dim=-1, keepdim=True) / counts
+                t_tok = torch.where(
+                    is_struct,
+                    logits.new_full((), struct_temperature),
+                    logits.new_full((), temperature),
+                )
+                logits = (logits - mean_legal) / t_tok
         probs = F.softmax(logits, dim=-1)
 
         # 4) top-k

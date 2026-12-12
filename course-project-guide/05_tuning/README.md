@@ -42,6 +42,7 @@
   - 全量 18 曲：`ft_pop909_t18_aug6` **0.052** vs `scratch_t18_aug6` **0.081**（**16 胜 2 负**，`p_sign = 0.0013`，`p_perm = 0.0558`）。
   - **敏感性 1（剔除与训练集 `FF4` 存在 37.1% 窗口重合的极端离群曲 `ff4_piano_collections-main_theme`，N=17）**：**0.0383 vs 0.0799**（**16 胜 1 负**，`p_sign = 0.0003`，`p_perm = 0.0002`，CI `[-0.0544, -0.0271]`）。
   - **敏感性 2（微调关闭移调 `ft_pop909_t18_aug0`，全量 N=18 不剔除任何曲）**：**0.0441 vs 0.0812**（**17 胜 1 负**，`p_sign = 0.0001`，`p_perm = 0.0024`，CI `[-0.0521, -0.0146]`），且 `|notes_per_bar - human|` MAE 降至全组最优 **2.111**。
+- **三阶因果拆解（`Scratch → Zero-shot POP909 → FT POP909→VGM`）**：补测未微调 `pop909_pretrain` 零样本基线（[zeroshot_summary.md](evidence/v5_multiseed_test18/zeroshot_summary.md) · [three_tier_comparison.json](evidence/v5_multiseed_test18/three_tier_comparison.json)，共同覆盖 N=17 曲）显示，Zero-shot 虽具高调性（0.917）与低撞音（0.025），但在 VGM 上密度暴涨至 **17.75 音/小节**（MAE=4.731）、接缝剧烈跳变（0.833）且覆盖率跌至 **80/90（88.9%）**；微调后过密织体显著回拉（`ft_aug6` 原始密度 17.75 → 12.57，16/17 曲回落 `p_sign=0.0003`，贴近真曲 MAE 降至 3.498，`12/17 p_sign=0.1435`；`ft_aug0` 贴近真曲 MAE 降至 **2.231**，**14 胜 3 负 `p_sign=0.0127`**，接缝跳变降至 0.639，**13 胜 4 负 `p_sign=0.0490`**），并恢复 97.8% 覆盖率，严格拆解出预训练与目标域微调各自不可替代的贡献。
 - **26 维零机械复读验证**：[ft_pop909_t18_aug6_report.md](evidence/v5_multiseed_test18/ft_pop909_t18_aug6_report.md) 显示 test NLL **1.2195**（`scratch` 为 1.5109）、0 项告警、`repetition_rate = 0.023`（参考 0.308）、`novelty = 0.977`、`bar_similarity = 0.705`、`motif_reuse = 0.791`，且 `scale_consistency`（0.838）、`key_strength`（0.800）、`harsh_interval_rate`（0.047）均与真曲在 95% CI 内无显著差异。
 
 ## 4. `74/9/9` 完整 2×2 消融：移调增广双刃剑发现
@@ -68,7 +69,11 @@
 | 1.1 | 17/18 | 0.8525 | 0.8511 | 0.0481 | 13.38 | 0.0052 |
 | 1.2 | 17/18 | 0.7892 | 0.8918 | 0.0610 | 11.83 | 0.0006 |
 
-### 5.2 尾部重复治理诊断（`FF3` 惩罚窗 `64 → 192`）
+### 5.2 分 Token 类型控温与小节边界优雅收尾
+
+在同样冻结 `ft_pop909_t18_aug6` 权重下测试 `struct_temperature=0.85` 与 `stop_at_bar_after`（[token_type_temp_ablation.json](evidence/v5_temp_sweep/token_type_temp_ablation.json)）：`struct0.85_note1.05` 将 `in_key` 从 `0.8349` 提至 **`0.8783`**、`clash` 降 **44%**（`0.0434 → 0.0243`）、`groove` 升至 **`0.9113`**、`prompt_cont_pc_js` 漂移降至 **`0.2821`**（同时因拍位推进略快 `notes/bar` 降至 `9.33`）；叠加 `graceful_stop` 后相比同温配对基线 `struct0.85_note1.0` 完整小节收尾率由 **4/18（22%）升至 18/18（100%）**，12s 窗口指标零损且推理耗时由 202.2 s 降至 179.6 s（−11%）。
+
+### 5.3 尾部重复治理诊断（`FF3` 惩罚窗 `64 → 192`）
 
 对抽听发现局部尾音反复的 `FF3_Third_Phase_Final_(Piano)` 及 3/4 拍对照曲 `waltz_de_choco` 扫描惩罚窗与强度（[rep_window_diagnostic.json](evidence/v5_temp_sweep/rep_window_diagnostic.json)）：
 

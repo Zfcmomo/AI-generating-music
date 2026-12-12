@@ -1,0 +1,16 @@
+{
+  "device": "cuda",
+  "params": 2696256,
+  "steps": 100,
+  "best_val_nll": 1.14831,
+  "best_step": 75,
+  "train_windows": 348,
+  "val_windows": 34,
+  "elapsed_sec": 622.9,
+  "tokens_seen": 1638400,
+  "tokenizer": "remi",
+  "vocab_size": 206,
+  "n_pieces": 92,
+  "stopped_early_manual": true,
+  "note": "Stopped manually on local MX450 after step 75 optimum and step 100 rebound (1.16398)."
+}

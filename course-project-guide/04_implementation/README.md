@@ -22,7 +22,7 @@ pip install -r requirements.txt   # 安装运行与测试依赖（已含 pytest�
 | 5 种子自由解码评测 | [eval_multiseed.py](../../scripts/eval_multiseed.py) | 18 曲×5 种子无伪重复配对检验（`p_sign`/`p_perm`/Bootstrap CI）与原曲延续性审计 |
 | 26 维标准评测 | [evaluate.py](../../scripts/evaluate.py) | 26 项标量 + JS 散度 + `random`/`unigram`/`markov` 基线对照 + 零机械复读告警检查 |
 | 权重还原与校验 | [restore_checkpoints.py](../../scripts/restore_checkpoints.py) | 校验或拼装 4 份 v5 checkpoint（`assets/checkpoint_parts/manifest.json`） |
-| 单元测试套件 | [tests/](../../tests/) | **104 passed, 1 skipped**（SMF、POP909 对齐、tokenizer、状态机、多随机种子统计） |
+| 单元测试套件 | [tests/](../../tests/) | **118 passed, 1 skipped**（SMF、POP909 对齐、调性归一化、tokenizer、状态机、分类型控温、多随机种子统计、三轨盲听） |
 
 ## 2. 干净环境最小端到端冒烟流程（纯 CPU）
 
@@ -42,7 +42,7 @@ $demoMIDI = Get-ChildItem reports/course_smoke -File -Filter '*.mid' | Select-Ob
 & $py scripts/render_demo_wav.py --input $demoMIDI.FullName --out reports/course_smoke/preview.wav
 ```
 
-预期产物：`data/demo_processed/manifest.json`（10 首合成 MIDI）、`runs/course_smoke/run_summary.json`（8 步短训）、`reports/course_smoke/`（1 份生成 MIDI 与 `preview.wav`）。冒烟仅验证代码与文件流，真实效果见 [05 调优指南](../05_tuning/README.md)。当前测试套件实测为 **104 passed, 1 skipped**（跳过项为可选 `tinysoundfont` 音频测试）。
+预期产物：`data/demo_processed/manifest.json`（10 首合成 MIDI）、`runs/course_smoke/run_summary.json`（8 步短训）、`reports/course_smoke/`（1 份生成 MIDI 与 `preview.wav`）。冒烟仅验证代码与文件流，真实效果见 [05 调优指南](../05_tuning/README.md)。当前测试套件实测为 **118 passed, 1 skipped**（跳过项为可选 `tinysoundfont` 音频测试）。
 
 ## 3. 复跑 v5 课程模型与 5 种子评测
 

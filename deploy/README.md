@@ -23,6 +23,11 @@ python deploy/make_bundle.py --pop909
 # 仅跑目标域微调或评测时，可跳过 POP909 预处理语料：
 python deploy/make_bundle.py --target-only
 # 输出：deploy/ai-music-target-bundle.zip
+
+# 进阶拓展实验合集包（scratch_t18_aug0 + C/Am 调性归一化全套 + 5 种子温度/分类型控温扫描，单 T4 约 11–12 min）：
+python deploy/make_bundle.py --t4-extra
+# 输出：deploy/ai-music-t4-extra-bundle.zip（内含 deploy/run_t4_extra.sh 与 runs/ft_pop909_t18_aug6/checkpoints/best.pt）
+# 云端执行：unzip -q ai-music-t4-extra-bundle.zip -d ai-music-extra && cd ai-music-extra && bash deploy/run_t4_extra.sh 2>&1 | tee deploy/run_t4_extra.log
 ```
 
 ## 3. 云端解压并一键运行（`run_pop909.sh`）

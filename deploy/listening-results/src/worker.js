@@ -4,6 +4,14 @@ import {adminHtml} from './admin.js';
 const MAX_BYTES = 24000;
 const ID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
+export function getTrialMap(env) {
+  const raw = env?.TRIAL_MAP_JSON;
+  if (!raw) return trialMap;
+  const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  if (!parsed || !Array.isArray(parsed.trials)) throw new Error('invalid_trial_map');
+  return parsed;
+}
+
 function reply(body, status = 200, origin = '') {
   const headers = {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'};
   if (origin) Object.assign(headers, {'Access-Control-Allow-Origin': origin, 'Vary': 'Origin'});
@@ -29,11 +37,11 @@ async function boundedJson(request) {
   return JSON.parse(new TextDecoder().decode(merged));
 }
 
-export function validate(data) {
+export function validate(data, map = trialMap) {
   if (!data || !ID.test(data.submission_id || '')) throw new Error('invalid_id');
-  if (data.build !== trialMap.build) throw new Error('unsupported_build');
+  if (data.build !== map.build) throw new Error('unsupported_build');
   if (typeof data.listener !== 'string' || data.listener.trim().length > 40) throw new Error('invalid_listener');
-  if (!Array.isArray(data.trials) || data.trials.length !== trialMap.trials.length) throw new Error('incomplete');
+  if (!Array.isArray(data.trials) || data.trials.length !== map.trials.length) throw new Error('incomplete');
   const byKey = new Map();
   for (const row of data.trials) {
     if (!row || typeof row.trial !== 'string' || byKey.has(row.trial)) throw new Error('invalid_trials');
@@ -41,7 +49,7 @@ export function validate(data) {
     if (typeof row.answered_at !== 'string' || row.answered_at.length > 40 || !Number.isFinite(Date.parse(row.answered_at))) throw new Error('invalid_time');
     byKey.set(row.trial, row);
   }
-  const trials = trialMap.trials.map(info => {
+  const trials = map.trials.map(info => {
     const row = byKey.get(info.trial);
     if (!row) throw new Error('invalid_trials');
     return {...info, choice: row.choice,
@@ -72,11 +80,12 @@ function csvValue(value) {
 
 async function handle(request, env) {
   const url = new URL(request.url);
+  const map = getTrialMap(env);
   const allowed = env.ALLOWED_ORIGIN || '';
   const origin = request.headers.get('Origin') || '';
   const cors = origin === allowed ? origin : '';
   if (url.pathname === '/health' && request.method === 'GET') {
-    return reply({ok: true, build: trialMap.build, trials: trialMap.trials.length});
+    return reply({ok: true, build: map.build, trials: map.trials.length});
   }
   if (url.pathname === '/admin' && request.method === 'GET') {
     return new Response(adminHtml, {headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'}});
@@ -93,7 +102,7 @@ async function handle(request, env) {
       return reply({ok: false, error: 'json_required'}, 415, cors);
     }
     let raw, data;
-    try { raw = await boundedJson(request); data = validate(raw); }
+    try { raw = await boundedJson(request); data = validate(raw, map); }
     catch (error) { return reply({ok: false, error: error.message === 'too_large' ? 'too_large' : 'invalid_or_incomplete_results'}, error.message === 'too_large' ? 413 : 400, cors); }
     const payload = JSON.stringify(data);
     const hash = Array.from(await digest(payload), byte => byte.toString(16).padStart(2, '0')).join('');

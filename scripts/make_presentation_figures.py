@@ -401,8 +401,9 @@ def make_fig2(runs_root: Path, ms74_path: Path, out_path: Path) -> None:
 # ---------------------------------------------------------------------------
 # Figure 3: Frozen-Checkpoint Temperature Sweep (Likelihood vs. Decoding)
 # ---------------------------------------------------------------------------
-def make_fig3(temp_json: Path, ms18_path: Path, out_path: Path) -> None:
+def make_fig3(temp_json: Path, ms18_path: Path, out_path: Path, ttemp_json: Optional[Path] = None) -> None:
     rows = _load_json(temp_json)
+    ttemp_rows = _load_json(ttemp_json) if (ttemp_json is not None and ttemp_json.exists()) else []
     ms18 = _load_json(ms18_path)
     human_ink = float(ms18["human_ref"]["in_key_ratio"]["mean"])
     human_cl = float(ms18["human_ref"]["clash_rate"]["mean"])
@@ -439,31 +440,49 @@ def make_fig3(temp_json: Path, ms18_path: Path, out_path: Path) -> None:
     l2 = ax_r.plot(temps, clashes, color=VERMILION, lw=2.1, marker="s", ms=5.6, mec=BG, mew=0.85, label="Clash rate (right)", zorder=5)
     l3 = ax_r.axhline(human_cl, color=VERMILION_LIGHT, ls=":", lw=1.3, label=f"Human clash ({human_cl:.3f})")
     for t, y in zip(temps, clashes):
-        dy = 9 if t in (1.0, 1.1) else -13
-        ax_r.annotate(f"{y:.3f}", (t, y), textcoords="offset points", xytext=(0, dy), ha="center", fontsize=7.6, color=VERMILION, fontweight="bold")
+        dx, dy = (-16, 8) if abs(t - 1.0) < 1e-6 else ((0, 9) if abs(t - 1.1) < 1e-6 else (0, -13))
+        ax_r.annotate(f"{y:.3f}", (t, y), textcoords="offset points", xytext=(dx, dy), ha="center", fontsize=7.6, color=VERMILION, fontweight="bold")
 
+    # Overlay token-type temperature stars if available
+    star_h = []
+    tt_map = {r["label"]: r for r in ttemp_rows}
+    if "struct0.85_note1.0" in tt_map and "struct0.85_note1.05" in tt_map:
+        pts_t = [1.0, 1.05]
+        pts_ink = [tt_map["struct0.85_note1.0"]["in_key_ratio"], tt_map["struct0.85_note1.05"]["in_key_ratio"]]
+        pts_cl = [tt_map["struct0.85_note1.0"]["clash_rate"], tt_map["struct0.85_note1.05"]["clash_rate"]]
+        s1 = ax.scatter(pts_t, pts_ink, color=SAGE, marker="*", s=125, edgecolor=INK, lw=0.6, zorder=7, label="T_struct=0.85 in-key (*)")
+        s2 = ax_r.scatter(pts_t, pts_cl, color=AMBER, marker="*", s=125, edgecolor=INK, lw=0.6, zorder=7, label="T_struct=0.85 clash (*)")
+        ax.annotate(f"*{pts_ink[1]:.3f}", (1.05, pts_ink[1]), textcoords="offset points", xytext=(14, 5), ha="left", fontsize=7.3, color=SAGE, fontweight="bold")
+        ax_r.annotate(f"*{pts_cl[1]:.3f}", (1.05, pts_cl[1]), textcoords="offset points", xytext=(14, -10), ha="left", fontsize=7.3, color=AMBER, fontweight="bold")
+        star_h = [s1, s2]
+
+    graceful_note = ""
+    if "struct0.85_note1.0_graceful" in tt_map:
+        g_clean = tt_map["struct0.85_note1.0_graceful"]["clean_bar_endings"]
+        u_clean = tt_map.get("struct0.85_note1.0", {}).get("clean_bar_endings", 4)
+        graceful_note = f"\nGraceful bar-stop (vs struct0.85): {u_clean}/18 → {g_clean}/18 (0 metric loss)"
     ax.text(
         0.03,
-        0.05,
-        f"Frozen weights: Val NLL = {nlls[0]:.4f} (constant)\nNote density stable: {min(npbs):.1f}–{max(npbs):.1f} notes/bar (Human {human_npb:.1f})",
+        0.04,
+        f"Frozen weights: Val NLL = {nlls[0]:.4f} (constant)\nUniform density: {min(npbs):.1f}–{max(npbs):.1f} notes/bar (Human {human_npb:.1f}){graceful_note}",
         transform=ax.transAxes,
-        fontsize=7.6,
+        fontsize=7.3,
         color=INK,
-        bbox=dict(boxstyle="round,pad=0.32", facecolor=PANEL_SHADE, edgecolor=SPINE, lw=0.65),
+        bbox=dict(boxstyle="round,pad=0.30", facecolor=PANEL_SHADE, edgecolor=SPINE, lw=0.65),
     )
 
     ax.set_xticks(temps)
     ax.set_xlim(0.75, 1.25)
-    ax.set_ylim(0.72, 0.99)
+    ax.set_ylim(0.70, 0.995)
     ax_r.set_ylim(0.0, 0.088)
     ax.set_xlabel("Sampling Temperature (T)", color=INK)
     ax.set_ylabel("In-Key Ratio (↑ better)", color=BLUE)
     ax_r.set_ylabel("Same-Onset Clash Rate (↓ better)", color=VERMILION)
     ax_r.tick_params(axis="y", colors=VERMILION, labelsize=8.0)
-    ax.set_title("(a) Frozen Val NLL (1.060): Clash Triples (1.8% → 6.1%)", loc="left", pad=10, color=INK)
+    ax.set_title("(a) Frozen Val NLL (1.060): Global Sweep & Token-Type T", loc="left", pad=10, color=INK)
 
-    h1 = l1 + [l_ref] + l2 + [l3]
-    ax.legend(h1, [h.get_label() for h in h1], loc="upper right", frameon=True, facecolor=BG, edgecolor=GRID, fontsize=7.2)
+    h1 = l1 + [l_ref] + l2 + [l3] + star_h
+    ax.legend(h1, [h.get_label() for h in h1], loc="upper right", frameon=True, facecolor=BG, edgecolor=GRID, fontsize=6.8)
 
     # Panel B: Pitch-Class Entropy & Repetition Rate Trade-off
     ax2 = axes[1]
@@ -518,41 +537,59 @@ def make_fig3(temp_json: Path, ms18_path: Path, out_path: Path) -> None:
 def make_fig4(ms18_dir: Path, out_path: Path) -> None:
     s_main = _load_json(ms18_dir / "summary.json")
     s_aug0 = _load_json(ms18_dir / "aug0_summary.json")
+    zs_path = ms18_dir / "zeroshot_summary.json"
+    s_zs = _load_json(zs_path) if zs_path.exists() else None
     pp = _load_per_piece_csv(ms18_dir / "per_piece.csv")
 
     human = s_main["human_ref"]
     scr = s_main["models"]["scratch_t18_aug6"]["per_piece_summary"]
+    zs = s_zs["models"]["pop909_zeroshot"]["per_piece_summary"] if s_zs else None
     ft6 = s_main["models"]["ft_pop909_t18_aug6"]["per_piece_summary"]
     ft0 = s_aug0["models"]["ft_pop909_t18_aug0"]["per_piece_summary"]
     tests_ft6 = s_main["paired_comparisons"]["ft_pop909_t18_aug6_vs_scratch_t18_aug6"]["metrics"]
 
-    fig = plt.figure(figsize=(15.0, 6.1), facecolor=BG)
-    outer = gridspec.GridSpec(1, 3, width_ratios=[1.12, 1.0, 1.0], wspace=0.30)
+    fig = plt.figure(figsize=(15.4, 6.2), facecolor=BG)
+    outer = gridspec.GridSpec(1, 3, width_ratios=[1.22, 1.0, 1.0], wspace=0.29)
     left_gs = gridspec.GridSpecFromSubplotSpec(2, 2, subplot_spec=outer[0], hspace=0.45, wspace=0.32)
 
-    bar_labels = ["scr\naug6", "ft\naug6", "ft\naug0"]
-    bar_colors = [VERMILION, BLUE, SAGE]
-    specs = [
-        ("notes_per_bar", "(a1) Notes / Bar", "{:.2f}", (0, 18.5)),
-        ("in_key_ratio", "(a2) In-Key Ratio (↑)", "{:.3f}", (0.68, 0.94)),
-        ("clash_rate", "(a3) Clash Rate (↓)", "{:.3f}", (0.0, 0.105)),
-        ("seam_abs_log2_density", "(a4) Seam |log2| (↓)", "{:.3f}", (0.0, 0.78)),
-    ]
+    if zs is not None:
+        bar_labels = ["scr\naug6", "zero\nshot", "ft\naug6", "ft\naug0"]
+        bar_colors = [VERMILION, SLATE, BLUE, SAGE]
+        specs = [
+            ("notes_per_bar", "(a1) Notes / Bar", "{:.1f}", (0, 22.0)),
+            ("in_key_ratio", "(a2) In-Key Ratio (↑)", "{:.3f}", (0.68, 0.975)),
+            ("clash_rate", "(a3) Clash Rate (↓)", "{:.3f}", (0.0, 0.105)),
+            ("seam_abs_log2_density", "(a4) Seam |log2| (↓)", "{:.2f}", (0.0, 1.02)),
+        ]
+    else:
+        bar_labels = ["scr\naug6", "ft\naug6", "ft\naug0"]
+        bar_colors = [VERMILION, BLUE, SAGE]
+        specs = [
+            ("notes_per_bar", "(a1) Notes / Bar", "{:.2f}", (0, 18.5)),
+            ("in_key_ratio", "(a2) In-Key Ratio (↑)", "{:.3f}", (0.68, 0.94)),
+            ("clash_rate", "(a3) Clash Rate (↓)", "{:.3f}", (0.0, 0.105)),
+            ("seam_abs_log2_density", "(a4) Seam |log2| (↓)", "{:.3f}", (0.0, 0.78)),
+        ]
     for idx, (key, title, fmt, ylim) in enumerate(specs):
         ax = fig.add_subplot(left_gs[idx // 2, idx % 2])
         _style_ax(ax)
-        vals = [float(scr[key]["mean"]), float(ft6[key]["mean"]), float(ft0[key]["mean"])]
+        vals = (
+            [float(scr[key]["mean"]), float(zs[key]["mean"]), float(ft6[key]["mean"]), float(ft0[key]["mean"])]
+            if zs is not None
+            else [float(scr[key]["mean"]), float(ft6[key]["mean"]), float(ft0[key]["mean"])]
+        )
         ref_v = float(human[key]["mean"])
-        bars = ax.bar([0, 1, 2], vals, width=0.58, color=bar_colors, edgecolor=INK, lw=0.55, zorder=3)
+        xs = list(range(len(vals)))
+        bars = ax.bar(xs, vals, width=0.60, color=bar_colors, edgecolor=INK, lw=0.55, zorder=3)
         ax.axhline(ref_v, color=AMBER, ls="--", lw=1.35, label=f"Human ({fmt.format(ref_v)})", zorder=4)
         span = ylim[1] - ylim[0]
         for b, v in zip(bars, vals):
-            ax.text(b.get_x() + b.get_width() / 2, v + span * 0.025, fmt.format(v), ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=INK)
-        ax.set_xticks([0, 1, 2])
-        ax.set_xticklabels(bar_labels, fontsize=7.6)
+            ax.text(b.get_x() + b.get_width() / 2, v + span * 0.025, fmt.format(v), ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=INK)
+        ax.set_xticks(xs)
+        ax.set_xticklabels(bar_labels, fontsize=7.2)
         ax.set_ylim(*ylim)
         ax.set_title(title, loc="left", fontsize=9.0, pad=5, color=INK)
-        ax.legend(loc="upper right", fontsize=6.8, frameon=True, facecolor=BG, edgecolor=GRID)
+        ax.legend(loc="upper right", fontsize=6.6, frameon=True, facecolor=BG, edgecolor=GRID)
 
     # Middle panel: 18-piece paired dumbbell for in_key_ratio
     pieces_ink = sorted(
@@ -861,7 +898,12 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     make_fig1(ev / "runs", out / "fig1_v5_transfer_learning.png")
     make_fig2(ev / "runs", ev / "v5_multiseed_74" / "summary.json", out / "fig2_v5_aug_double_edged.png")
-    make_fig3(ev / "v5_temp_sweep" / "v5_temp_sweep_summary.json", ev / "v5_multiseed_test18" / "summary.json", out / "fig3_v5_temperature_decoupling.png")
+    make_fig3(
+        ev / "v5_temp_sweep" / "v5_temp_sweep_summary.json",
+        ev / "v5_multiseed_test18" / "summary.json",
+        out / "fig3_v5_temperature_decoupling.png",
+        ttemp_json=ev / "v5_temp_sweep" / "token_type_temp_ablation.json",
+    )
     make_fig4(ev / "v5_multiseed_test18", out / "fig4_v5_multiseed_main.png")
     make_fig5(ev / "v5_multiseed_test18" / "case_study", ev / "v5_temp_sweep" / "rep_window_diagnostic.json", out / "fig5_v5_case_and_failure.png")
     write_figures_readme(out)

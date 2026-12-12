@@ -61,6 +61,5 @@
 
 ## 原曲节奏延续性附注
 
-详细统计已同步输出至同目录 `continuity_audit.json` 与 `continuity_audit.md`。
+完整统计见唯一权威副本 [vgm92_continuity_audit.md](../../../02_data/v5_pop909_audit/vgm92_continuity_audit.md) 与同目录 `vgm92_continuity_audit.json`。
 - 全体原曲（N=92）：真实 `seam_abs_log2_density` 中位=0.258（IQR=0.418，p90=0.860），硬复制末2小节模板起音 Jaccard 中位=0.778，稀疏前奏占比=7.6%。
-

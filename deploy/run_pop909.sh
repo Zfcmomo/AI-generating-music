@@ -201,9 +201,7 @@ run_train scratch_92_v5_aug6 configs/remi_small.yaml "" \
 # ---------------------------------------------------------------- Step 3: 64/10/18 扩大测试集两组对照
 log "Step 3/5 64/10/18 扩大测试集切分两组训练对照（独立测试集扩大 2 倍）"
 
-run_train ft_pop909_t18_aug6 configs/remi_ft_pop909.yaml "$PRETRAIN_CKPT" \
-  "data.processed_dir=data/processed_v5_test18" \
-  "data.transpose_aug=6" \
+run_train ft_pop909_t18_aug6 configs/remi_ft_pop909_t18.yaml "$PRETRAIN_CKPT" \
   "train.max_steps=$FT_STEPS" \
   "train.eval_every=$EVAL_EVERY" \
   "train.patience=$FT_PATIENCE" \
@@ -234,17 +232,13 @@ run_multiseed() {
     --out "$out_dir"
 }
 
-# 4a. 74/9/9 主切分 5 种子评测（若存在 ft_maestro 则自动加入作为内部对照标尺）
+# 4a. 74/9/9 主切分 5 种子评测（scratch/ft_pop909 × aug0/aug6 完整 2×2 消融）
 SPECS_74=(
   "scratch_aug0=runs/scratch_92_v5_aug0/checkpoints/best.pt"
   "scratch_aug6=runs/scratch_92_v5_aug6/checkpoints/best.pt"
   "ft_pop909_aug0=runs/ft_pop909_lr1e4_aug0/checkpoints/best.pt"
   "ft_pop909_aug6=runs/ft_pop909_lr1e4_aug6/checkpoints/best.pt"
 )
-if [ -f runs/ft_maestro/checkpoints/best.pt ]; then
-  echo "[info] 检测到 runs/ft_maestro/checkpoints/best.pt，加入 74/9/9 内部对照标尺"
-  SPECS_74+=("ft_maestro=runs/ft_maestro/checkpoints/best.pt")
-fi
 run_multiseed data/processed reports/multiseed_v5_74 "${SPECS_74[@]}"
 
 # 4b. 64/10/18 扩大测试集 5 种子评测

@@ -274,3 +274,157 @@ def test_tsd_constrained_sampling_advances_time():
     assert len(onsets) > 3, "TSD 约束采样必须能推进时间轴"
     per_onset = max(len([n for n in piece.notes if n.start == o]) for o in onsets)
     assert per_onset < 20, f"同一时刻堆了 {per_onset} 个音"
+
+
+def test_struct_temperature_equal_matches_none():
+    """struct_temperature == temperature 在所有 REMI 状态与无约束模式下都应与 None 一致。"""
+    vocab = REMITokenizer().vocab
+    torch.manual_seed(42)
+    logits = torch.randn(1, len(vocab)) * 1.5 + 0.7
+
+    cfg_none = SamplingConfig(
+        temperature=1.2, struct_temperature=None, top_k=0, top_p=1.0, repetition_penalty=1.0, constrained=True
+    )
+    cfg_eq = SamplingConfig(
+        temperature=1.2, struct_temperature=1.2, top_k=0, top_p=1.0, repetition_penalty=1.0, constrained=True
+    )
+
+    transitions = [
+        ("start", []),
+        ("bar", [vocab.id("Bar")]),
+        ("slot", [vocab.id("Bar"), vocab.id("Pos_0")]),
+        ("pitch", [vocab.id("Bar"), vocab.id("Pos_0"), vocab.id("Pitch_60")]),
+        ("velocity", [vocab.id("Bar"), vocab.id("Pos_0"), vocab.id("Pitch_60"), vocab.id("Vel_4")]),
+    ]
+    for expected_state, seq in transitions:
+        s_none = Sampler(cfg_none, vocab)
+        s_eq = Sampler(cfg_eq, vocab)
+        for tok in seq:
+            s_none.observe(tok)
+            s_eq.observe(tok)
+        assert s_none.constraint.state == expected_state
+        gen = torch.tensor([[vocab.bos_id, *seq]])
+        p_none = s_none.probs(logits, gen)
+        p_eq = s_eq.probs(logits, gen)
+        torch.testing.assert_close(p_none, p_eq, atol=1e-6, rtol=1e-5)
+
+    # 无约束模式同样一致
+    u_none = Sampler(SamplingConfig(temperature=1.2, struct_temperature=None, top_k=0, top_p=1.0, repetition_penalty=1.0, constrained=False), vocab)
+    u_eq = Sampler(SamplingConfig(temperature=1.2, struct_temperature=1.2, top_k=0, top_p=1.0, repetition_penalty=1.0, constrained=False), vocab)
+    gen0 = torch.tensor([[vocab.bos_id]])
+    torch.testing.assert_close(u_none.probs(logits, gen0), u_eq.probs(logits, gen0), atol=1e-6, rtol=1e-5)
+
+
+def test_struct_temperature_sharpens_structure_independently():
+    """struct_temperature < temperature 锐化结构 token（Pos/Bar），同时保持 Pitch/Duration 条件分布不变。"""
+    vocab = REMITokenizer().vocab
+    torch.manual_seed(7)
+    logits = torch.randn(1, len(vocab)) * 1.5
+
+    cfg_base = SamplingConfig(
+        temperature=1.2, struct_temperature=None, top_k=0, top_p=1.0, repetition_penalty=1.0, constrained=True
+    )
+    cfg_sharp = SamplingConfig(
+        temperature=1.2, struct_temperature=0.4, top_k=0, top_p=1.0, repetition_penalty=1.0, constrained=True
+    )
+
+    s_base = Sampler(cfg_base, vocab)
+    s_sharp = Sampler(cfg_sharp, vocab)
+
+    # 校验缓存的结构掩码
+    assert s_sharp._type_is_struct.dtype == torch.bool
+    assert bool(s_sharp._type_is_struct[vocab.id("Bar")])
+    assert bool(s_sharp._type_is_struct[vocab.id("Pos_0")])
+    assert not bool(s_sharp._type_is_struct[vocab.id("Pitch_60")])
+    assert not bool(s_sharp._type_is_struct[vocab.id("Dur_4")])
+    assert not bool(s_sharp._type_is_struct[vocab.id("Vel_4")])
+
+    # 1) BAR 状态：只允许结构 token，struct_temperature 更低应显著锐化峰值
+    s_base.observe(vocab.id("Bar"))
+    s_sharp.observe(vocab.id("Bar"))
+    gen_bar = torch.tensor([[vocab.bos_id, vocab.id("Bar")]])
+    p_bar_base = s_base.probs(logits, gen_bar)
+    p_bar_sharp = s_sharp.probs(logits, gen_bar)
+    assert float(p_bar_sharp.max()) > float(p_bar_base.max())
+
+    # 2) SLOT 状态：结构子集条件分布应被锐化，而 Pitch 子集条件分布与 base 完全一致
+    s_base.observe(vocab.id("Pos_0"))
+    s_sharp.observe(vocab.id("Pos_0"))
+    gen_slot = torch.tensor([[vocab.bos_id, vocab.id("Bar"), vocab.id("Pos_0")]])
+    p_slot_base = s_base.probs(logits, gen_slot)[0]
+    p_slot_sharp = s_sharp.probs(logits, gen_slot)[0]
+
+    pitch_mask = torch.tensor([t == "pitch" for t in vocab.token_types], dtype=torch.bool)
+    struct_mask = s_sharp._type_is_struct
+    cond_pitch_base = p_slot_base[pitch_mask] / p_slot_base[pitch_mask].sum()
+    cond_pitch_sharp = p_slot_sharp[pitch_mask] / p_slot_sharp[pitch_mask].sum()
+    torch.testing.assert_close(cond_pitch_sharp, cond_pitch_base, atol=1e-6, rtol=1e-5)
+
+    cond_struct_base = p_slot_base[struct_mask] / p_slot_base[struct_mask].sum()
+    cond_struct_sharp = p_slot_sharp[struct_mask] / p_slot_sharp[struct_mask].sum()
+    assert float(cond_struct_sharp.max()) > float(cond_struct_base.max())
+
+    # 3) PITCH / VELOCITY 状态（只合法 Velocity / Duration）：完全由 temperature 控制，与 base 一致
+    s_base.observe(vocab.id("Pitch_60"))
+    s_sharp.observe(vocab.id("Pitch_60"))
+    gen_pitch = torch.tensor([[vocab.bos_id, vocab.id("Bar"), vocab.id("Pos_0"), vocab.id("Pitch_60")]])
+    torch.testing.assert_close(s_sharp.probs(logits, gen_pitch), s_base.probs(logits, gen_pitch), atol=1e-6, rtol=1e-5)
+
+    s_base.observe(vocab.id("Vel_4"))
+    s_sharp.observe(vocab.id("Vel_4"))
+    gen_vel = torch.tensor([[vocab.bos_id, vocab.id("Bar"), vocab.id("Pos_0"), vocab.id("Pitch_60"), vocab.id("Vel_4")]])
+    torch.testing.assert_close(s_sharp.probs(logits, gen_vel), s_base.probs(logits, gen_vel), atol=1e-6, rtol=1e-5)
+
+
+def test_stop_at_bar_after_ends_cleanly_at_bar_boundary():
+    """stop_at_bar_after 在达到阈值后的第一个 Bar 处优雅停机，不保留尾部空 Bar 或半截音符。"""
+    from musicgen.config import Config
+    from musicgen.generate import Generator
+
+    tokenizer = REMITokenizer()
+    vocab = tokenizer.vocab
+    torch.manual_seed(0)
+    model_cfg = ModelConfig(
+        n_layers=1, n_heads=2, d_model=32, d_ff=64, dropout=0.0, max_seq_len=256, tie_embeddings=False
+    )
+    cfg = Config()
+    cfg.model = model_cfg
+    cfg.data.steps_per_beat = 4
+    cfg.sampling = SamplingConfig(temperature=1.0, top_k=20, top_p=0.95, repetition_penalty=1.0, constrained=True)
+    model = TransformerLM(len(vocab), model_cfg)
+    with torch.no_grad():
+        model.tok_emb.weight[:, 0] = 1.0
+        model.lm_head.weight[:, 0] = 0.0
+        model.lm_head.weight[vocab.id("Bar"), 0] = 3.0
+        for pos in (0, 8):
+            model.lm_head.weight[vocab.id(f"Pos_{pos}"), 0] = 3.5
+        for pitch in (60, 64, 67):
+            model.lm_head.weight[vocab.id(f"Pitch_{pitch}"), 0] = 2.5
+        model.lm_head.weight[vocab.id("Dur_4"), 0] = 3.0
+
+    generator = Generator(model, cfg, tokenizer)
+    prompt = [
+        vocab.bos_id,
+        vocab.id("TimeSig_4_4"),
+        vocab.id("Bar"),
+        vocab.id("Pos_0"),
+        vocab.id("Pitch_60"),
+        vocab.id("Vel_4"),
+        vocab.id("Dur_4"),
+    ]
+    bar_id = vocab.id("Bar")
+    unbounded = generator.generate_continuation(
+        prompt=prompt, n_tokens=120, seed=11, eos=False, first_token=bar_id
+    )
+    stopped = generator.generate_continuation(
+        prompt=prompt, n_tokens=120, seed=11, eos=False, first_token=bar_id, stop_at_bar_after=20
+    )
+
+    assert 20 <= len(stopped) < len(unbounded)
+    assert stopped == unbounded[: len(stopped)]
+    assert unbounded[len(stopped)] == bar_id, "停机处恰好是模型即将发出的下一个 Bar"
+    assert stopped[-1] != bar_id, "不应追加尾部空 Bar"
+    assert vocab.token_types[stopped[-1]] not in ("pitch", "velocity"), "不应截断在半截音符上"
+
+    cont_piece = generator.continuation_piece(stopped, prompt_bars=1)
+    assert cont_piece.notes, "截断后的续写应包含完整音符"

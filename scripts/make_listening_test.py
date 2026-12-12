@@ -1,7 +1,7 @@
 """生成一个「盲听 A/B」测试页：不用懂乐理，也能判断生成得好不好。
 
     python scripts/make_listening_test.py --reports reports --out reports/listening_test \
-        --model-report ft_maestro --scratch-report scratch_92
+        --model-report ft_pop909_t18_aug6 --scratch-report scratch_t18_aug6
 
 两段测试：
 
@@ -101,8 +101,8 @@ def main() -> int:
     parser.add_argument("--reports", default="reports")
     parser.add_argument("--out", default="reports/listening_test")
     parser.add_argument("--data", default="data/processed", help="用于还原前奏的 token 数据")
-    parser.add_argument("--model-report", default="ft_maestro")
-    parser.add_argument("--scratch-report", default="scratch_92")
+    parser.add_argument("--model-report", default="ft_pop909_t18_aug6")
+    parser.add_argument("--scratch-report", default="scratch_t18_aug6")
     parser.add_argument("--n-real", type=int, default=8)
     parser.add_argument("--n-modelpair", type=int, default=6)
     parser.add_argument("--seed", type=int, default=7)
@@ -323,7 +323,7 @@ def render_html(real_cards: List[Dict], model_cards: List[Dict], calibration: Li
   {cards_html(real_cards, 'a', '哪一段的续写更像真人作品？')}
 
   <h2>B. 哪一段接前奏更自然？（{len(model_cards)} 组）</h2>
-  <p class="muted">两段<b>都是 AI 生成</b>：一段从零训练 92 首，一段 MAESTRO 预训练后微调。
+          <p class="muted">两段<b>都是 AI 生成</b>：一段从零训练 VGM-92，一段 POP909 预训练后微调。
   这一组问的是「接得顺不顺」，而不是「像不像人」——50% = 听不出差别。</p>
   {cards_html(model_cards, 'b', '哪一段接前奏更自然？')}
 

@@ -46,6 +46,12 @@ POP909_ITEMS = [
     "deploy/README.md",
 ]
 
+T4_EXTRA_ITEMS = [
+    *POP909_ITEMS,
+    "deploy/run_t4_extra.sh",
+    "runs/ft_pop909_t18_aug6/checkpoints/best.pt",
+]
+
 ITEMS = POP909_ITEMS
 
 SKIP_DIRS = {"__pycache__", ".pytest_cache", ".git", "musicgen.egg-info"}
@@ -84,15 +90,26 @@ def main() -> int:
         action="store_true",
         help="打包 POP909 预训练 + VGM-92 双切分云端实验包（默认模式，输出 deploy/ai-music-pop909-bundle.zip）",
     )
+    parser.add_argument(
+        "--t4-extra",
+        action="store_true",
+        help="打包 ModelArts T4 一体化附加实验包（POP909 + run_t4_extra.sh + ft_pop909_t18_aug6 best.pt，输出 deploy/ai-music-t4-extra-bundle.zip）",
+    )
     parser.add_argument("--out", default=None, help="自定义输出 zip 路径")
     args = parser.parse_args()
 
-    if args.target_only and args.pop909:
-        parser.error("--target-only 与 --pop909 不能同时指定")
+    mode_count = sum(bool(x) for x in (args.target_only, args.pop909, args.t4_extra))
+    if mode_count > 1:
+        parser.error("--target-only、--pop909 与 --t4-extra 至多只能指定一个")
 
     if args.target_only:
         items = list(BASE_ITEMS)
         default_name = "ai-music-target-bundle.zip"
+    elif args.t4_extra:
+        items = list(T4_EXTRA_ITEMS)
+        if (ROOT / "runs/ft_pop909_t18_aug6/run_summary.json").is_file():
+            items.append("runs/ft_pop909_t18_aug6/run_summary.json")
+        default_name = "ai-music-t4-extra-bundle.zip"
     else:
         items = list(POP909_ITEMS)
         default_name = "ai-music-pop909-bundle.zip"

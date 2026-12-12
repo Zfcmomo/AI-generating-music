@@ -74,12 +74,15 @@ class Generator:
         seed: Optional[int] = None,
         eos: bool = True,
         first_token: Optional[int] = None,
+        stop_at_bar_after: Optional[int] = None,
     ) -> List[int]:
         """只返回新生成的 token（不含 prompt），评估时与参考片段对齐用。
 
         ``first_token`` 强制第一个新 token（例如 ``Bar``）：prompt 是在小节线之前
         切断的，续写必须明确「进入下一小节」，否则同一个音在「完整流解码」里
         落在旧小节、在「片段解码」里却会被搬到下一小节，两种时间轴对不上。
+        ``stop_at_bar_after`` 指定生成至少该数量的新 token 后，在模型输出下一个
+        ``Bar`` 时优雅停机（不追加该空末尾 ``Bar``），避免把音符或小节截成一半。
         """
         tokens, prompt_len = self._generate(
             prompt=prompt,
@@ -88,6 +91,7 @@ class Generator:
             seed=seed,
             eos=eos,
             first_token=first_token,
+            stop_at_bar_after=stop_at_bar_after,
         )
         return tokens[prompt_len:]
 
@@ -100,6 +104,7 @@ class Generator:
         seed: Optional[int],
         eos: bool = True,
         first_token: Optional[int] = None,
+        stop_at_bar_after: Optional[int] = None,
     ) -> Tuple[List[int], int]:
         sampling = sampling or self.cfg.sampling
         if seed is not None:
@@ -129,21 +134,47 @@ class Generator:
             forced.append(token)
             sampler.constraint.observe(token)
 
+        max_new = min(n_tokens, max_len - len(prompt_tokens) - len(forced))
         self.last_run = {
             "prompt_input": int(prompt_input),
             "prompt_used": len(prompt_tokens),
             "prompt_dropped": max(0, prompt_content_len - (len(prompt_tokens) - 1)),
-            "n_tokens": int(min(n_tokens, max_len - len(prompt_tokens) - len(forced))),
+            "n_tokens": int(max_new),
             "forced_first": forced[0] if forced else None,
         }
         idx = torch.tensor([list(prompt_tokens) + forced], dtype=torch.long, device=device)
-        out = self.model.generate(
-            idx,
-            max_new_tokens=min(n_tokens, max_len - len(prompt_tokens) - len(forced)),
-            sampler=sampler,
-            eos_id=self.vocab.eos_id if eos else None,
-        )
-        return out[0].tolist(), len(prompt_tokens)
+        if stop_at_bar_after is None:
+            out = self.model.generate(
+                idx,
+                max_new_tokens=max_new,
+                sampler=sampler,
+                eos_id=self.vocab.eos_id if eos else None,
+            )
+            return out[0].tolist(), len(prompt_tokens)
+
+        bar_ids = set(self.vocab.ids_of_type("bar"))
+        stop_after = max(0, int(stop_at_bar_after))
+        eos_id = self.vocab.eos_id if eos else None
+        prompt_len = len(prompt_tokens)
+        self.model.eval()
+        past = None
+        generated = idx
+        with torch.no_grad():
+            for _ in range(max_new):
+                feed = generated[:, -1:] if past is not None else generated
+                logits, _, past = self.model(feed, past_kv=past, use_cache=True)
+                probs = sampler.probs(logits[:, -1, :], generated)
+                next_token = torch.multinomial(probs, num_samples=1)
+                tok_id = int(next_token[0, 0])
+                if (generated.size(1) - prompt_len) >= stop_after and tok_id in bar_ids:
+                    break
+                sampler.observe(tok_id)
+                generated = torch.cat([generated, next_token], dim=1)
+                if eos_id is not None and tok_id == eos_id:
+                    break
+                if past[0][0].shape[-2] >= max_len:
+                    break
+        return generated[0].tolist(), prompt_len
 
     def to_piece(
         self,

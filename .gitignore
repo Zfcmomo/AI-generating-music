@@ -34,6 +34,7 @@ deploy/_stage/
 deploy/ai-music-bundle.zip
 deploy/ai-music-aug-bundle.zip
 deploy/ai-music-pop909-bundle.zip
+deploy/ai-music-t4-extra-bundle.zip
 deploy/patch*.zip
 deploy/patch_tsd.zip
 

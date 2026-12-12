@@ -9,7 +9,7 @@
 | 01 论文阅读 | [阅读与引用指南](01_literature/README.md) | 文献对照表（REMI / Music Transformer / POP909 / NotaGen / 评估综述）、MIDI→REMI 示例 |
 | 02 数据集选取／制作 | [数据说明与重建](02_data/README.md) | POP909 节拍对齐与 CC64 数据卡、VGM-92 双切分与延续性审计、0 泄露核查 |
 | 03 模型构建 | [模型与训练路径](03_model/README.md) | 2.70M 架构与解码流程图、全事件监督预训练与 `lr=1e-4` 密验证训练曲线 |
-| 04 代码编写 | [复现与验收](04_implementation/README.md) | 独立环境冒烟与 `104 passed, 1 skipped` 测试验收、v5 权重还原、离线 A/B 试听件 |
+| 04 代码编写 | [复现与验收](04_implementation/README.md) | 独立环境冒烟与 `118 passed, 1 skipped` 测试验收、v5 权重还原、离线 A/B 试听件 |
 | 05 参数调优 | [实验比较与结论](05_tuning/README.md) | `64/10/18` 主线 5 种子对照、`74/9/9` 2×2 移调双刃剑、26 维验证与 `FF3` 惩罚窗治理 |
 
 ## 快速导航：v5-pop909 权威结论与核心证据

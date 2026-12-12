@@ -20,6 +20,7 @@ from .core import (  # noqa: F401
     estimate_key,
     js_divergence,
     pitch_class_histogram,
+    pitch_class_js_divergence,
 )
 from .report import (  # noqa: F401
     ALERTS,
@@ -39,6 +40,7 @@ __all__ = [
     "estimate_key",
     "js_divergence",
     "pitch_class_histogram",
+    "pitch_class_js_divergence",
     "SetReport",
     "summarize",
     "compare",

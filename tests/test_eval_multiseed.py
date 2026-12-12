@@ -385,6 +385,7 @@ def test_multiseed_end_to_end_smoke(tmp_path: Path):
         "clash_rate",
         "groove_consistency",
         "seam_abs_log2_density",
+        "prompt_cont_pc_js",
         "abs_err_notes_per_bar",
     ):
         assert key in cmp_metrics
@@ -393,10 +394,63 @@ def test_multiseed_end_to_end_smoke(tmp_path: Path):
         assert 0.0 <= entry["p_sign"] <= 1.0
         assert 0.0 <= entry["p_perm"] <= 1.0
         assert entry["ci_low"] <= entry["ci_high"]
+    assert cmp_metrics["prompt_cont_pc_js"]["higher_is_better"] is False
+
+    # 校验 prompt_cont_pc_js 写入 per_trial.csv 与 per_piece.csv（含 human_ref）
+    assert any(int(r["notes_in_window"]) > 0 for r in trials)
+    for r in trials:
+        if int(r["notes_in_window"]) > 0:
+            assert r["prompt_cont_pc_js"] != "" and 0.0 <= float(r["prompt_cont_pc_js"]) <= 1.0
+        else:
+            assert r["prompt_cont_pc_js"] == ""
+    assert all(r["prompt_cont_pc_js"] != "" and 0.0 <= float(r["prompt_cont_pc_js"]) <= 1.0 for r in per_piece)
 
     # 校验 summary.md 与 --save-midis
     md_text = (out_dir / "summary.md").read_text(encoding="utf-8")
     assert "human_ref" in md_text
     assert "ft_pop909 vs scratch" in md_text
+    assert "prompt_cont_pc_js" in md_text
     assert len(list((out_dir / "midis" / "scratch").glob("*.mid"))) == 2 * 2
     assert len(list((out_dir / "midis" / "ft_pop909").glob("*.mid"))) == 2 * 2
+
+
+def test_pitch_class_js_divergence_properties():
+    from musicgen.metrics import pitch_class_js_divergence
+
+    ppq = 480
+    step = ppq // 4
+    c_maj = Piece(
+        notes=[Note(p, i * step, 2 * step, 80) for i, p in enumerate([60, 64, 67, 72])],
+        ppq=ppq,
+        tempos=[TempoChange(0, 500_000)],
+        time_signatures=[TimeSignature(0, 4, 4)],
+    )
+    c_maj_oct = Piece(
+        notes=[Note(p + 12, i * step, 2 * step, 80) for i, p in enumerate([60, 64, 67, 72])],
+        ppq=ppq,
+        tempos=[TempoChange(0, 500_000)],
+        time_signatures=[TimeSignature(0, 4, 4)],
+    )
+    g_maj = Piece(
+        notes=[Note(p + 7, i * step, 2 * step, 80) for i, p in enumerate([60, 64, 67, 72])],
+        ppq=ppq,
+        tempos=[TempoChange(0, 500_000)],
+        time_signatures=[TimeSignature(0, 4, 4)],
+    )
+    cs_maj = Piece(
+        notes=[Note(p + 1, i * step, 2 * step, 80) for i, p in enumerate([60, 64, 67, 72])],
+        ppq=ppq,
+        tempos=[TempoChange(0, 500_000)],
+        time_signatures=[TimeSignature(0, 4, 4)],
+    )
+    empty = Piece(notes=[], ppq=ppq, tempos=[TempoChange(0, 500_000)], time_signatures=[TimeSignature(0, 4, 4)])
+
+    assert pitch_class_js_divergence(c_maj, c_maj) == pytest.approx(0.0, abs=1e-9)
+    assert pitch_class_js_divergence(c_maj, c_maj_oct) == pytest.approx(0.0, abs=1e-9)
+    d_fifth = pitch_class_js_divergence(c_maj, g_maj)
+    d_semi = pitch_class_js_divergence(c_maj, cs_maj)
+    assert 0.0 < d_fifth < d_semi <= 1.0
+    assert pitch_class_js_divergence(c_maj, g_maj) == pytest.approx(
+        pitch_class_js_divergence(g_maj, c_maj), abs=1e-12
+    )
+    assert math.isnan(pitch_class_js_divergence(c_maj, empty))

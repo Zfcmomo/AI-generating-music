@@ -1,0 +1,113 @@
+{
+  "build": "v5-placeholder",
+  "trials": [
+    {
+      "trial": "t01",
+      "piece": "placeholder_01",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t02",
+      "piece": "placeholder_02",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t03",
+      "piece": "placeholder_03",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t04",
+      "piece": "placeholder_04",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t05",
+      "piece": "placeholder_05",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t06",
+      "piece": "placeholder_06",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t07",
+      "piece": "placeholder_07",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t08",
+      "piece": "placeholder_08",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t09",
+      "piece": "placeholder_09",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t10",
+      "piece": "placeholder_10",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t11",
+      "piece": "placeholder_11",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    },
+    {
+      "trial": "t12",
+      "piece": "placeholder_12",
+      "section": "v5_placeholder_override_via_TRIAL_MAP_JSON",
+      "a_label": "Model_A",
+      "b_label": "Model_B",
+      "a_side": "left",
+      "b_side": "right"
+    }
+  ]
+}

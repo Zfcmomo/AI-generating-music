@@ -1,0 +1,156 @@
+{
+  "n_total": 18,
+  "n_covered_by_zeroshot": 17,
+  "uncovered_by_zeroshot": [
+    "Eternal_Harvest"
+  ],
+  "metrics": {
+    "notes_per_bar": {
+      "human": 13.0178,
+      "scratch": 12.9582,
+      "zeroshot": 17.7491,
+      "ft_aug6": 12.5744,
+      "zeroshot_vs_scratch": {
+        "wins": 2,
+        "losses": 15,
+        "p_sign": 0.00235
+      },
+      "ft_vs_zeroshot": {
+        "wins": 16,
+        "losses": 1,
+        "p_sign": 0.00027
+      }
+    },
+    "mean_duration_steps": {
+      "human": 3.717,
+      "scratch": 3.0963,
+      "zeroshot": 3.3633,
+      "ft_aug6": 4.2056,
+      "zeroshot_vs_scratch": {
+        "wins": 9,
+        "losses": 8,
+        "p_sign": 1.0
+      },
+      "ft_vs_zeroshot": {
+        "wins": 5,
+        "losses": 12,
+        "p_sign": 0.14346
+      }
+    },
+    "in_key_ratio": {
+      "human": 0.8763,
+      "scratch": 0.7717,
+      "zeroshot": 0.9166,
+      "ft_aug6": 0.8666,
+      "zeroshot_vs_scratch": {
+        "wins": 16,
+        "losses": 1,
+        "p_sign": 0.00027
+      },
+      "ft_vs_zeroshot": {
+        "wins": 1,
+        "losses": 16,
+        "p_sign": 0.00027
+      }
+    },
+    "clash_rate": {
+      "human": 0.0371,
+      "scratch": 0.0821,
+      "zeroshot": 0.0245,
+      "ft_aug6": 0.0534,
+      "zeroshot_vs_scratch": {
+        "wins": 16,
+        "losses": 1,
+        "p_sign": 0.00027
+      },
+      "ft_vs_zeroshot": {
+        "wins": 4,
+        "losses": 13,
+        "p_sign": 0.04904
+      }
+    },
+    "seam_abs_log2_density": {
+      "human": 0.4098,
+      "scratch": 0.6469,
+      "zeroshot": 0.8335,
+      "ft_aug6": 0.5827,
+      "zeroshot_vs_scratch": {
+        "wins": 7,
+        "losses": 10,
+        "p_sign": 0.62906
+      },
+      "ft_vs_zeroshot": {
+        "wins": 12,
+        "losses": 5,
+        "p_sign": 0.14346
+      }
+    },
+    "groove_consistency": {
+      "human": 0.8554,
+      "scratch": 0.8624,
+      "zeroshot": 0.8564,
+      "ft_aug6": 0.8816,
+      "zeroshot_vs_scratch": {
+        "wins": 8,
+        "losses": 9,
+        "p_sign": 1.0
+      },
+      "ft_vs_zeroshot": {
+        "wins": 10,
+        "losses": 7,
+        "p_sign": 0.62906
+      }
+    }
+  },
+  "prompt_cont_pc_js_zeroshot_vs_human": {
+    "human": 0.1507,
+    "zeroshot": 0.2373
+  },
+  "closeness_to_human_vs_zeroshot": {
+    "abs_err_notes_per_bar": {
+      "zeroshot_mean": 4.7312,
+      "ft_aug6_mean": 3.4983,
+      "ft_aug6_vs_zeroshot": {
+        "wins": 12,
+        "losses": 5,
+        "p_sign": 0.14346
+      },
+      "ft_aug0_mean": 2.2307,
+      "ft_aug0_vs_zeroshot": {
+        "wins": 14,
+        "losses": 3,
+        "p_sign": 0.01273
+      }
+    },
+    "abs_err_seam_abs_log2_density": {
+      "zeroshot_mean": 0.4282,
+      "ft_aug6_mean": 0.2655,
+      "ft_aug6_vs_zeroshot": {
+        "wins": 10,
+        "losses": 7,
+        "p_sign": 0.62906
+      },
+      "ft_aug0_mean": 0.3061,
+      "ft_aug0_vs_zeroshot": {
+        "wins": 11,
+        "losses": 6,
+        "p_sign": 0.33231
+      }
+    },
+    "seam_abs_log2_density": {
+      "zeroshot_mean": 0.8335,
+      "ft_aug6_mean": 0.5827,
+      "ft_aug6_vs_zeroshot": {
+        "wins": 12,
+        "losses": 5,
+        "p_sign": 0.14346
+      },
+      "ft_aug0_mean": 0.639,
+      "ft_aug0_vs_zeroshot": {
+        "wins": 13,
+        "losses": 4,
+        "p_sign": 0.04904
+      }
+    }
+  }
+}
