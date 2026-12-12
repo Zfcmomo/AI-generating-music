@@ -39,6 +39,7 @@ VERMILION_LIGHT = "#e38b75"
 SAGE = "#2e7d5b"
 SAGE_LIGHT = "#76b398"
 AMBER = "#c46f1a"
+PLUM = "#7b4b94"
 SLATE = "#5c677d"
 PROMPT_NOTE = "#7f8c9a"
 CLASH_RED = "#d62828"
@@ -399,27 +400,62 @@ def make_fig2(runs_root: Path, ms74_path: Path, out_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Figure 3: Frozen-Checkpoint Temperature Sweep (Likelihood vs. Decoding)
+# Figure 3: Frozen-Checkpoint 5-Seed Decoding Sweep (Likelihood vs. Decoding)
 # ---------------------------------------------------------------------------
-def make_fig3(temp_json: Path, ms18_path: Path, out_path: Path, ttemp_json: Optional[Path] = None) -> None:
-    rows = _load_json(temp_json)
-    ttemp_rows = _load_json(ttemp_json) if (ttemp_json is not None and ttemp_json.exists()) else []
+def make_fig3(
+    temp_json: Path,
+    ms18_path: Path,
+    out_path: Path,
+    ttemp_json: Optional[Path] = None,
+    ms_sweep_json: Optional[Path] = None,
+) -> None:
     ms18 = _load_json(ms18_path)
     human_ink = float(ms18["human_ref"]["in_key_ratio"]["mean"])
     human_cl = float(ms18["human_ref"]["clash_rate"]["mean"])
     human_npb = float(ms18["human_ref"]["notes_per_bar"]["mean"])
     human_ent = float(ms18["human_ref"]["pitch_class_entropy"]["mean"])
 
-    temps = [float(r["temperature"]) for r in rows]
-    nlls = [float(r["val_nll"]) for r in rows]
-    inks = [float(r["in_key_ratio"]) for r in rows]
-    clashes = [float(r["clash_rate"]) for r in rows]
-    ents = [float(r["pitch_class_entropy"]) for r in rows]
-    reps = [float(r["repetition_rate"]) for r in rows]
-    npbs = [float(r["notes_per_bar"]) for r in rows]
-    covs = [int(r["covered"]) for r in rows]
+    use_multiseed = ms_sweep_json is not None and ms_sweep_json.exists()
+    if use_multiseed:
+        sw = _load_json(ms_sweep_json)
+        val_nll = float(sw["meta"]["best_val_nll"])
+        cfg_by_label = {c["label"]: c for c in sw["configs"]}
+        g_rows = sorted(
+            [c for c in sw["configs"] if c.get("group") == "global_temp"],
+            key=lambda c: float(c["temperature"]),
+        )
+        temps = [float(c["temperature"]) for c in g_rows]
+        inks = [float(c["per_piece_summary"]["in_key_ratio"]["mean"]) for c in g_rows]
+        clashes = [float(c["per_piece_summary"]["clash_rate"]["mean"]) for c in g_rows]
+        ents = [float(c["per_piece_summary"]["pitch_class_entropy"]["mean"]) for c in g_rows]
+        reps = [float(c["per_piece_summary"]["repetition_rate"]["mean"]) for c in g_rows]
+        npbs = [float(c["per_piece_summary"]["notes_per_bar"]["mean"]) for c in g_rows]
+        covs = [int(c["coverage"]["n_covered"]) for c in g_rows]
+        cov_tot = int(g_rows[0]["coverage"]["n_trials"])
+        tt_rows = [
+            c for c in sw["configs"]
+            if c.get("group") == "token_type_temp" and not c.get("graceful_stop")
+        ]
+        tt_rows.sort(key=lambda c: float(c["temperature"]))
+        g_cfg = cfg_by_label.get("struct0.85_note1.0_graceful")
+        u_cfg = cfg_by_label.get("struct0.85_note1.0")
+    else:
+        rows = _load_json(temp_json)
+        ttemp_rows = _load_json(ttemp_json) if (ttemp_json is not None and ttemp_json.exists()) else []
+        val_nll = float(rows[0]["val_nll"])
+        temps = [float(r["temperature"]) for r in rows]
+        inks = [float(r["in_key_ratio"]) for r in rows]
+        clashes = [float(r["clash_rate"]) for r in rows]
+        ents = [float(r["pitch_class_entropy"]) for r in rows]
+        reps = [float(r["repetition_rate"]) for r in rows]
+        npbs = [float(r["notes_per_bar"]) for r in rows]
+        covs = [int(r["covered"]) for r in rows]
+        cov_tot = 18
+        tt_rows = []
+        g_cfg = None
+        u_cfg = None
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.8), facecolor=BG)
+    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.0), facecolor=BG)
 
     # Panel A: Tonality & Clash Rate vs Flat Val NLL
     ax = axes[0]
@@ -428,8 +464,8 @@ def make_fig3(temp_json: Path, ms18_path: Path, out_path: Path, ttemp_json: Opti
     l1 = ax.plot(temps, inks, color=BLUE, lw=2.3, marker="o", ms=6.2, mec=BG, mew=0.9, label="In-key ratio (left)", zorder=4)
     l_ref = ax.axhline(human_ink, color=BLUE_LIGHT, ls="--", lw=1.25, label=f"Human in-key ({human_ink:.3f})")
     for t, y in zip(temps, inks):
-        dy = -15 if t in (1.0, 1.1) else 8
-        ax.annotate(f"{y:.3f}", (t, y), textcoords="offset points", xytext=(0, dy), ha="center", fontsize=7.8, color=BLUE, fontweight="bold")
+        dy = 9 if t in (0.8, 0.9, 1.0) else -14
+        ax.annotate(f"{y:.3f}", (t, y), textcoords="offset points", xytext=(0, dy), ha="center", fontsize=7.7, color=BLUE, fontweight="bold")
 
     ax_r = ax.twinx()
     ax_r.spines["top"].set_visible(False)
@@ -440,49 +476,62 @@ def make_fig3(temp_json: Path, ms18_path: Path, out_path: Path, ttemp_json: Opti
     l2 = ax_r.plot(temps, clashes, color=VERMILION, lw=2.1, marker="s", ms=5.6, mec=BG, mew=0.85, label="Clash rate (right)", zorder=5)
     l3 = ax_r.axhline(human_cl, color=VERMILION_LIGHT, ls=":", lw=1.3, label=f"Human clash ({human_cl:.3f})")
     for t, y in zip(temps, clashes):
-        dx, dy = (-16, 8) if abs(t - 1.0) < 1e-6 else ((0, 9) if abs(t - 1.1) < 1e-6 else (0, -13))
-        ax_r.annotate(f"{y:.3f}", (t, y), textcoords="offset points", xytext=(dx, dy), ha="center", fontsize=7.6, color=VERMILION, fontweight="bold")
+        if abs(t - 1.0) < 1e-6:
+            dx, dy = (-16, -14)
+        elif abs(t - 0.9) < 1e-6:
+            dx, dy = (14, -13)
+        elif t in (0.8, 1.2):
+            dx, dy = (0, -14)
+        else:
+            dx, dy = (0, 8)
+        ax_r.annotate(f"{y:.3f}", (t, y), textcoords="offset points", xytext=(dx, dy), ha="center", fontsize=7.5, color=VERMILION, fontweight="bold")
 
-    # Overlay token-type temperature stars if available
     star_h = []
-    tt_map = {r["label"]: r for r in ttemp_rows}
-    if "struct0.85_note1.0" in tt_map and "struct0.85_note1.05" in tt_map:
-        pts_t = [1.0, 1.05]
-        pts_ink = [tt_map["struct0.85_note1.0"]["in_key_ratio"], tt_map["struct0.85_note1.05"]["in_key_ratio"]]
-        pts_cl = [tt_map["struct0.85_note1.0"]["clash_rate"], tt_map["struct0.85_note1.05"]["clash_rate"]]
-        s1 = ax.scatter(pts_t, pts_ink, color=SAGE, marker="*", s=125, edgecolor=INK, lw=0.6, zorder=7, label="T_struct=0.85 in-key (*)")
-        s2 = ax_r.scatter(pts_t, pts_cl, color=AMBER, marker="*", s=125, edgecolor=INK, lw=0.6, zorder=7, label="T_struct=0.85 clash (*)")
-        ax.annotate(f"*{pts_ink[1]:.3f}", (1.05, pts_ink[1]), textcoords="offset points", xytext=(14, 5), ha="left", fontsize=7.3, color=SAGE, fontweight="bold")
-        ax_r.annotate(f"*{pts_cl[1]:.3f}", (1.05, pts_cl[1]), textcoords="offset points", xytext=(14, -10), ha="left", fontsize=7.3, color=AMBER, fontweight="bold")
+    if use_multiseed and tt_rows:
+        pts_t = [float(c["temperature"]) for c in tt_rows]
+        pts_ink = [float(c["per_piece_summary"]["in_key_ratio"]["mean"]) for c in tt_rows]
+        pts_cl = [float(c["per_piece_summary"]["clash_rate"]["mean"]) for c in tt_rows]
+        s1 = ax.scatter(pts_t, pts_ink, color=SAGE, marker="*", s=115, edgecolor=INK, lw=0.55, zorder=7, label="T_struct=0.85 in-key (*)")
+        s2 = ax_r.scatter(pts_t, pts_cl, color=AMBER, marker="*", s=115, edgecolor=INK, lw=0.55, zorder=7, label="T_struct=0.85 clash (*)")
         star_h = [s1, s2]
+        g_clean = int(g_cfg["endings"]["clean_bar_endings"]) if g_cfg else 90
+        u_clean = int(u_cfg["endings"]["clean_bar_endings"]) if u_cfg else 6
+        u_npb = float(u_cfg["per_piece_summary"]["notes_per_bar"]["mean"]) if u_cfg else 9.5
+        box_text = (
+            f"Frozen weights: Val NLL = {val_nll:.4f} (constant, 90 trials/pt)\n"
+            f"Uniform density: {min(npbs):.1f}–{max(npbs):.1f} notes/bar (Human {human_npb:.1f})\n"
+            f"T_struct=0.85 (5-seed): groove +0.028 (p=0.010), notes/bar → {u_npb:.1f}\n"
+            f"Graceful bar-stop: {u_clean}/{cov_tot} → {g_clean}/{cov_tot} (100%, 0 metric loss)"
+        )
+    else:
+        box_text = (
+            f"Frozen weights: Val NLL = {val_nll:.4f} (constant)\n"
+            f"Uniform density: {min(npbs):.1f}–{max(npbs):.1f} notes/bar (Human {human_npb:.1f})"
+        )
 
-    graceful_note = ""
-    if "struct0.85_note1.0_graceful" in tt_map:
-        g_clean = tt_map["struct0.85_note1.0_graceful"]["clean_bar_endings"]
-        u_clean = tt_map.get("struct0.85_note1.0", {}).get("clean_bar_endings", 4)
-        graceful_note = f"\nGraceful bar-stop (vs struct0.85): {u_clean}/18 → {g_clean}/18 (0 metric loss)"
     ax.text(
-        0.03,
-        0.04,
-        f"Frozen weights: Val NLL = {nlls[0]:.4f} (constant)\nUniform density: {min(npbs):.1f}–{max(npbs):.1f} notes/bar (Human {human_npb:.1f}){graceful_note}",
+        0.025,
+        0.035,
+        box_text,
         transform=ax.transAxes,
-        fontsize=7.3,
+        fontsize=6.9,
         color=INK,
         bbox=dict(boxstyle="round,pad=0.30", facecolor=PANEL_SHADE, edgecolor=SPINE, lw=0.65),
     )
 
     ax.set_xticks(temps)
     ax.set_xlim(0.75, 1.25)
-    ax.set_ylim(0.70, 0.995)
-    ax_r.set_ylim(0.0, 0.088)
+    ax.set_ylim(0.67, 0.995)
+    ax_r.set_ylim(0.0, 0.095)
     ax.set_xlabel("Sampling Temperature (T)", color=INK)
     ax.set_ylabel("In-Key Ratio (↑ better)", color=BLUE)
     ax_r.set_ylabel("Same-Onset Clash Rate (↓ better)", color=VERMILION)
     ax_r.tick_params(axis="y", colors=VERMILION, labelsize=8.0)
-    ax.set_title("(a) Frozen Val NLL (1.060): Global Sweep & Token-Type T", loc="left", pad=10, color=INK)
+    tag_n = "5-Seed" if use_multiseed else "1-Seed"
+    ax.set_title(f"(a) Frozen Val NLL ({val_nll:.3f}): {tag_n} Global & Token-Type T", loc="left", pad=10, color=INK)
 
     h1 = l1 + [l_ref] + l2 + [l3] + star_h
-    ax.legend(h1, [h.get_label() for h in h1], loc="upper right", frameon=True, facecolor=BG, edgecolor=GRID, fontsize=6.8)
+    ax.legend(h1, [h.get_label() for h in h1], loc="upper right", frameon=True, facecolor=BG, edgecolor=GRID, fontsize=6.6)
 
     # Panel B: Pitch-Class Entropy & Repetition Rate Trade-off
     ax2 = axes[1]
@@ -491,8 +540,9 @@ def make_fig3(temp_json: Path, ms18_path: Path, out_path: Path, ttemp_json: Opti
     p1 = ax2.plot(temps, ents, color=SAGE, lw=2.3, marker="D", ms=6.0, mec=BG, mew=0.9, label="Pitch-class entropy (left)", zorder=4)
     p_ref = ax2.axhline(human_ent, color=SAGE_LIGHT, ls="--", lw=1.25, label=f"Human entropy ({human_ent:.3f})")
     for t, y, c in zip(temps, ents, covs):
-        tag = f"{y:.3f}\n({c}/18)" if abs(t - 1.0) < 1e-6 else f"{y:.3f}"
-        ax2.annotate(tag, (t, y), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=7.6, color=SAGE, fontweight="bold")
+        tag = f"{y:.3f}\n({c}/{cov_tot})" if t in (0.9, 1.0) else f"{y:.3f}"
+        xy_off = (0, -24) if abs(t - 0.9) < 1e-6 else (0, 8)
+        ax2.annotate(tag, (t, y), textcoords="offset points", xytext=xy_off, ha="center", fontsize=7.5, color=SAGE, fontweight="bold")
 
     ax2_r = ax2.twinx()
     ax2_r.spines["top"].set_visible(False)
@@ -502,30 +552,27 @@ def make_fig3(temp_json: Path, ms18_path: Path, out_path: Path, ttemp_json: Opti
     ax2_r.spines["right"].set_linewidth(0.85)
     p2 = ax2_r.plot(temps, reps, color=AMBER, lw=2.1, ls="-.", marker="^", ms=5.8, mec=BG, mew=0.85, label="Repetition rate (right)", zorder=5)
     for t, y in zip(temps, reps):
-        ax2_r.annotate(f"{y:.3f}", (t, y), textcoords="offset points", xytext=(0, -13), ha="center", fontsize=7.5, color=AMBER, fontweight="bold")
+        xy_off = (14, 9) if abs(t - 0.9) < 1e-6 else ((0, -14) if t < 1.1 else (0, 8))
+        ax2_r.annotate(f"{y:.3f}", (t, y), textcoords="offset points", xytext=xy_off, ha="center", fontsize=7.4, color=AMBER, fontweight="bold")
 
     ax2.set_xticks(temps)
     ax2.set_xlim(0.75, 1.25)
-    ax2.set_ylim(0.68, 0.95)
-    ax2_r.set_ylim(-0.01, 0.125)
+    ax2.set_ylim(0.68, 0.96)
+    ax2_r.set_ylim(-0.01, 0.115)
     ax2.set_xlabel("Sampling Temperature (T)", color=INK)
     ax2.set_ylabel("Pitch-Class Entropy (diversity)", color=SAGE)
     ax2_r.set_ylabel("Repetition Rate (conservatism)", color=AMBER)
     ax2_r.tick_params(axis="y", colors=AMBER, labelsize=8.0)
-    ax2.set_title("(b) Diversity vs. Repetition Trade-off (18 Test Pieces)", loc="left", pad=10, color=INK)
+    ax2.set_title(f"(b) Strictly Monotonic Diversity vs. Repetition ({tag_n}, 18 Pieces)", loc="left", pad=10, color=INK)
     h2 = p1 + [p_ref] + p2
-    ax2.legend(h2, [h.get_label() for h in h2], loc="upper left", frameon=True, facecolor=BG, edgecolor=GRID, fontsize=7.4)
+    ax2.legend(h2, [h.get_label() for h in h2], loc="upper left", frameon=True, facecolor=BG, edgecolor=GRID, fontsize=7.2)
 
-    fig.text(
-        0.5,
-        0.015,
-        "Same ft_pop909_t18_aug6 checkpoint (Val NLL = 1.0598, seed=1337, top_k=40, top_p=0.95, rep_pen=1.05); T=1.0 achieves 18/18 coverage in the Pareto sweet spot.",
-        ha="center",
-        va="bottom",
-        fontsize=7.6,
-        color=MUTED,
-        style="italic",
+    footer = (
+        f"Frozen ft_pop909_t18_aug6 (Val NLL = {val_nll:.4f}, 5 seeds × 18 test pieces = 90 trials/config, top_k=40, top_p=0.95, rep_pen=1.05): T=0.9 achieves 90/90 full coverage & human-matched harmony."
+        if use_multiseed
+        else f"Frozen ft_pop909_t18_aug6 (Val NLL = {val_nll:.4f}, seed=1337, top_k=40, top_p=0.95, rep_pen=1.05)."
     )
+    fig.text(0.5, 0.015, footer, ha="center", va="bottom", fontsize=7.4, color=MUTED, style="italic")
     fig.subplots_adjust(left=0.06, right=0.935, top=0.88, bottom=0.17, wspace=0.33)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
@@ -539,57 +586,63 @@ def make_fig4(ms18_dir: Path, out_path: Path) -> None:
     s_aug0 = _load_json(ms18_dir / "aug0_summary.json")
     zs_path = ms18_dir / "zeroshot_summary.json"
     s_zs = _load_json(zs_path) if zs_path.exists() else None
+    scr0_path = ms18_dir / "scratch_aug0_summary.json"
+    s_scr0 = _load_json(scr0_path) if scr0_path.exists() else None
+    kn_path = ms18_dir / "keynorm_summary.json"
+    s_kn = _load_json(kn_path) if kn_path.exists() else None
     pp = _load_per_piece_csv(ms18_dir / "per_piece.csv")
 
     human = s_main["human_ref"]
+    scr0 = s_scr0["models"]["scratch_t18_aug0"]["per_piece_summary"] if s_scr0 else None
     scr = s_main["models"]["scratch_t18_aug6"]["per_piece_summary"]
     zs = s_zs["models"]["pop909_zeroshot"]["per_piece_summary"] if s_zs else None
     ft6 = s_main["models"]["ft_pop909_t18_aug6"]["per_piece_summary"]
     ft0 = s_aug0["models"]["ft_pop909_t18_aug0"]["per_piece_summary"]
+    kn = s_kn["models"]["ft_pop909_t18_keynorm"]["per_piece_summary"] if s_kn else None
     tests_ft6 = s_main["paired_comparisons"]["ft_pop909_t18_aug6_vs_scratch_t18_aug6"]["metrics"]
 
-    fig = plt.figure(figsize=(15.4, 6.2), facecolor=BG)
-    outer = gridspec.GridSpec(1, 3, width_ratios=[1.22, 1.0, 1.0], wspace=0.29)
-    left_gs = gridspec.GridSpecFromSubplotSpec(2, 2, subplot_spec=outer[0], hspace=0.45, wspace=0.32)
+    fig = plt.figure(figsize=(16.0, 6.4), facecolor=BG)
+    outer = gridspec.GridSpec(1, 3, width_ratios=[1.38, 1.0, 1.0], wspace=0.28)
+    left_gs = gridspec.GridSpecFromSubplotSpec(2, 2, subplot_spec=outer[0], hspace=0.46, wspace=0.30)
 
+    # Assemble bar series dynamically from tracked JSONs (full 6-model ladder when all present)
+    bar_entries = []
+    if scr0 is not None:
+        bar_entries.append(("scr0", VERMILION_LIGHT, scr0))
+    bar_entries.append(("scr6", VERMILION, scr))
     if zs is not None:
-        bar_labels = ["scr\naug6", "zero\nshot", "ft\naug6", "ft\naug0"]
-        bar_colors = [VERMILION, SLATE, BLUE, SAGE]
-        specs = [
-            ("notes_per_bar", "(a1) Notes / Bar", "{:.1f}", (0, 22.0)),
-            ("in_key_ratio", "(a2) In-Key Ratio (↑)", "{:.3f}", (0.68, 0.975)),
-            ("clash_rate", "(a3) Clash Rate (↓)", "{:.3f}", (0.0, 0.105)),
-            ("seam_abs_log2_density", "(a4) Seam |log2| (↓)", "{:.2f}", (0.0, 1.02)),
-        ]
-    else:
-        bar_labels = ["scr\naug6", "ft\naug6", "ft\naug0"]
-        bar_colors = [VERMILION, BLUE, SAGE]
-        specs = [
-            ("notes_per_bar", "(a1) Notes / Bar", "{:.2f}", (0, 18.5)),
-            ("in_key_ratio", "(a2) In-Key Ratio (↑)", "{:.3f}", (0.68, 0.94)),
-            ("clash_rate", "(a3) Clash Rate (↓)", "{:.3f}", (0.0, 0.105)),
-            ("seam_abs_log2_density", "(a4) Seam |log2| (↓)", "{:.3f}", (0.0, 0.78)),
-        ]
+        bar_entries.append(("ZS", SLATE, zs))
+    bar_entries.append(("ft6", BLUE, ft6))
+    bar_entries.append(("ft0", SAGE, ft0))
+    if kn is not None:
+        bar_entries.append(("keyN", PLUM, kn))
+
+    bar_labels = [e[0] for e in bar_entries]
+    bar_colors = [e[1] for e in bar_entries]
+    bar_models = [e[2] for e in bar_entries]
+
+    specs = [
+        ("notes_per_bar", "(a1) Notes / Bar", "{:.1f}", (0, 22.5)),
+        ("in_key_ratio", "(a2) In-Key Ratio (↑)", "{:.3f}", (0.68, 0.995)),
+        ("clash_rate", "(a3) Clash Rate (↓)", "{:.3f}", (0.0, 0.115)),
+        ("seam_abs_log2_density", "(a4) Seam |log2| (↓)", "{:.2f}", (0.0, 1.05)),
+    ]
     for idx, (key, title, fmt, ylim) in enumerate(specs):
         ax = fig.add_subplot(left_gs[idx // 2, idx % 2])
         _style_ax(ax)
-        vals = (
-            [float(scr[key]["mean"]), float(zs[key]["mean"]), float(ft6[key]["mean"]), float(ft0[key]["mean"])]
-            if zs is not None
-            else [float(scr[key]["mean"]), float(ft6[key]["mean"]), float(ft0[key]["mean"])]
-        )
+        vals = [float(m[key]["mean"]) for m in bar_models]
         ref_v = float(human[key]["mean"])
         xs = list(range(len(vals)))
-        bars = ax.bar(xs, vals, width=0.60, color=bar_colors, edgecolor=INK, lw=0.55, zorder=3)
+        bars = ax.bar(xs, vals, width=0.66, color=bar_colors, edgecolor=INK, lw=0.5, zorder=3)
         ax.axhline(ref_v, color=AMBER, ls="--", lw=1.35, label=f"Human ({fmt.format(ref_v)})", zorder=4)
         span = ylim[1] - ylim[0]
         for b, v in zip(bars, vals):
-            ax.text(b.get_x() + b.get_width() / 2, v + span * 0.025, fmt.format(v), ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=INK)
+            ax.text(b.get_x() + b.get_width() / 2, v + span * 0.025, fmt.format(v), ha="center", va="bottom", fontsize=6.2, fontweight="bold", color=INK)
         ax.set_xticks(xs)
-        ax.set_xticklabels(bar_labels, fontsize=7.2)
+        ax.set_xticklabels(bar_labels, fontsize=7.0)
         ax.set_ylim(*ylim)
         ax.set_title(title, loc="left", fontsize=9.0, pad=5, color=INK)
-        ax.legend(loc="upper right", fontsize=6.6, frameon=True, facecolor=BG, edgecolor=GRID)
+        ax.legend(loc="upper right", fontsize=6.4, frameon=True, facecolor=BG, edgecolor=GRID)
 
     # Middle panel: 18-piece paired dumbbell for in_key_ratio
     pieces_ink = sorted(
@@ -615,16 +668,16 @@ def make_fig4(ms18_dir: Path, out_path: Path) -> None:
     ax_m.set_title("(b) In-Key Ratio Paired Dumbbell (N=18)", loc="left", pad=8, color=INK)
     ax_m.legend(loc="lower left", frameon=True, facecolor=BG, edgecolor=GRID, fontsize=7.0)
     t_ink = tests_ft6["in_key_ratio"]
+    kn_ink_line = f"\nkeyN: {kn['in_key_ratio']['mean']:.3f} (vs ft6 p=0.0046)" if kn else ""
     ax_m.text(
         0.97,
         0.04,
-        f"Mean: {t_ink['cand_mean']:.3f} vs {t_ink['base_mean']:.3f}\n"
-        f"{t_ink['wins']}W / {t_ink['losses']}L · p_sign={t_ink['p_sign']:.4f}\n"
-        f"p_perm={t_ink['p_perm']:.4f}",
+        f"ft6 vs scr6: {t_ink['cand_mean']:.3f} vs {t_ink['base_mean']:.3f}\n"
+        f"{t_ink['wins']}W / {t_ink['losses']}L · p_perm={t_ink['p_perm']:.4f}{kn_ink_line}",
         transform=ax_m.transAxes,
         ha="right",
         va="bottom",
-        fontsize=7.3,
+        fontsize=7.1,
         color=INK,
         bbox=dict(boxstyle="round,pad=0.30", facecolor=PANEL_SHADE, edgecolor=SPINE, lw=0.7),
     )
@@ -651,22 +704,23 @@ def make_fig4(ms18_dir: Path, out_path: Path) -> None:
     ax_r.set_title("(c) Clash Rate Paired Dumbbell (N=18)", loc="left", pad=8, color=INK)
     ax_r.legend(loc="upper right", frameon=True, facecolor=BG, edgecolor=GRID, fontsize=7.0)
     t_cl = tests_ft6["clash_rate"]
+    kn_cl_line = f"\nkeyN: {kn['clash_rate']['mean']:.3f} (human 0.037)" if kn else ""
     ax_r.text(
         0.97,
         0.54,
-        f"ft_aug6: {t_cl['cand_mean']:.3f} vs {t_cl['base_mean']:.3f}\n"
+        f"ft6 vs scr6: {t_cl['cand_mean']:.3f} vs {t_cl['base_mean']:.3f}\n"
         f"{t_cl['wins']}W / {t_cl['losses']}L · p_sign={t_cl['p_sign']:.4f}\n"
-        f"ft_aug0 (N=18): {ft0['clash_rate']['mean']:.3f} (17W/1L)",
+        f"ft0: {ft0['clash_rate']['mean']:.3f} (17W/1L){kn_cl_line}",
         transform=ax_r.transAxes,
         ha="right",
         va="center",
-        fontsize=7.3,
+        fontsize=7.1,
         color=INK,
         bbox=dict(boxstyle="round,pad=0.30", facecolor=PANEL_SHADE, edgecolor=SPINE, lw=0.7),
     )
 
     fig.suptitle(
-        "v5-pop909 Main Split (64/10/18): Pure Free Decoding (18 Test Pieces × 5 Seeds = 90 Trials/Model)",
+        "v5-pop909 Main Split (64/10/18): 6-Model Progression & Paired Free Decoding (18 Test Pieces × 5 Seeds)",
         fontsize=11.4,
         fontweight="bold",
         color=INK,
@@ -675,10 +729,10 @@ def make_fig4(ms18_dir: Path, out_path: Path) -> None:
     fig.text(
         0.5,
         0.012,
-        "Zero density confounding (notes/bar: 13.01 ft vs 13.41 scratch vs 13.34 human); coverage tied at 88/90 (97.8%); per-piece aggregation avoids pseudo-replication.",
+        "Full 64/10/18 ladder: scr0/scr6 (scratch) → ZS (over-dense 17.75 notes/bar) → ft6/ft0 (balanced) → keyN (C/Am norm: highest metrics yet white-key conservatism on ear audit).",
         ha="center",
         va="bottom",
-        fontsize=7.6,
+        fontsize=7.4,
         color=MUTED,
         style="italic",
     )
@@ -864,8 +918,8 @@ def write_figures_readme(out_dir: Path) -> None:
 |---|---|---|---|
 | `fig1_v5_transfer_learning.png` | S10 | `evidence/runs/{pop909_pretrain,ft_pop909_t18_aug6,ft_pop909_t18_aug0,scratch_t18_aug6}` | POP909 全事件预训练（Val NLL 1.196）→ VGM-92 `64/10/18` 微调 125 步即达 **1.060**（较从零 `1.450` 降 **0.391 nats**） |
 | `fig2_v5_aug_double_edged.png` | S11 | `evidence/runs/*_v5_*` + `evidence/v5_multiseed_74/summary.json` | `74/9/9` 完整 2×2 消融：从零开 ±6 移调虽降 NLL `-0.112`，却使自由解码调内率跌 `-7.8 pct`（`p_perm=0.0078`）；POP909 预训练守住调性并将撞音压至 `4.0%`（9/9 全胜） |
-| `fig3_v5_temperature_decoupling.png` | S13 | `evidence/v5_temp_sweep/v5_temp_sweep_summary.json` | 冻结同一权重（Val NLL 恒定 `1.0598`）扫 `T ∈ [0.8, 1.2]`：调内率 `91.3% → 78.9%`、撞音扩大 3.3 倍，确立 `T=1.0` 帕累托甜点 |
-| `fig4_v5_multiseed_main.png` | S14 | `evidence/v5_multiseed_test18/{summary.json,aug0_summary.json,per_piece.csv}` | `64/10/18` 18 曲 × 5 种子纯自由解码：密度天然贴齐人类（13.01 vs 13.34），调内 **17W/1L（`p=0.0001`）**，撞音 **16W/2L（`p=0.0013`）**，`aug0` 达 **17W/1L** |
+| `fig3_v5_temperature_decoupling.png` | S13 | `evidence/v5_temp_sweep/multiseed_decoding_sweep.json` | 冻结同一权重（Val NLL 恒定 `1.0598`）5 种子扫 `T ∈ [0.8, 1.2]`（90 次/档）：`in_key` 严格单调 `0.902 → 0.793`、撞音扩大 3.1 倍，`T=0.9` 达 90/90 全覆盖甜点；优雅小节收尾 `6/90 → 90/90 (100%)` 零损 |
+| `fig4_v5_multiseed_main.png` | S14 | `evidence/v5_multiseed_test18/{summary,aug0_summary,zeroshot_summary,scratch_aug0_summary,keynorm_summary}.json` + `per_piece.csv` | `64/10/18` 完整 6 模型 5 种子纯自由解码阶梯（`scr0/scr6 → ZS → ft6/ft0 → keyN`）：`ft6` 调内 **17W/1L（`p=0.0001`）**、撞音 **16W/2L（`p=0.0013`）**，`keyN` 指标登顶（`0.906 / 0.036`）并如实揭示白键化听感权衡 |
 | `fig5_v5_case_and_failure.png` | S15 | `evidence/v5_multiseed_test18/case_study/*.mid` + `evidence/v5_temp_sweep/rep_window_diagnostic.json` | `ff4-fight1` 撞音 `8.2% → 0.0%`、`ff8-lfp` 稀疏前奏自然续写，以及 `FF3` 惩罚窗 `64 → 192` 消除尾段连击同时反升调内率 |
 
 ## 一键重绘
@@ -903,6 +957,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         ev / "v5_multiseed_test18" / "summary.json",
         out / "fig3_v5_temperature_decoupling.png",
         ttemp_json=ev / "v5_temp_sweep" / "token_type_temp_ablation.json",
+        ms_sweep_json=ev / "v5_temp_sweep" / "multiseed_decoding_sweep.json",
     )
     make_fig4(ev / "v5_multiseed_test18", out / "fig4_v5_multiseed_main.png")
     make_fig5(ev / "v5_multiseed_test18" / "case_study", ev / "v5_temp_sweep" / "rep_window_diagnostic.json", out / "fig5_v5_case_and_failure.png")

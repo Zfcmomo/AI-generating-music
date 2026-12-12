@@ -41,7 +41,7 @@ d7e83a4b77c24b0c1acad9ce933ce240ce417c7b7d7d82bc23527a0710e9c5b7  03_FF3_Third_P
 
 [listening_manifest.json](v5_samples/listening_manifest.json) 记录了全部 4 首曲目，其中 2 首按固定随机种子 `20261211` 抽取（对应 4 首曲目的 `scratch_t18_aug6` 与 `ft_pop909_t18_aug6` 完整 MIDI 均归档于 [05_tuning/evidence/v5_multiseed_test18/case_study/](../../05_tuning/evidence/v5_multiseed_test18/case_study/)）：
 
-- `FF3_Third_Phase_Final_(Piano)`（接缝 9.68 s）：A `in_key=0.6860, clash=0.1176` vs B **`in_key=0.8390, clash=0.0357`**（该曲也触发了后续重复惩罚窗 `64 → 192` 的尾部滞留治理，见 [05 调优指南](../../05_tuning/README.md#53-尾部重复治理诊断ff3-惩罚窗-64--192)）。
+- `FF3_Third_Phase_Final_(Piano)`（接缝 9.68 s）：A `in_key=0.6860, clash=0.1176` vs B **`in_key=0.8390, clash=0.0357`**（该曲也触发了后续重复惩罚窗 `64 → 192` 的尾部滞留治理，见 [05 调优指南](../../05_tuning/README.md#52-尾部重复治理诊断ff3-惩罚窗-64--192)）。
 - `waltz_de_choco`（接缝 8.47 s，3/4 拍对照）：A `in_key=0.8584, clash=0.1000` vs B `in_key=0.7454, clash=0.0000`（微调版撞音归零，而单个种子 1337 上调内率低于从零；跨 5 种子均值上微调版为 0.8554 vs 0.8307，直接印证了为何必须用多随机种子评测而非单种子结论）。
 
 ### 试听解释边界

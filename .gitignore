@@ -31,12 +31,14 @@ assets/checkpoint_parts/*/*.bin
 
 # Cloud bundling artifacts
 deploy/_stage/
+deploy/*.log
 deploy/ai-music-bundle.zip
 deploy/ai-music-aug-bundle.zip
 deploy/ai-music-pop909-bundle.zip
 deploy/ai-music-t4-extra-bundle.zip
 deploy/patch*.zip
 deploy/patch_tsd.zip
+/.tools/
 
 # Local root scratch / redundant archives (kept off Git; v1 notebook/midi moved to legacy/)
 /best_model.pth

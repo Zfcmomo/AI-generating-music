@@ -24,6 +24,7 @@
 | `run_v5_decoding_sweep.py` | 5 种子冻结权重解码扫描：在 18 首独立测试曲 × 5 种子上成批评测全局温度 `T ∈ [0.8, 1.2]`、分类型控温（`struct_temperature`）与小节边界优雅收尾。 |
 | `evaluate.py` | 单模型 26 维标准评测：含 `random` / `unigram` / `order-1 Markov` 三基线、集合级 JS 散度、Bootstrap CI 与 7 项失效告警检查。 |
 | `make_presentation_figures.py` | 从已归档训练日志、评测产物与案例 MIDI 自动绘制汇报级配图。 |
+| `audition_piece.py` | 一键四轨等响试听工具：针对 18 首独立测试曲任意曲目截取 8s 原曲前奏 + 12s 续写，输出 `origin / scratch / ft_pop909 / ft_keynorm` 真钢琴 WAV 与逐轨指标。 |
 | `make_demo_midis.py` | 生成 10 首确定性程序合成 MIDI fixture，供纯 CPU 8 步冒烟测试使用。 |
 | `render_demo_wav.py` | 调用内置纯 NumPy 五谐波加法合成器，将单个 MIDI 离线渲染为 WAV。 |
 

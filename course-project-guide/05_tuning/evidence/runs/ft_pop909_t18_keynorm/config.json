@@ -1,0 +1,89 @@
+{
+  "data": {
+    "midi_dir": "Classical Piano Midi Music/midi_songs",
+    "processed_dir": "data/processed_v5_test18_keynorm",
+    "steps_per_beat": 4,
+    "ppq": 480,
+    "pitch_lo": 21,
+    "pitch_hi": 108,
+    "max_polyphony": 10,
+    "val_ratio": 0.11,
+    "test_ratio": 0.2,
+    "seq_len": 1024,
+    "stride": 512,
+    "min_piece_tokens": 64,
+    "transpose_aug": 0
+  },
+  "tokenizer": {
+    "name": "remi",
+    "use_velocity": true,
+    "use_tempo": false,
+    "use_timesig": true,
+    "max_positions": 32,
+    "max_duration": 64,
+    "max_shift": 64
+  },
+  "model": {
+    "arch": "transformer",
+    "n_layers": 6,
+    "n_heads": 6,
+    "d_model": 192,
+    "d_ff": null,
+    "dropout": 0.12,
+    "max_seq_len": 1024,
+    "rope_theta": 10000.0,
+    "tie_embeddings": true,
+    "bias": false,
+    "grad_checkpoint": false,
+    "d_state": 16,
+    "d_conv": 4
+  },
+  "train": {
+    "batch_size": 16,
+    "grad_accum": 1,
+    "lr": 0.0001,
+    "min_lr": 1e-05,
+    "warmup_steps": 40,
+    "max_steps": 600,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "label_smoothing": 0.0,
+    "eval_every": 25,
+    "eval_batches": 20,
+    "save_every": 300,
+    "patience": 10,
+    "num_workers": 0,
+    "amp": true,
+    "compile": false,
+    "mask_token_types": []
+  },
+  "sampling": {
+    "temperature": 1.0,
+    "struct_temperature": null,
+    "top_k": 40,
+    "top_p": 0.95,
+    "repetition_penalty": 1.05,
+    "repetition_window": 64,
+    "max_new_tokens": 768,
+    "constrained": true,
+    "seed": 1337
+  },
+  "eval": {
+    "n_samples": 16,
+    "bootstrap": 1000,
+    "n_gram": 4,
+    "reference_split": "test",
+    "baselines": [
+      "random",
+      "unigram",
+      "markov"
+    ]
+  },
+  "run": {
+    "seed": 1337,
+    "out_dir": "runs/ft_pop909_t18_keynorm",
+    "device": "auto",
+    "deterministic": false,
+    "notes": "POP909 预训练 → VGM-92 64/10/18 主线微调（lr=1e-4，aug=±6，每 25 步密验证）"
+  }
+}

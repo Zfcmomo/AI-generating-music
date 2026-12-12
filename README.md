@@ -8,11 +8,13 @@
 ## v5-pop909 核心结果（当前对外唯一口径）
 
 - **POP909 真实节拍对齐与全事件监督预训练**：909 首（`727/91/91`，5,252,677 token，1,486,001 音符，0 失败）经 `beat_midi.txt` 强拍锚定后，1/16 网格命中率中位数由 **2.08% 跃升至 97.65%**（均值 30.04% → 94.18%）；启用 CC64 延音踏板展开后，截断极短音（`<1/16` 格）仅 **2.29%**。预训练采用**全 206 词表事件联合监督**（`mask_token_types: []`，4,000 步，best val NLL **1.1956 @ step 3750**），彻底无需任何时值损失屏蔽补丁。详见 [POP909 清单](course-project-guide/02_data/v5_pop909_audit/pop909_manifest.json)。
-- **主线 `64/10/18` 扩大测试集（18 首 test × 5 种子 = 90 试验/模型，纯自由解码，无伪重复）**：
+- **主线 `64/10/18` 扩大测试集（18 首 test × 5 种子 = 90 试验/模型，完整 6 模型阶梯，纯自由解码，无伪重复）**：
   - `ft_pop909_t18_aug6`（best val NLL **1.0598 @ step 125**，test NLL **1.2195**）vs `scratch_t18_aug6`（best val NLL **1.4504 @ step 750**，test NLL **1.5109**）：
     - **调内音比例 `in_key_ratio`**：**0.866 vs 0.771**（+0.095，真曲 0.879；逐曲 **17 胜 1 负**，`p_sign = 0.0001`，`p_perm = 0.0001`，95% CI `[+0.0678, +0.1233]`）。
     - **同起音撞音率 `clash_rate`**：全 18 曲 **0.052 vs 0.081**（真曲 0.037；逐曲 **16 胜 2 负**，`p_sign = 0.0013`，`p_perm = 0.0558`）。
-    - **双敏感性复核**：（1）剔除与训练集 `FF4` 存在 37.1% 窗口重合且恰为极端离群点的 `ff4_piano_collections-main_theme`（N=17）后，`clash_rate` 为 **0.038 vs 0.080**（**16 胜 1 负**，`p_sign = 0.0003`，`p_perm = 0.0002`，CI `[-0.0544, -0.0271]`）；（2）微调关闭移调 `ft_pop909_t18_aug0` 在全 18 曲上 `in_key_ratio` **0.877 vs 0.771**（`p_perm = 0.0004`）、`clash_rate` **0.044 vs 0.081**（**17 胜 1 负**，`p_sign = 0.0001`，`p_perm = 0.0024`，CI `[-0.0521, -0.0146]`），均全面显著。
+    - **完整 2×2 与双敏感性复核**：（1）剔除与训练集 `FF4` 存在 37.1% 窗口重合的离群曲 `ff4_piano_collections-main_theme`（N=17）后，`clash_rate` 为 **0.038 vs 0.080**（**16 胜 1 负**，`p_perm = 0.0002`）；（2）补齐 `scratch_t18_aug0` 后，无移调纯预训练 `ft_t18_aug0 vs scratch_t18_aug0` 在全 18 曲上实现调内 **0.877 vs 0.807**（**16 胜 2 负**，`p_perm = 0.0003`）、撞音 **0.044 vs 0.091**（**17 胜 1 负**，`p_perm = 0.0013`）且密度 MAE 最优（**2.111**）；（3）未微调 `pop909_zeroshot` 密度暴涨至 **17.75 音/小节**（MAE 4.731）、接缝跳变 0.833 且覆盖率跌至 88.9%，证伪「零样本即可替代微调」。
+  - **C/Am 调性归一化（`ft_pop909_t18_keynorm`）——指标与听感的双面洞见**：严格仅由 8s 前奏估计移调量（0/20,712 音符越界）可将 `in_key` 进一步推至 **0.906**（vs `ft_aug6` `p_perm = 0.0046`）、`pc_js` 漂移降至 **0.236**（`p_perm = 0.0454`）、撞音压平真曲（**0.036 vs 0.037**）；但同步 18 曲试听复核发现其 `in_key` 反超真曲（0.879）且 `pc_ent` 降至 0.787，部分曲目显出“白键化偏单调”，直证代理指标与主观审美的权衡。
+  - **冻结权重 5 种子解码扫描（9 组 × 18 曲 × 5 种子 = 810 次试验）**：全局温度 `T ∈ [0.8, 1.2]` 100% 严格单调（`in_key 0.902→0.793`、`clash 0.023→0.072`），**`T=0.9`** 达 90/90 全覆盖与人曲匹配甜点；小节边界优雅收尾将完整小节收束率由 **6/90（6.7%）拉至 90/90（100%）**且 12s 指标逐位零损；同时 5 种子复核如实纠偏了单种子分类型控温假象（`T_struct=0.85` 稳定提 `groove +0.028 p=0.010`，代价为密度变稀 `−3.52 p=0.0004`）。
   - **26 维多样性与零机械复读验证**：`ft_pop909_t18_aug6` 0 项失效告警，`repetition_rate` 仅 **0.023**（真曲 0.308）、`novelty` **0.977**、`motif_reuse` **0.791**，证明调性提升并非靠复读换取。
 - **复核切分 `74/9/9` 完整 2×2 消融（移调增广双刃剑发现）**：纯从零训练开启 ±6 移调（`scratch_aug6 vs scratch_aug0`）虽降低验证 NLL（1.5143 → 1.4025），却在自由解码中显著破坏调性（`in_key_ratio` **0.844 → 0.766**，1 胜 8 负，`p_perm = 0.0078`；`clash_rate` **0.073 → 0.099**）；而 POP909 预训练在无移调下对 `scratch_aug0` 实现 `clash_rate` **9/9 全胜**（0.040 vs 0.073，`p_perm = 0.0039`），且接缝跳变同步收窄（0.653 vs 0.804，8/9 胜，`p_sign = 0.0391`）。
 - **尾部重复惩罚窗治理（`FF3` 案例）**：将重复惩罚窗由 `64` 扩至 `192`（保持 `rep_penalty=1.05`）可将典型卡顿曲 `FF3_Third_Phase_Final_(Piano)` 的尾段最大同音连击从 **7 降至 4**、唯一音高数从 **11 增至 18**、`in_key` 由 **0.8125 升至 0.8893**，且在对照曲 `waltz_de_choco` 上无副作用；过度惩罚（`win=256, pen=1.10/1.15`）则会破坏调性与协和度。
@@ -22,9 +24,9 @@
 
 ### 核心训练曲线与证据导航
 
-- **POP909 预训练曲线**：[pop909_pretrain/curves.png](course-project-guide/05_tuning/evidence/runs/pop909_pretrain/curves.png)（4,000 步，best val NLL 1.1956 @ 3750）
-- **64/10/18 主线曲线**：[ft_pop909_t18_aug6/curves.png](course-project-guide/05_tuning/evidence/runs/ft_pop909_t18_aug6/curves.png) · [ft_pop909_t18_aug0/curves.png](course-project-guide/05_tuning/evidence/runs/ft_pop909_t18_aug0/curves.png) · [scratch_t18_aug6/curves.png](course-project-guide/05_tuning/evidence/runs/scratch_t18_aug6/curves.png)
-- **多随机种子评测报告**：[64/10/18 主线汇总](course-project-guide/05_tuning/evidence/v5_multiseed_test18/summary.md) · [64/10/18 aug=0 敏感性汇总](course-project-guide/05_tuning/evidence/v5_multiseed_test18/aug0_summary.md) · [74/9/9 2×2 消融汇总](course-project-guide/05_tuning/evidence/v5_multiseed_74/summary.md)
+- **POP909 预训练曲线**：[pop909_pretrain/curves.png](course-project-guide/05_tuning/evidence/runs/pop909_pretrain/curves.png)（1.1956） · [pop909_pretrain_keynorm/curves.png](course-project-guide/05_tuning/evidence/runs/pop909_pretrain_keynorm/curves.png)（1.1520）
+- **64/10/18 主线曲线**：[ft_pop909_t18_aug6/curves.png](course-project-guide/05_tuning/evidence/runs/ft_pop909_t18_aug6/curves.png) · [ft_pop909_t18_aug0/curves.png](course-project-guide/05_tuning/evidence/runs/ft_pop909_t18_aug0/curves.png) · [ft_pop909_t18_keynorm/curves.png](course-project-guide/05_tuning/evidence/runs/ft_pop909_t18_keynorm/curves.png) · [scratch_t18_aug6/curves.png](course-project-guide/05_tuning/evidence/runs/scratch_t18_aug6/curves.png) · [scratch_t18_aug0/curves.png](course-project-guide/05_tuning/evidence/runs/scratch_t18_aug0/curves.png)
+- **多随机种子评测报告**：[64/10/18 主线汇总](course-project-guide/05_tuning/evidence/v5_multiseed_test18/summary.md) · [64/10/18 aug=0](course-project-guide/05_tuning/evidence/v5_multiseed_test18/aug0_summary.md) · [Zero-shot 拆解](course-project-guide/05_tuning/evidence/v5_multiseed_test18/zeroshot_summary.md) · [C/Am 调性归一化](course-project-guide/05_tuning/evidence/v5_multiseed_test18/keynorm_summary.md) · [5 种子 810 次解码扫描](course-project-guide/05_tuning/evidence/v5_temp_sweep/multiseed_decoding_sweep.md) · [74/9/9 2×2 消融](course-project-guide/05_tuning/evidence/v5_multiseed_74/summary.md)
 - **离线 A/B 速听样例**：[course-project-guide/04_implementation/demo/README.md](course-project-guide/04_implementation/demo/README.md)
 
 ## 领域说明：流行钢琴编配（POP909）→ VGM 钢琴改编（VGM-92）
