@@ -1,6 +1,6 @@
 # 02 数据集选取、对齐制作与泄露审计（v5-pop909）
 
-**本节交付**（成员 B，S5–S7）包括双语料数据卡、POP909 `beat_midi.txt` 强拍对齐与 CC64 延音展开实证、VGM-92 双切分与延续性审计报告，以及跨曲库 0 泄露 / 域内同主题候选核查记录。核心证据归档于 [`v5_pop909_audit/`](v5_pop909_audit/pop909_manifest.json) 与 [`evidence/target/`](evidence/target/manifest.json)。
+**本节交付**（成员 B，S5–S7）包括双语料数据卡、POP909 `beat_midi.txt` 强拍对齐与 CC64 延音展开实证、VGM-92 双切分冻结清单（主切分 `64/10/18` 见 [`v5_pop909_audit/splits_t18.json`](v5_pop909_audit/splits_t18.json)，复核切分 `74/9/9` 见 [`evidence/target/splits.json`](evidence/target/splits.json)）与延续性审计报告，以及跨曲库 0 泄露 / 域内同主题候选核查记录。核心证据归档于 [`v5_pop909_audit/`](v5_pop909_audit/pop909_manifest.json) 与 [`evidence/target/`](evidence/target/manifest.json)。
 
 ## 1. 双语料来源与定位
 
@@ -40,8 +40,8 @@ POP909 原始 MIDI 直接裸量化存在三大致命畸变（详见 `src/musicge
 
 为克服历史 9 首测试集统计检验力偏弱的问题，`v5-pop909` 采用双切分设计（均按曲名稳定哈希切分，短曲在 `WindowDataset` 中右填充 `<pad>` 且损失忽略，零曲目丢失）：
 
-- **主切分 `64 / 10 / 18`**（`configs/remi_small_test18.yaml` → `data/processed_v5_test18`）：独立测试集扩大 2 倍至 **18 首**，348 训练窗 / 34 验证窗，支撑主线 5 种子纯自由解码配对检验。
-- **复核切分 `74 / 9 / 9`**（`configs/remi_small.yaml` → `data/processed`）：418 训练窗 / 22 验证窗，用于完整 2×2 初始化 × 移调增广消融与跨切分稳健性复核。
+- **主切分 `64 / 10 / 18`**（`configs/remi_small_test18.yaml` → `data/processed_v5_test18`，冻结曲目清单归档于 [`v5_pop909_audit/splits_t18.json`](v5_pop909_audit/splits_t18.json)）：独立测试集扩大 2 倍至 **18 首**，348 训练窗 / 34 验证窗，支撑主线 5 种子纯自由解码配对检验。
+- **复核切分 `74 / 9 / 9`**（`configs/remi_small.yaml` → `data/processed`，冻结曲目清单归档于 [`evidence/target/splits.json`](evidence/target/splits.json)）：418 训练窗 / 22 验证窗，用于完整 2×2 初始化 × 移调增广消融与跨切分稳健性复核。
 
 ### 3.2 原曲节奏延续性实证诊断（为什么摒弃固定节奏模板）
 

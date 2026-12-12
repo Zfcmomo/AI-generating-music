@@ -1,6 +1,8 @@
 # 重构方案：从「CNN 预测下一个音」到「REMI + Transformer + 可复现评估」
 
-> 版本：v2 · 适用仓库：`AI-generating-music`（92 首钢琴 MIDI，单卡 MX450 2GB）
+> **历史归档（v2–v4 时期重构方案，当前主线见 `v5-pop909`）**：本文档保留了项目从原始 `main.ipynb` CNN 推倒重构为 REMI + Transformer 的初期架构论证与反面问题体检；当前 `v5-pop909` 主线（POP909 真实节拍对齐、`64/10/18` 主切分、全事件迁移与 5 种子纯自由解码）请以 [README.md](../README.md)、[docs/RESULTS.md](RESULTS.md) 与 [course-project-guide/README.md](../course-project-guide/README.md) 为准。
+
+> 原始版本：v2 · 适用仓库：`AI-generating-music`（92 首钢琴 MIDI，单卡 MX450 2GB）
 > 本文回答三个问题：**旧实现到底错在哪、为什么换成现在这套、换完之后怎么证明变好了。**
 
 ---
