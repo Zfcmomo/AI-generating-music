@@ -1,15 +1,17 @@
-"""Build the Plan A 3-Track Best-Worst Scaling (BWS) + Turing blind listening site for v5.
+"""Build the v5 3-Track Anonymous Blind Listening site (Approval + Best Choice).
 
-Reads the 4 representative listening-audit pieces (3 equal-loudness real-piano WAVs per piece)
-and emits:
+Reads 4 representative piano continuation pieces (3 equal-loudness WAVs per piece:
+scratch, ft_pop909, and human_ref; never keynorm) and emits:
   1. A strictly zero-leak static website under ``--out`` (default: ``reports/pages_v5_bws``)
-     containing ONLY anonymous slots X/Y/Z and zero model identifiers or answer mappings.
+     containing ONLY anonymous slots X/Y/Z, serial in-memory Blob audio caching
+     (``preload="none"`` + ``data-src``), and zero model identifiers or answer mappings.
   2. The private answer key under ``--key-out`` (default: ``secret/v5_bws_answer_key.json``),
      which is gitignored and never published to GitHub Pages.
 
 Example:
     python scripts/build_v5_bws_site.py \
         --audit-dir reports/v5_listening_audit \
+        --replace-piece "FF3_Third_Phase_Final_(Piano)=reports/audition/sandy_seed1337" \
         --out reports/pages_v5_bws \
         --key-out secret/v5_bws_answer_key.json \
         --config reports/pages/submission-config.json
@@ -33,16 +35,27 @@ SYSTEM_SUFFIXES: Tuple[Tuple[str, str], ...] = (
     ("ft_pop909_t18_aug6", "B_ft_pop909.wav"),
     ("human_ref", "human_ref.wav"),
 )
+AUDITION_SYSTEM_FILES: Tuple[Tuple[str, str], ...] = (
+    ("scratch_t18_aug6", "01_scratch.wav"),
+    ("ft_pop909_t18_aug6", "02_ft_pop909.wav"),
+    ("human_ref", "00_origin.wav"),
+)
 SYSTEM_IDS: Tuple[str, ...] = tuple(sys_id for sys_id, _ in SYSTEM_SUFFIXES)
 
+DEFAULT_AUDIT_DIR = Path("reports/v5_listening_audit")
+DEFAULT_REPLACE_PIECES: Dict[str, Path] = {
+    "FF3_Third_Phase_Final_(Piano)": Path("reports/audition/sandy_seed1337"),
+}
+
 DEFAULT_PAGE = "v5_bws"
-DEFAULT_PROTOCOL = "3-track-bws-turing"
+DEFAULT_PROTOCOL = "3-track-approval-best"
 
 # Case-insensitive forbidden strings that must NEVER appear in any public file or filename.
 FORBIDDEN_TOKENS: Tuple[str, ...] = (
     "scratch",
     "ft_pop909",
     "human_ref",
+    "keynorm",
     "pop909",
     "maestro",
     "节奏骨架",
@@ -79,20 +92,63 @@ def _wav_info(path: Path) -> Tuple[int, int, float]:
     return rate, channels, duration
 
 
+def _load_audition_replacement(audition_dir: Path) -> Tuple[str, float, Dict[str, Path]]:
+    """Load piece metadata and the 3 allowed system WAVs from an audition directory."""
+    if not audition_dir.is_dir():
+        raise FileNotFoundError(f"Replacement audition directory not found: {audition_dir}")
+    metrics_path = audition_dir / "metrics.json"
+    if not metrics_path.is_file():
+        raise FileNotFoundError(f"Missing metrics.json in audition directory: {metrics_path}")
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8-sig"))
+    if not isinstance(metrics, dict) or "seam_sec" not in metrics:
+        raise ValueError(f"Invalid metrics.json (missing seam_sec): {metrics_path}")
+
+    piece = str(metrics.get("piece") or audition_dir.name).strip()
+    if not piece:
+        raise ValueError(f"Empty piece name in {metrics_path}")
+    seam_sec = round(float(metrics["seam_sec"]), 2)
+
+    sys_files: Dict[str, Path] = {}
+    for sys_id, filename in AUDITION_SYSTEM_FILES:
+        wav_path = audition_dir / filename
+        if not wav_path.is_file():
+            raise FileNotFoundError(
+                f"Missing required WAV for replacement piece '{piece}' ({sys_id}): {wav_path}"
+            )
+        sys_files[sys_id] = wav_path
+    return piece, seam_sec, sys_files
+
+
+def parse_replace_piece_args(specs: Sequence[str]) -> Dict[str, Path]:
+    """Parse ``OLD_SONG=AUDITION_DIR`` CLI specs into a mapping."""
+    mapping: Dict[str, Path] = {}
+    for raw in specs:
+        if "=" not in raw:
+            raise ValueError(
+                f"Invalid --replace-piece format '{raw}' (expected OLD_SONG=AUDITION_DIR)"
+            )
+        old_key, dir_str = raw.split("=", 1)
+        old_key = old_key.strip()
+        dir_str = dir_str.strip()
+        if not old_key or not dir_str:
+            raise ValueError(
+                f"Invalid --replace-piece format '{raw}' (expected non-empty OLD_SONG=AUDITION_DIR)"
+            )
+        mapping[old_key] = Path(dir_str)
+    return mapping
+
+
 def _build_submission_js() -> str:
-    """Return the self-contained BWS result transport script (zero model strings)."""
-    return """/* Result transport for 3-track BWS + Turing blind listening site.
+    """Return the self-contained result transport script (zero model strings)."""
+    return """/* Result transport for 3-track approval + best blind listening site.
  * Reads PAGE, BUILD, and resultData() from index.html.
  *
- * Supports two backends configured in submission-config.json:
+ * Backend configured in submission-config.json:
  *   {"mode": "obs", "bucket_url": "https://<bucket>.obs.../ab"}
  *       -> PUT JSON to ${bucket_url}/${BUILD}/${safeName(listener)}-${submission_id}.json
- *   {"mode": "api", "endpoint": "https://.../api/submit"}
- *       -> POST JSON expecting {ok: true, submission_id}
  */
 (() => {
   const VALID_SLOTS = ['X', 'Y', 'Z'];
-  const VALID_TURING = ['X', 'Y', 'Z', '?'];
 
   const button = document.getElementById('submit-results');
   const status = document.getElementById('submit-status');
@@ -147,13 +203,24 @@ def _build_submission_js() -> str:
     return (value || 'anon').replace(/[^0-9A-Za-z\\u4e00-\\u9fa5_-]/g, '_').slice(0, 32) || 'anon';
   }
 
+  function isGoodValid(row) {
+    if (!row || !Array.isArray(row.good) || typeof row.good_none !== 'boolean') return false;
+    const seen = new Set();
+    for (const s of row.good) {
+      if (!VALID_SLOTS.includes(s) || seen.has(s)) return false;
+      seen.add(s);
+    }
+    if (row.good_none) {
+      return row.good.length === 0;
+    }
+    return row.good.length > 0;
+  }
+
   function isTrialValid(row) {
     return Boolean(
       row &&
-      VALID_SLOTS.includes(row.best) &&
-      VALID_SLOTS.includes(row.worst) &&
-      row.best !== row.worst &&
-      VALID_TURING.includes(row.human_guess)
+      isGoodValid(row) &&
+      VALID_SLOTS.includes(row.best)
     );
   }
 
@@ -205,7 +272,7 @@ def _build_submission_js() -> str:
       } else if (!complete) {
         const doneCount = rows.filter(isTrialValid).length;
         button.textContent = '提交结果';
-        status.textContent = '请先完成全部 ' + rows.length + ' 题的三项选择（当前已完成 ' +
+        status.textContent = '请先完成全部 ' + rows.length + ' 题的两项选择（当前已完成 ' +
           doneCount + ' / ' + rows.length + ' 题）。';
       } else if (!transport) {
         button.textContent = '提交结果';
@@ -303,7 +370,7 @@ def _build_submission_js() -> str:
 
 
 def _render_trial_html(trial: Dict, total_trials: int) -> str:
-    """Render one anonymous 3-track BWS + Turing trial section."""
+    """Render one anonymous 3-track approval + best choice trial section."""
     tid = html.escape(trial["trial"])
     idx = trial["index"]
     piece = html.escape(trial["piece"])
@@ -315,13 +382,18 @@ def _render_trial_html(trial: Dict, total_trials: int) -> str:
     players_html = []
     for slot in SLOTS:
         clip_url = html.escape(trial["clips"][slot])
+        clip_key = html.escape(f"{trial['trial']}_{slot}")
         players_html.append(
-            f"""        <div class="player" data-slot="{slot}">
+            f"""        <div class="player" data-slot="{slot}" data-clip-key="{clip_key}">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-{slot}">{slot}</span><span>片段 {slot}</span></div>
-            <button type="button" class="seam-btn" data-trial="{tid}" data-slot="{slot}" data-seam="{seam_sec:.2f}" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 ({seam_disp}s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="{clip_key}" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="{clip_url}" data-trial="{tid}" data-slot="{slot}"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="{tid}" data-slot="{slot}" data-clip-key="{clip_key}">播放</button>
+            <button type="button" class="seam-btn" data-trial="{tid}" data-slot="{slot}" data-clip-key="{clip_key}" data-seam="{seam_sec:.2f}" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 ({seam_disp}s)</button>
+          </div>
+          <audio controls preload="none" data-src="{clip_url}" data-trial="{tid}" data-slot="{slot}" data-clip-key="{clip_key}"></audio>
         </div>"""
         )
 
@@ -330,7 +402,7 @@ def _render_trial_html(trial: Dict, total_trials: int) -> str:
     def _pills(field: str, options: Sequence[Tuple[str, str]]) -> str:
         items = []
         for val, label in options:
-            extra_cls = " ghost-pill" if val == "?" else ""
+            extra_cls = " ghost-pill" if val == "NONE" else ""
             items.append(
                 f'<button type="button" class="choice-pill{extra_cls}" '
                 f'data-trial="{tid}" data-field="{field}" data-value="{html.escape(val)}" '
@@ -338,8 +410,8 @@ def _render_trial_html(trial: Dict, total_trials: int) -> str:
             )
         return "\n            ".join(items)
 
-    slot_opts = [(s, f"片段 {s}") for s in SLOTS]
-    turing_opts = [(s, f"片段 {s}") for s in SLOTS] + [("?", "听不出")]
+    good_opts = [(s, f"片段 {s}") for s in SLOTS] + [("NONE", "都不太行")]
+    best_opts = [(s, f"片段 {s}") for s in SLOTS]
 
     return f"""    <section class="trial" data-trial="{tid}" data-seam="{seam_sec:.2f}">
       <div class="trial-head">
@@ -354,22 +426,16 @@ def _render_trial_html(trial: Dict, total_trials: int) -> str:
 {players_block}
       </div>
       <div class="questions">
+        <div class="q-row" data-q="good">
+          <div class="q-label"><span class="q-tag q-good">多选</span>哪些片段听起来比较自然、不错？（可多选；如都不满意可选“都不太行”）</div>
+          <div class="pills">
+            {_pills("good", good_opts)}
+          </div>
+        </div>
         <div class="q-row" data-q="best">
-          <div class="q-label"><span class="q-tag q-best">最佳</span>最自然 / 最好听（最佳）</div>
+          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，哪一段整体最好听 / 最自然？（单选）</div>
           <div class="pills">
-            {_pills("best", slot_opts)}
-          </div>
-        </div>
-        <div class="q-row" data-q="worst">
-          <div class="q-label"><span class="q-tag q-worst">最差</span>最生硬 / 撞音明显（最差）</div>
-          <div class="pills">
-            {_pills("worst", slot_opts)}
-          </div>
-        </div>
-        <div class="q-row" data-q="human_guess">
-          <div class="q-label"><span class="q-tag q-turing">图灵</span>图灵判断（哪一段最像人类作曲家原曲？）</div>
-          <div class="pills">
-            {_pills("human_guess", turing_opts)}
+            {_pills("best", best_opts)}
           </div>
         </div>
       </div>
@@ -378,8 +444,9 @@ def _render_trial_html(trial: Dict, total_trials: int) -> str:
 
 
 def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials: List[Dict]) -> str:
-    """Render the self-contained warm-paper HTML page with zero answer leakage."""
+    """Render the self-contained warm-paper HTML page with serial Blob preloading and zero leakage."""
     total = len(public_trials)
+    total_clips = total * len(SLOTS)
     trials_markup = "\n".join(_render_trial_html(t, total) for t in public_trials)
     client_trials = [
         {
@@ -413,14 +480,16 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       --line-strong: #cfc9be;
       --accent: #2b5f8a;
       --accent-soft: #eef5fb;
+      --good: #2d6a8e;
+      --good-soft: #edf5fa;
       --best: #1f6f54;
       --best-soft: #ebf7f2;
-      --worst: #a84232;
-      --worst-soft: #fdf0ee;
-      --turing: #5c4b8a;
-      --turing-soft: #f3f0fa;
+      --none: #6b5d52;
+      --none-soft: #f5f1ec;
       --warn: #8c5a18;
       --warn-soft: #fdf6e9;
+      --err: #a84232;
+      --err-soft: #fdf0ee;
       --radius: 14px;
     }}
     * {{ box-sizing: border-box; }}
@@ -476,8 +545,44 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       font-size: 13px;
       color: var(--muted);
     }}
+    .cache-bar {{
+      margin-top: 14px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #f8f6f1;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }}
+    .cache-bar strong {{
+      color: var(--ink);
+      font-weight: 600;
+    }}
+    .cache-meter {{
+      flex: 1 1 180px;
+      max-width: 260px;
+      height: 6px;
+      background: #e9e4da;
+      border-radius: 999px;
+      overflow: hidden;
+    }}
+    .cache-meter-fill {{
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }}
+    .cache-meter-fill.is-done {{
+      background: var(--best);
+    }}
     .listener-bar {{
-      margin-top: 16px;
+      margin-top: 14px;
       padding-top: 14px;
       border-top: 1px dashed var(--line);
       display: flex;
@@ -587,7 +692,6 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
-      flex-wrap: wrap;
     }}
     .player-label {{
       display: inline-flex;
@@ -610,7 +714,43 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
     }}
     .slot-Y {{ background: #3b6f7a; }}
     .slot-Z {{ background: #6b5b7b; }}
-    .seam-btn {{
+    .clip-status {{
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      background: #efece6;
+      color: var(--muted);
+      cursor: default;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }}
+    .clip-status.is-loading {{
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #ecd9b5;
+    }}
+    .clip-status.is-ready {{
+      background: var(--best-soft);
+      color: var(--best);
+      border-color: #c5e2d5;
+    }}
+    .clip-status.is-error {{
+      background: var(--err-soft);
+      color: var(--err);
+      border-color: #e6beb7;
+      cursor: pointer;
+    }}
+    .player-actions {{
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }}
+    .play-btn, .seam-btn {{
       border: 1px solid var(--line-strong);
       background: #fff;
       color: var(--accent);
@@ -622,9 +762,14 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       white-space: nowrap;
       transition: background 0.12s ease, border-color 0.12s ease;
     }}
-    .seam-btn:hover {{
+    .play-btn:hover, .seam-btn:hover {{
       background: var(--accent-soft);
       border-color: var(--accent);
+    }}
+    .player.is-playing .play-btn {{
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }}
     audio {{
       width: 100%;
@@ -637,20 +782,20 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       border-top: 1px solid var(--line);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }}
     .q-row {{
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 16px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 9px;
     }}
     .q-label {{
       font-size: 14px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }}
     .q-tag {{
@@ -658,10 +803,10 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
+      flex-shrink: 0;
     }}
+    .q-good {{ background: var(--good-soft); color: var(--good); }}
     .q-best {{ background: var(--best-soft); color: var(--best); }}
-    .q-worst {{ background: var(--worst-soft); color: var(--worst); }}
-    .q-turing {{ background: var(--turing-soft); color: var(--turing); }}
     .pills {{
       display: flex;
       gap: 8px;
@@ -676,7 +821,7 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       font-size: 13.5px;
       font-weight: 500;
       cursor: pointer;
-      min-width: 74px;
+      min-width: 78px;
       transition: all 0.12s ease;
     }}
     .choice-pill:hover:not(:disabled) {{
@@ -687,28 +832,23 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       opacity: 0.6;
       cursor: default;
     }}
+    .q-row[data-q="good"] .choice-pill.is-picked {{
+      background: var(--good);
+      border-color: var(--good);
+      color: #fff;
+      font-weight: 700;
+    }}
+    .q-row[data-q="good"] .choice-pill.ghost-pill.is-picked {{
+      background: var(--none);
+      border-color: var(--none);
+      color: #fff;
+      font-weight: 700;
+    }}
     .q-row[data-q="best"] .choice-pill.is-picked {{
       background: var(--best);
       border-color: var(--best);
       color: #fff;
       font-weight: 700;
-    }}
-    .q-row[data-q="worst"] .choice-pill.is-picked {{
-      background: var(--worst);
-      border-color: var(--worst);
-      color: #fff;
-      font-weight: 700;
-    }}
-    .q-row[data-q="human_guess"] .choice-pill.is-picked {{
-      background: var(--turing);
-      border-color: var(--turing);
-      color: #fff;
-      font-weight: 700;
-    }}
-    .choice-pill.is-opposite {{
-      border-style: dashed;
-      color: var(--muted);
-      background: #faf9f6;
     }}
     .trial-hint {{
       margin-top: 10px;
@@ -831,7 +971,6 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       .trial {{ padding: 16px 15px; }}
       h1 {{ font-size: 20px; }}
       .players {{ grid-template-columns: 1fr; }}
-      .q-row {{ flex-direction: column; align-items: flex-start; }}
       .choice-pill {{ padding: 8px 15px; }}
       .btn-primary {{ width: 100%; }}
     }}
@@ -845,11 +984,17 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
         <span class="build-tag">{build_escaped}</span>
       </div>
       <p class="lead">
-        每题提供同一首钢琴曲的 <strong>3 段等响匿名续写（X / Y / Z）</strong>，前奏完全相同，请判断哪段续写最自然、哪段最生硬、哪段最像人类原曲。预计耗时 <strong>3–4 分钟</strong>。
+        每题提供同一首钢琴曲的 <strong>3 段等响匿名续写（X / Y / Z）</strong>，前奏完全相同。只需回答两个轻松问题：<strong>① 哪些片段听起来比较自然（可多选）</strong>，以及 <strong>② 哪一段整体最好听（单选）</strong>。预计耗时 <strong>2–3 分钟</strong>。
       </p>
       <p class="sub-note">
-        建议佩戴耳机，手机请用 Safari、Edge 或 Chrome 打开。每段播放器旁提供「从接缝处听」快捷按钮，方便反复对比续写部分。作答会自动暂存于当前浏览器；本页面不展示任何答案或方法标签，请勿填写真实姓名或手机号等个人信息。
+        建议佩戴耳机，手机请用 Safari、Edge 或 Chrome 打开。页面已开启<strong>后台逐条内存预缓存</strong>，点击「播放」或「从接缝处听」可优先下载并在缓存后零卡顿瞬跳对比。作答自动暂存于本地浏览器；本页面不展示任何答案或方法标签，请勿填写真实姓名或手机号等个人信息。
       </p>
+      <div class="cache-bar" role="status" aria-live="polite">
+        <span>音频缓存进度：<strong id="cache-progress-text">0/{total_clips}</strong> <span id="cache-progress-note" class="muted">（后台串行预加载中，点击任意片段可立即优先下载）</span></span>
+        <div class="cache-meter" aria-hidden="true">
+          <div id="cache-meter-fill" class="cache-meter-fill"></div>
+        </div>
+      </div>
       <div class="listener-bar">
         <label for="listener">听者代号（可选）</label>
         <input id="listener" type="text" maxlength="32" placeholder="例如：同学A / 听者01">
@@ -887,22 +1032,28 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
     const BUILD = {build_js};
     const TRIALS = {trials_json_js};
     const VALID_SLOTS = ['X', 'Y', 'Z'];
-    const VALID_TURING = ['X', 'Y', 'Z', '?'];
     const DRAFT_KEY = PAGE + ':draft:' + BUILD + ':' + location.pathname;
 
     const answers = {{}};
     for (const t of TRIALS) {{
-      answers[t.trial] = {{ best: null, worst: null, human_guess: null, answered_at: null }};
+      answers[t.trial] = {{ good: [], good_none: false, best: null, answered_at: null }};
+    }}
+
+    function normalizeGood(list) {{
+      if (!Array.isArray(list)) return [];
+      const picked = new Set(list.filter(s => VALID_SLOTS.includes(s)));
+      return VALID_SLOTS.filter(s => picked.has(s));
+    }}
+
+    function isGoodAnswered(ans) {{
+      if (!ans || !Array.isArray(ans.good) || typeof ans.good_none !== 'boolean') return false;
+      const clean = normalizeGood(ans.good);
+      if (clean.length !== ans.good.length) return false;
+      return ans.good_none ? clean.length === 0 : clean.length > 0;
     }}
 
     function isTrialComplete(ans) {{
-      return Boolean(
-        ans &&
-        VALID_SLOTS.includes(ans.best) &&
-        VALID_SLOTS.includes(ans.worst) &&
-        ans.best !== ans.worst &&
-        VALID_TURING.includes(ans.human_guess)
-      );
+      return Boolean(ans && isGoodAnswered(ans) && VALID_SLOTS.includes(ans.best));
     }}
 
     function saveDraft() {{
@@ -927,19 +1078,27 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
           for (const t of TRIALS) {{
             const saved = parsed.answers[t.trial];
             if (!saved || typeof saved !== 'object') continue;
+            const good = normalizeGood(saved.good);
+            const goodNone = good.length === 0 && saved.good_none === true;
             const best = VALID_SLOTS.includes(saved.best) ? saved.best : null;
-            let worst = VALID_SLOTS.includes(saved.worst) ? saved.worst : null;
-            if (best && worst && best === worst) worst = null;
-            const human = VALID_TURING.includes(saved.human_guess) ? saved.human_guess : null;
             answers[t.trial] = {{
+              good: good,
+              good_none: goodNone,
               best: best,
-              worst: worst,
-              human_guess: human,
               answered_at: typeof saved.answered_at === 'string' ? saved.answered_at : null,
             }};
           }}
         }}
       }} catch (e) {{}}
+    }}
+
+    function setTrialHint(tid, hintText) {{
+      const section = document.querySelector('.trial[data-trial="' + tid + '"]');
+      if (!section) return;
+      const hintEl = section.querySelector('[data-role="hint"]');
+      if (hintEl && typeof hintText === 'string') {{
+        hintEl.textContent = hintText;
+      }}
     }}
 
     function renderTrial(tid, hintText) {{
@@ -949,28 +1108,21 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       section.querySelectorAll('.choice-pill').forEach(btn => {{
         const field = btn.dataset.field;
         const val = btn.dataset.value;
-        const picked = ans[field] === val;
+        let picked = false;
+        if (field === 'good') {{
+          picked = val === 'NONE' ? ans.good_none === true : ans.good.includes(val);
+        }} else if (field === 'best') {{
+          picked = ans.best === val;
+        }}
         btn.classList.toggle('is-picked', picked);
         btn.setAttribute('aria-pressed', picked ? 'true' : 'false');
-        const oppositeConflict =
-          (field === 'best' && ans.worst === val) ||
-          (field === 'worst' && ans.best === val);
-        btn.classList.toggle('is-opposite', oppositeConflict);
-        if (oppositeConflict) {{
-          btn.title = field === 'best'
-            ? '当前已选为「最差」，点击将改选为「最佳」并清除冲突项'
-            : '当前已选为「最佳」，点击将改选为「最差」并清除冲突项';
-        }} else {{
-          btn.removeAttribute('title');
-        }}
       }});
       const done = isTrialComplete(ans);
       section.classList.toggle('is-complete', done);
       const badge = section.querySelector('[data-role="badge"]');
       if (badge) badge.textContent = done ? '已完成 ✓' : '未完成';
-      const hintEl = section.querySelector('[data-role="hint"]');
-      if (hintEl && typeof hintText === 'string') {{
-        hintEl.textContent = hintText;
+      if (typeof hintText === 'string') {{
+        setTrialHint(tid, hintText);
       }}
     }}
 
@@ -988,20 +1140,24 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       const ans = answers[tid];
       if (!ans) return;
       let hint = '';
-      if (field === 'best') {{
-        ans.best = val;
-        if (ans.worst === val) {{
-          ans.worst = null;
-          hint = '最佳与最差不能为同一片段：已自动清除「最差」中的片段 ' + val + '，请重新选择最差片段。';
+      if (field === 'good') {{
+        if (val === 'NONE') {{
+          ans.good_none = !ans.good_none;
+          if (ans.good_none) {{
+            ans.good = [];
+          }}
+        }} else if (VALID_SLOTS.includes(val)) {{
+          ans.good_none = false;
+          if (ans.good.includes(val)) {{
+            ans.good = ans.good.filter(s => s !== val);
+          }} else {{
+            ans.good = normalizeGood(ans.good.concat([val]));
+          }}
         }}
-      }} else if (field === 'worst') {{
-        ans.worst = val;
-        if (ans.best === val) {{
-          ans.best = null;
-          hint = '最佳与最差不能为同一片段：已自动清除「最佳」中的片段 ' + val + '，请重新选择最佳片段。';
+      }} else if (field === 'best') {{
+        if (VALID_SLOTS.includes(val)) {{
+          ans.best = val;
         }}
-      }} else if (field === 'human_guess') {{
-        ans.human_guess = val;
       }}
       ans.answered_at = new Date().toISOString();
       renderTrial(tid, hint);
@@ -1013,12 +1169,14 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       const listener = (document.getElementById('listener').value || '').trim();
       const rows = TRIALS.map(t => {{
         const ans = answers[t.trial] || {{}};
+        const good = normalizeGood(ans.good);
+        const goodNone = good.length === 0 && ans.good_none === true;
         return {{
           trial: t.trial,
           piece: t.piece,
-          best: ans.best || null,
-          worst: ans.worst || null,
-          human_guess: ans.human_guess || null,
+          good: good,
+          good_none: goodNone,
+          best: VALID_SLOTS.includes(ans.best) ? ans.best : null,
           answered_at: ans.answered_at || null,
         }};
       }});
@@ -1067,6 +1225,250 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       }}
     }}
 
+    // Strictly serial in-memory Blob preloading queue with user-priority preemption.
+    class AudioClipCache {{
+      constructor(audios) {{
+        this.entries = new Map();
+        this.order = [];
+        this.queue = [];
+        this.activeKey = null;
+        this.activeController = null;
+        this.activeIsPriority = false;
+        this.pendingAction = null; // {{ key, seekTo }}
+        this.total = audios.length;
+
+        audios.forEach(audio => {{
+          const key = audio.dataset.clipKey;
+          const url = audio.dataset.src;
+          const trial = audio.dataset.trial;
+          const slot = audio.dataset.slot;
+          const card = audio.closest('.player');
+          const statusBtn = card ? card.querySelector('[data-role="clip-status"]') : null;
+          const playBtn = card ? card.querySelector('.play-btn') : null;
+          this.entries.set(key, {{
+            key: key,
+            url: url,
+            trial: trial,
+            slot: slot,
+            audio: audio,
+            card: card,
+            statusBtn: statusBtn,
+            playBtn: playBtn,
+            state: 'idle', // idle | loading | ready | error
+            objectUrl: null,
+          }});
+          this.order.push(key);
+          this.queue.push(key);
+        }});
+        this.updateGlobalProgress();
+      }}
+
+      pauseOthers(exceptAudio) {{
+        this.entries.forEach(entry => {{
+          if (entry.audio !== exceptAudio && !entry.audio.paused) {{
+            entry.audio.pause();
+          }}
+        }});
+      }}
+
+      setEntryState(entry, state) {{
+        entry.state = state;
+        if (entry.statusBtn) {{
+          entry.statusBtn.classList.remove('is-idle', 'is-loading', 'is-ready', 'is-error');
+          entry.statusBtn.classList.add('is-' + state);
+          if (state === 'idle') entry.statusBtn.textContent = '待加载';
+          else if (state === 'loading') entry.statusBtn.textContent = '加载中…';
+          else if (state === 'ready') entry.statusBtn.textContent = '已就绪';
+          else if (state === 'error') entry.statusBtn.textContent = '点击重试';
+        }}
+        this.updateGlobalProgress();
+      }}
+
+      updateGlobalProgress() {{
+        let readyCount = 0;
+        this.entries.forEach(entry => {{
+          if (entry.state === 'ready') readyCount += 1;
+        }});
+        const textEl = document.getElementById('cache-progress-text');
+        const noteEl = document.getElementById('cache-progress-note');
+        const fillEl = document.getElementById('cache-meter-fill');
+        if (textEl) textEl.textContent = readyCount + '/' + this.total;
+        if (fillEl) {{
+          const pct = this.total > 0 ? Math.round((readyCount / this.total) * 100) : 0;
+          fillEl.style.width = pct + '%';
+          fillEl.classList.toggle('is-done', readyCount === this.total && this.total > 0);
+        }}
+        if (noteEl) {{
+          noteEl.textContent = readyCount === this.total && this.total > 0
+            ? '（全部音频已缓存在内存，切换与跳转零卡顿）'
+            : '（后台串行预加载中，点击任意片段可立即优先下载）';
+        }}
+      }}
+
+      playReadyEntry(entry, seekTo) {{
+        const audio = entry.audio;
+        this.pauseOthers(audio);
+        const startPlayback = () => {{
+          if (typeof seekTo === 'number' && !Number.isNaN(seekTo)) {{
+            try {{
+              audio.currentTime = Math.max(0, seekTo);
+            }} catch (e) {{}}
+          }}
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {{
+            p.catch(() => {{}});
+          }}
+        }};
+        if (audio.readyState >= 1) {{
+          startPlayback();
+        }} else {{
+          audio.addEventListener('loadedmetadata', startPlayback, {{ once: true }});
+          audio.load();
+        }}
+      }}
+
+      requestPlay(key, seekTo) {{
+        const entry = this.entries.get(key);
+        if (!entry) return;
+        this.pauseOthers(entry.audio);
+
+        if (entry.state === 'ready') {{
+          this.pendingAction = null;
+          setTrialHint(entry.trial, '');
+          this.playReadyEntry(entry, seekTo);
+          return;
+        }}
+
+        this.pendingAction = {{ key: key, seekTo: seekTo }};
+        setTrialHint(entry.trial, '正在优先加载片段 ' + entry.slot + '，完成后将自动播放…');
+        this.prioritize(key);
+      }}
+
+      retryClip(key) {{
+        const entry = this.entries.get(key);
+        if (!entry || entry.state === 'ready') return;
+        setTrialHint(entry.trial, '正在重试下载片段 ' + entry.slot + '…');
+        this.prioritize(key);
+      }}
+
+      prioritize(key) {{
+        const entry = this.entries.get(key);
+        if (!entry || entry.state === 'ready') return;
+
+        // If already downloading this exact clip, just mark it high priority.
+        if (this.activeKey === key) {{
+          this.activeIsPriority = true;
+          return;
+        }}
+
+        // Move key to the very front of the serial queue.
+        this.queue = this.queue.filter(k => k !== key);
+        this.queue.unshift(key);
+
+        // Preempt any in-flight download so we strictly keep <= 1 concurrent fetch
+        // and immediately give full bandwidth to the user-requested clip.
+        if (this.activeKey && this.activeController) {{
+          const preemptedKey = this.activeKey;
+          if (!this.queue.includes(preemptedKey)) {{
+            this.queue.push(preemptedKey);
+          }}
+          this.activeController.abort();
+        }} else {{
+          this.pump();
+        }}
+      }}
+
+      startBackground() {{
+        this.pump();
+      }}
+
+      async fetchWithRetry(url, signal) {{
+        let lastErr = null;
+        for (let attempt = 0; attempt < 2; attempt += 1) {{
+          if (signal.aborted) {{
+            const abortErr = new Error('aborted');
+            abortErr.name = 'AbortError';
+            throw abortErr;
+          }}
+          try {{
+            const resp = await fetch(url, {{ cache: 'force-cache', signal: signal }});
+            if (!resp.ok) throw new Error('http_' + resp.status);
+            return await resp.blob();
+          }} catch (err) {{
+            if (err && err.name === 'AbortError') throw err;
+            lastErr = err;
+            if (attempt === 0) {{
+              await new Promise(resolve => setTimeout(resolve, 600));
+            }}
+          }}
+        }}
+        throw lastErr || new Error('download_failed');
+      }}
+
+      async pump() {{
+        if (this.activeKey) return;
+        while (this.queue.length > 0) {{
+          const key = this.queue.shift();
+          const entry = this.entries.get(key);
+          if (!entry || entry.state === 'ready') continue;
+
+          const controller = new AbortController();
+          this.activeKey = key;
+          this.activeController = controller;
+          this.activeIsPriority = Boolean(this.pendingAction && this.pendingAction.key === key);
+          this.setEntryState(entry, 'loading');
+
+          try {{
+            const blob = await this.fetchWithRetry(entry.url, controller.signal);
+            const objectUrl = URL.createObjectURL(blob);
+            if (entry.objectUrl) {{
+              URL.revokeObjectURL(entry.objectUrl);
+            }}
+            entry.objectUrl = objectUrl;
+            entry.audio.src = objectUrl;
+            entry.audio.load();
+            this.setEntryState(entry, 'ready');
+
+            if (this.pendingAction && this.pendingAction.key === key) {{
+              const action = this.pendingAction;
+              this.pendingAction = null;
+              setTrialHint(entry.trial, '');
+              this.playReadyEntry(entry, action.seekTo);
+            }}
+          }} catch (err) {{
+            if (err && err.name === 'AbortError') {{
+              this.setEntryState(entry, 'idle');
+            }} else {{
+              this.setEntryState(entry, 'error');
+              if (this.pendingAction && this.pendingAction.key === key) {{
+                this.pendingAction = null;
+                setTrialHint(
+                  entry.trial,
+                  '片段 ' + entry.slot + ' 加载失败，请点击右上角「点击重试」重新下载。'
+                );
+              }}
+            }}
+          }} finally {{
+            this.activeKey = null;
+            this.activeController = null;
+            this.activeIsPriority = false;
+          }}
+        }}
+      }}
+
+      dispose() {{
+        if (this.activeController) {{
+          try {{ this.activeController.abort(); }} catch (e) {{}}
+        }}
+        this.entries.forEach(entry => {{
+          if (entry.objectUrl) {{
+            URL.revokeObjectURL(entry.objectUrl);
+            entry.objectUrl = null;
+          }}
+        }});
+      }}
+    }}
+
     // Wire choice pills
     document.querySelectorAll('.choice-pill').forEach(btn => {{
       btn.addEventListener('click', () => {{
@@ -1074,53 +1476,74 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       }});
     }});
 
-    // Wire audio mutual pause & playing highlight
+    // Initialize serial Blob cache and audio UI bindings
     const allAudios = Array.from(document.querySelectorAll('audio'));
+    const clipCache = new AudioClipCache(allAudios);
+    window.AudioClipCache = AudioClipCache;
+    window.clipCache = clipCache;
+
     allAudios.forEach(player => {{
+      const key = player.dataset.clipKey;
       const card = player.closest('.player');
+      const playBtn = card ? card.querySelector('.play-btn') : null;
+
+      player.addEventListener('pointerdown', () => {{
+        const entry = clipCache.entries.get(key);
+        if (entry && entry.state !== 'ready') {{
+          clipCache.requestPlay(key, null);
+        }}
+      }});
       player.addEventListener('play', () => {{
-        allAudios.forEach(other => {{
-          if (other !== player && !other.paused) other.pause();
-        }});
+        clipCache.pauseOthers(player);
         if (card) card.classList.add('is-playing');
+        if (playBtn) playBtn.textContent = '暂停';
       }});
       player.addEventListener('pause', () => {{
         if (card) card.classList.remove('is-playing');
+        if (playBtn) playBtn.textContent = '播放';
       }});
       player.addEventListener('ended', () => {{
         if (card) card.classList.remove('is-playing');
+        if (playBtn) playBtn.textContent = '播放';
       }});
     }});
 
-    // Wire "从接缝处听" jump-and-play buttons
-    document.querySelectorAll('.seam-btn').forEach(btn => {{
+    document.querySelectorAll('.play-btn').forEach(btn => {{
       btn.addEventListener('click', () => {{
-        const tid = btn.dataset.trial;
-        const slot = btn.dataset.slot;
-        const seamSec = parseFloat(btn.dataset.seam || '0');
-        const target = Math.max(0, seamSec - 1.5);
-        const audio = document.querySelector('audio[data-trial="' + tid + '"][data-slot="' + slot + '"]');
-        if (!audio) return;
-        allAudios.forEach(other => {{
-          if (other !== audio && !other.paused) other.pause();
-        }});
-        const seekAndPlay = () => {{
-          try {{
-            audio.currentTime = target;
-          }} catch (e) {{}}
-          const playPromise = audio.play();
-          if (playPromise && typeof playPromise.catch === 'function') {{
-            playPromise.catch(() => {{}});
-          }}
-        }};
-        if (audio.readyState >= 1) {{
-          seekAndPlay();
+        const key = btn.dataset.clipKey;
+        const entry = clipCache.entries.get(key);
+        if (!entry) return;
+        if (entry.state === 'ready' && !entry.audio.paused) {{
+          entry.audio.pause();
         }} else {{
-          audio.addEventListener('loadedmetadata', seekAndPlay, {{ once: true }});
-          audio.load();
+          clipCache.requestPlay(key, null);
         }}
       }});
     }});
+
+    document.querySelectorAll('.seam-btn').forEach(btn => {{
+      btn.addEventListener('click', () => {{
+        const key = btn.dataset.clipKey;
+        const seamSec = parseFloat(btn.dataset.seam || '0');
+        const target = Math.max(0, seamSec - 1.5);
+        clipCache.requestPlay(key, target);
+      }});
+    }});
+
+    document.querySelectorAll('[data-role="clip-status"]').forEach(btn => {{
+      btn.addEventListener('click', () => {{
+        const key = btn.dataset.clipKey;
+        const entry = clipCache.entries.get(key);
+        if (!entry) return;
+        if (entry.state === 'error') {{
+          clipCache.retryClip(key);
+        }} else if (entry.state === 'idle') {{
+          clipCache.prioritize(key);
+        }}
+      }});
+    }});
+
+    window.addEventListener('beforeunload', () => clipCache.dispose());
 
     document.getElementById('listener').addEventListener('input', saveDraft);
     document.getElementById('export-json').addEventListener('click', exportJson);
@@ -1131,6 +1554,7 @@ def _render_index_html(build_id: str, page_id: str, protocol: str, public_trials
       renderTrial(t.trial, '');
     }}
     updateProgress();
+    clipCache.startBackground();
   </script>
   <script src="submission.js" defer></script>
 </body>
@@ -1178,9 +1602,10 @@ def build_site(
     config_path: Optional[Path] = None,
     seed: Optional[int] = None,
     build_id: Optional[str] = None,
+    replace_pieces: Optional[Dict[str, Path]] = None,
     allow_non_secret_key: bool = False,
 ) -> Dict:
-    """Build the anonymous BWS blind listening site and write the private answer key."""
+    """Build the anonymous 3-track blind listening site and write the private answer key."""
     # Enforce private key placement BEFORE doing work
     if key_out.resolve().is_relative_to(out_dir.resolve()):
         raise ValueError(f"Refusing to write private answer key inside public out_dir: {key_out}")
@@ -1199,13 +1624,16 @@ def build_site(
         raise ValueError(f"Invalid listening manifest (expected non-empty list): {manifest_path}")
     manifest_sorted = sorted(manifest, key=lambda row: int(row["index"]))
 
+    replacements = dict(replace_pieces or {})
+    matched_replacements: set[str] = set()
+
     if seed is None:
         rng: random.Random = secrets.SystemRandom()
-        resolved_build = build_id or f"v5-bws-{secrets.token_hex(4)}"
+        resolved_build = build_id or f"v5-eval-{secrets.token_hex(4)}"
     else:
         rng = random.Random(seed)
-        seed_tag = hashlib.sha256(f"v5-bws-salt:{seed}".encode("utf-8")).hexdigest()[:8]
-        resolved_build = build_id or f"v5-bws-{seed_tag}"
+        seed_tag = hashlib.sha256(f"v5-eval-salt:{seed}".encode("utf-8")).hexdigest()[:8]
+        resolved_build = build_id or f"v5-eval-{seed_tag}"
 
     out_dir.mkdir(parents=True, exist_ok=True)
     clips_dir = out_dir / "clips"
@@ -1218,20 +1646,41 @@ def build_site(
 
     for order_idx, item in enumerate(manifest_sorted, start=1):
         idx = int(item["index"])
-        song = str(item["song"])
-        seam_sec = round(float(item["seam_sec"]), 2)
+        orig_song = str(item["song"])
         trial_id = f"t{order_idx:02d}"
+
+        replace_key: Optional[str] = None
+        if orig_song in replacements:
+            replace_key = orig_song
+        elif str(idx) in replacements:
+            replace_key = str(idx)
+        elif trial_id in replacements:
+            replace_key = trial_id
 
         sys_files: Dict[str, Path] = {}
         durations: List[float] = []
-        for sys_id, suffix in SYSTEM_SUFFIXES:
-            wav_path = audit_dir / f"{idx:02d}_{song}_{suffix}"
-            if not wav_path.is_file():
-                raise FileNotFoundError(f"Missing required WAV for {song} ({sys_id}): {wav_path}")
-            rate, _ch, dur = _wav_info(wav_path)
-            sample_rates.add(rate)
-            durations.append(dur)
-            sys_files[sys_id] = wav_path
+
+        if replace_key is not None:
+            matched_replacements.add(replace_key)
+            audition_dir = replacements[replace_key]
+            song, seam_sec, sys_files = _load_audition_replacement(audition_dir)
+            source_dir = audition_dir
+            for sys_id in SYSTEM_IDS:
+                rate, _ch, dur = _wav_info(sys_files[sys_id])
+                sample_rates.add(rate)
+                durations.append(dur)
+        else:
+            song = orig_song
+            seam_sec = round(float(item["seam_sec"]), 2)
+            source_dir = audit_dir
+            for sys_id, suffix in SYSTEM_SUFFIXES:
+                wav_path = audit_dir / f"{idx:02d}_{song}_{suffix}"
+                if not wav_path.is_file():
+                    raise FileNotFoundError(f"Missing required WAV for {song} ({sys_id}): {wav_path}")
+                rate, _ch, dur = _wav_info(wav_path)
+                sample_rates.add(rate)
+                durations.append(dur)
+                sys_files[sys_id] = wav_path
 
         clip_sec = round(sum(durations) / len(durations), 2)
 
@@ -1271,11 +1720,16 @@ def build_site(
                 "piece": song,
                 "seam_sec": seam_sec,
                 "clip_sec": clip_sec,
+                "source_dir": source_dir.as_posix(),
                 "slot_to_system": slot_to_system,
                 "system_to_slot": system_to_slot,
                 "source_files": source_files,
             }
         )
+
+    unmatched = sorted(set(replacements.keys()) - matched_replacements)
+    if unmatched:
+        raise ValueError(f"Unmatched --replace-piece target(s) not found in manifest: {unmatched}")
 
     # Remove stale WAVs in clips_dir if rebuilding over an existing directory.
     for existing in clips_dir.glob("*.wav"):
@@ -1320,9 +1774,13 @@ def build_site(
     # Copy submission-config.json when provided or when default exists.
     resolved_config: Optional[Path] = config_path
     if resolved_config is None:
-        fallback_cfg = Path("reports/pages/submission-config.json")
-        if fallback_cfg.is_file():
-            resolved_config = fallback_cfg
+        for fallback_cfg in (
+            Path("reports/pages/submission-config.json"),
+            Path("../music-ab-test-deploy/submission-config.json"),
+        ):
+            if fallback_cfg.is_file():
+                resolved_config = fallback_cfg
+                break
     if resolved_config is not None:
         if not resolved_config.is_file():
             raise FileNotFoundError(f"Submission config not found: {resolved_config}")
@@ -1366,12 +1824,12 @@ def build_site(
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Build the zero-leak Plan A 3-track BWS + Turing blind listening site."
+        description="Build the zero-leak v5 3-track blind listening site (approval + best choice)."
     )
     parser.add_argument(
         "--audit-dir",
         type=Path,
-        default=Path("reports/v5_listening_audit"),
+        default=DEFAULT_AUDIT_DIR,
         help="Directory containing listening_manifest.json and individual WAV clips.",
     )
     parser.add_argument(
@@ -1393,6 +1851,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Path to submission-config.json (defaults to reports/pages/submission-config.json if present).",
     )
     parser.add_argument(
+        "--replace-piece",
+        action="append",
+        default=None,
+        metavar="OLD_SONG=AUDITION_DIR",
+        help=(
+            "Replace a piece in listening_manifest.json with a 3-track audition directory "
+            "(containing metrics.json, 00_origin.wav, 01_scratch.wav, 02_ft_pop909.wav). Repeatable."
+        ),
+    )
+    parser.add_argument(
+        "--no-default-replace",
+        action="store_true",
+        help="Disable automatic default replacement of FF3 with reports/audition/sandy_seed1337.",
+    )
+    parser.add_argument(
         "--seed",
         type=int,
         default=None,
@@ -1402,7 +1875,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--build",
         type=str,
         default=None,
-        help="Optional build identifier (default: opaque random hex v5-bws-<hex>).",
+        help="Optional build identifier (default: opaque random hex v5-eval-<hex>).",
     )
     parser.add_argument(
         "--allow-non-secret-key",
@@ -1411,6 +1884,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    replace_map: Dict[str, Path] = {}
+    if args.replace_piece is not None:
+        replace_map = parse_replace_piece_args(args.replace_piece)
+    elif not args.no_default_replace and args.audit_dir == DEFAULT_AUDIT_DIR:
+        for old_song, audition_dir in DEFAULT_REPLACE_PIECES.items():
+            if (audition_dir / "metrics.json").is_file():
+                replace_map[old_song] = audition_dir
+
     key = build_site(
         audit_dir=args.audit_dir,
         out_dir=args.out,
@@ -1418,11 +1899,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         config_path=args.config,
         seed=args.seed,
         build_id=args.build,
+        replace_pieces=replace_map,
         allow_non_secret_key=args.allow_non_secret_key,
     )
     print(
-        f"[ok] Built BWS blind listening site '{key['build']}' "
-        f"({len(key['trials'])} trials, {len(key['trials']) * len(SLOTS)} clips) -> {args.out}"
+        f"[ok] Built blind listening site '{key['build']}' ({key['protocol']}, "
+        f"{len(key['trials'])} trials, {len(key['trials']) * len(SLOTS)} clips) -> {args.out}"
     )
     print(f"[ok] Zero-leakage check passed. Private answer key -> {args.key_out}")
     return 0

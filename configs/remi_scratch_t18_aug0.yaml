@@ -1,0 +1,78 @@
+# 64/10/18 完整 2x2 消融：VGM-92 主切分从零训练（无移调增广，aug=0）
+# 对应 Stage 1 实测 run：runs/scratch_t18_aug0（best val NLL 1.6000 @ step 475）
+# 与 remi_small_test18.yaml / deploy/run_t4_extra.sh Stage 1 超参完全一致，1 config = 1 实验。
+run:
+  seed: 1337
+  out_dir: runs/scratch_t18_aug0
+  device: auto
+  notes: "VGM-92 64/10/18 从零训练基线（aug=0，密验证 eval_every=25，补齐 2x2 消融）"
+
+data:
+  midi_dir: Classical Piano Midi Music/midi_songs
+  processed_dir: data/processed_v5_test18
+  steps_per_beat: 4          # 1/16 音符网格
+  ppq: 480
+  pitch_lo: 21               # A0
+  pitch_hi: 108              # C8
+  max_polyphony: 10
+  val_ratio: 0.11            # round(92 * 0.11) = 10
+  test_ratio: 0.20           # round(92 * 0.20) = 18，余 64 首为 train
+  seq_len: 1024
+  stride: 512
+  min_piece_tokens: 64
+  transpose_aug: 0
+
+tokenizer:
+  name: remi
+  use_velocity: true
+  use_tempo: false           # 与 POP909 预训练完全同构（206 词表）
+  use_timesig: true
+  max_positions: 32
+  max_duration: 64
+  max_shift: 64
+
+model:
+  arch: transformer
+  n_layers: 6
+  n_heads: 6
+  d_model: 192
+  dropout: 0.12
+  max_seq_len: 1024
+  rope_theta: 10000.0
+  tie_embeddings: true
+  grad_checkpoint: false
+
+train:
+  batch_size: 16
+  grad_accum: 1
+  lr: 3.0e-4
+  min_lr: 3.0e-5
+  warmup_steps: 60
+  max_steps: 800
+  weight_decay: 0.1
+  grad_clip: 1.0
+  label_smoothing: 0.0
+  eval_every: 25
+  eval_batches: 20
+  save_every: 400
+  patience: 12
+  num_workers: 0
+  amp: true
+  mask_token_types: []
+
+sampling:
+  temperature: 1.0
+  top_k: 40
+  top_p: 0.95
+  repetition_penalty: 1.05
+  repetition_window: 64
+  max_new_tokens: 768
+  constrained: true
+  seed: 1337
+
+eval:
+  n_samples: 16
+  bootstrap: 1000
+  n_gram: 4
+  reference_split: test
+  baselines: [random, unigram, markov]

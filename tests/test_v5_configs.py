@@ -17,8 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = {
     "base": ROOT / "configs" / "remi_small.yaml",
     "pop909_pretrain": ROOT / "configs" / "remi_pop909_pretrain.yaml",
+    "pop909_pretrain_keynorm": ROOT / "configs" / "remi_pop909_pretrain_keynorm.yaml",
     "ft_pop909": ROOT / "configs" / "remi_ft_pop909.yaml",
+    "ft_pop909_t18": ROOT / "configs" / "remi_ft_pop909_t18.yaml",
+    "ft_pop909_t18_keynorm": ROOT / "configs" / "remi_ft_pop909_t18_keynorm.yaml",
     "test18": ROOT / "configs" / "remi_small_test18.yaml",
+    "scratch_t18_aug0": ROOT / "configs" / "remi_scratch_t18_aug0.yaml",
 }
 RUN_POP909_SH = ROOT / "deploy" / "run_pop909.sh"
 MAKE_BUNDLE_PY = ROOT / "deploy" / "make_bundle.py"
@@ -38,7 +42,18 @@ def _build_remi_tokenizer(cfg) -> REMITokenizer:
     )
 
 
-@pytest.mark.parametrize("key", ["pop909_pretrain", "ft_pop909", "test18"])
+@pytest.mark.parametrize(
+    "key",
+    [
+        "pop909_pretrain",
+        "pop909_pretrain_keynorm",
+        "ft_pop909",
+        "ft_pop909_t18",
+        "ft_pop909_t18_keynorm",
+        "test18",
+        "scratch_t18_aug0",
+    ],
+)
 def test_v5_yaml_loads_and_matches_206_vocab_and_model(key: str):
     base_cfg = load_config(CONFIGS["base"])
     cfg = load_config(CONFIGS[key])
@@ -176,3 +191,29 @@ def test_make_bundle_pop909_mode_and_backward_compat():
     assert "data/processed_maestro" not in mod.POP909_ITEMS
     assert "data/processed_maestro" not in mod.ITEMS
     assert "data/processed_maestro" not in mod.BASE_ITEMS
+
+
+def test_stage12_standalone_yaml_configs_match_t4_extra():
+    scr0 = load_config(CONFIGS["scratch_t18_aug0"])
+    assert scr0.run.out_dir == "runs/scratch_t18_aug0"
+    assert scr0.data.processed_dir == "data/processed_v5_test18"
+    assert scr0.data.transpose_aug == 0
+    assert scr0.train.max_steps == 800
+    assert scr0.train.eval_every == 25
+    assert scr0.train.patience == 12
+
+    kn_pre = load_config(CONFIGS["pop909_pretrain_keynorm"])
+    assert kn_pre.run.out_dir == "runs/pop909_pretrain_keynorm"
+    assert kn_pre.data.processed_dir == "data/processed_pop909_keynorm"
+    assert kn_pre.data.transpose_aug == 0
+    assert kn_pre.train.max_steps == 4000
+
+    kn_ft = load_config(CONFIGS["ft_pop909_t18_keynorm"])
+    assert kn_ft.run.out_dir == "runs/ft_pop909_t18_keynorm"
+    assert kn_ft.data.processed_dir == "data/processed_v5_test18_keynorm"
+    assert kn_ft.data.val_ratio == pytest.approx(0.11)
+    assert kn_ft.data.test_ratio == pytest.approx(0.2)
+    assert kn_ft.data.transpose_aug == 0
+    assert kn_ft.train.lr == pytest.approx(1.0e-4)
+    assert kn_ft.train.eval_every == 25
+    assert kn_ft.train.patience == 10

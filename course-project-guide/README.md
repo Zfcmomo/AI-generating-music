@@ -19,7 +19,7 @@
 - **主线 `64/10/18`（18 首 test × 5 种子纯自由解码）**：`ft_pop909_t18_aug6 vs scratch_t18_aug6` 在调内音比例上 **0.866 vs 0.771**（17 胜 1 负，`p_sign = p_perm = 0.0001`）；双敏感性复核下撞音率均全面显著（剔除 `FF4` 候选重曲后 **0.038 vs 0.080**，`p_perm = 0.0002`；微调关闭移调 `ft_pop909_t18_aug0` 全 18 曲 **0.044 vs 0.081**，`p_perm = 0.0024`）。见 [64/10/18 汇总](05_tuning/evidence/v5_multiseed_test18/summary.md) · [aug=0 复核](05_tuning/evidence/v5_multiseed_test18/aug0_summary.md)。
 - **复核 `74/9/9` 完整 2×2 消融（移调增广双刃剑）**：小语料从零训练开启 ±6 移调虽降 val NLL（1.5143 → 1.4025），却使自由解码 `in_key_ratio` 显著跌落（0.844 → 0.766，`p_perm = 0.0078`）；POP909 预训练在无移调下使 `clash_rate` **9/9 全胜**（0.040 vs 0.073，`p_perm = 0.0039`）。见 [74/9/9 汇总](05_tuning/evidence/v5_multiseed_74/summary.md)。
 - **26 维零机械复读验证与 `FF3` 惩罚窗治理**：`ft_pop909_t18_aug6` 26 项指标 0 告警（`repetition_rate = 0.023`，`novelty = 0.977`）；重复惩罚窗由 `64 → 192`（`rep_penalty=1.05`）将 `FF3` 尾段同音连击从 7 降至 4 且 `in_key` 升至 0.8893。见 [05 调优说明](05_tuning/README.md) 与 [docs/RESULTS.md](../docs/RESULTS.md)。
-- **离线 A/B 速听演示**：[04_implementation/demo/README.md](04_implementation/demo/README.md) 收录 8 步冒烟 WAV 及 2 首真实 v5 纯自由解码 A/B 对比 WAV（`ff4-fight1`、`ff8-lfp`）。
+- **离线 A/B 速听演示**：[04_implementation/demo/README.md](04_implementation/demo/README.md) 收录 8 步冒烟 WAV 及 4 首真实 v5 纯自由解码 A/B 对比 WAV（主交付模型 `ft_pop909_t18_aug6` vs `scratch_t18_aug6`：`ff4-fight1`、`ff8-lfp`、`FF3_Third_Phase_Final`、`waltz_de_choco`）。
 
 ## 获取仓库
 
@@ -41,10 +41,10 @@ Set-Location .\AI-generating-music-course
 | **成员 C**（模型构建、全事件监督预训练与云端训练） | **S8–S11（5.0 min）** | `03_model` + `05_tuning` 训练曲线与云端流水线 | 2.70M Transformer、全事件监督预训练、`lr=1e-4` 密验证微调、ModelArts T4 一键包与 4 份权重还原 |
 | **成员 D**（纯自由解码、多随机种子评估与工程交付） | **S12–S16（6.0 min）** | `04_implementation` + `05_tuning` 评测、治理与试听 | 完整小节切缝与状态机纯自由解码、5 种子防伪重复配对检验、双敏感性复核、26 维验证、`FF3` 惩罚窗治理与 A/B 试听 |
 
-详细到每一个代码/配置/脚本/测试文件的归属总表与个人交付核对表见 [TEAM_CHECKLIST.md](TEAM_CHECKLIST.md)。每人技术报告不少于 3,000 字且以本人负责模块与实跑分析为主。
+详细到每一个代码/配置/脚本/测试文件的归属总表与个人交付核对表见 [TEAM_CHECKLIST.md](TEAM_CHECKLIST.md)；完整 16 页 / 20 分钟逐页汇报大纲、现场播放预案、BWS 填数模板与答辩 Q&A 防守清单见 [PRESENTATION_OUTLINE_V5.md](PRESENTATION_OUTLINE_V5.md)。每人技术报告不少于 3,000 字且以本人负责模块与实跑分析为主。
 
 ## 文件配置与权重获取
 
 - **单一事实来源**：可运行代码、配置、测试与 SoundFont 仅存于仓库根目录（`src/`、`configs/`、`scripts/`、`tests/`、`assets/`）；技术正文仅存于 [../docs/](../docs/README.md)，本目录直接链接引用，不保留副本。
-- **4 份 v5 权重**：`pop909_pretrain`、`ft_pop909_t18_aug6`、`ft_pop909_t18_aug0`、`scratch_t18_aug6` 各约 32.6 MB，不直接入 Git，其字节数与 SHA-256 记录于 [assets/checkpoint_parts/manifest.json](../assets/checkpoint_parts/manifest.json)。执行 `python scripts/restore_checkpoints.py` 可校验本地权重、拼装分片或经 `--release-url` 从 Release 下载校验。
+- **4 份核心主线 v5 权重**：`pop909_pretrain`、`ft_pop909_t18_aug6`（对外主交付模型）、`ft_pop909_t18_aug0`、`scratch_t18_aug6` 各约 32.6 MB，不直接入 Git，其字节数与 SHA-256 记录于 [assets/checkpoint_parts/manifest.json](../assets/checkpoint_parts/manifest.json)。执行 `python scripts/restore_checkpoints.py` 可校验本地权重、拼装分片或经 `--release-url` 从 Release 下载校验。Stage 1–2 拓展消融（`scratch_t18_aug0`、`pop909_pretrain_keynorm`、`ft_pop909_t18_keynorm`）提供独立 YAML 配方，可通过 `scripts/train.py` 或 `deploy/run_t4_extra.sh` 完整复现。
 - **独立环境验证记录**：见 [04_implementation/VERIFICATION.md](04_implementation/VERIFICATION.md)。

@@ -1,0 +1,78 @@
+# 拓展消融预训练：POP909 词元空间无损 C 大调 / A 小调调性归一化预训练
+# 需先运行：python scripts/normalize_key_dataset.py --in-dir data/processed_pop909 --out-dir data/processed_pop909_keynorm
+# 对应 Stage 2 实测 run：runs/pop909_pretrain_keynorm（best val NLL 1.1520 @ step 3750）
+run:
+  seed: 1337
+  out_dir: runs/pop909_pretrain_keynorm
+  device: auto
+  notes: "POP909 C/Am 调性归一化全事件监督预训练（206 词表 REMI，aug=0）"
+
+data:
+  midi_dir: data/raw/pop909/POP909
+  processed_dir: data/processed_pop909_keynorm
+  steps_per_beat: 4          # 1/16 音符网格
+  ppq: 480
+  pitch_lo: 21               # A0
+  pitch_hi: 108              # C8
+  max_polyphony: 10
+  val_ratio: 0.1
+  test_ratio: 0.1
+  seq_len: 1024
+  stride: 512
+  min_piece_tokens: 64
+  transpose_aug: 0
+
+tokenizer:
+  name: remi
+  use_velocity: true
+  use_tempo: false           # 与主线完全同构（206 词表）
+  use_timesig: true
+  max_positions: 32
+  max_duration: 64
+  max_shift: 64
+
+model:
+  arch: transformer
+  n_layers: 6
+  n_heads: 6
+  d_model: 192
+  dropout: 0.12
+  max_seq_len: 1024
+  rope_theta: 10000.0
+  tie_embeddings: true
+  grad_checkpoint: false
+
+train:
+  batch_size: 16
+  grad_accum: 1
+  lr: 3.0e-4
+  min_lr: 3.0e-5
+  warmup_steps: 200
+  max_steps: 4000
+  weight_decay: 0.1
+  grad_clip: 1.0
+  label_smoothing: 0.0
+  eval_every: 250
+  eval_batches: 30
+  save_every: 1000
+  patience: 6
+  num_workers: 0
+  amp: true
+  mask_token_types: []
+
+sampling:
+  temperature: 1.0
+  top_k: 40
+  top_p: 0.95
+  repetition_penalty: 1.05
+  repetition_window: 64
+  max_new_tokens: 768
+  constrained: true
+  seed: 1337
+
+eval:
+  n_samples: 16
+  bootstrap: 1000
+  n_gram: 4
+  reference_split: test
+  baselines: [random, unigram, markov]

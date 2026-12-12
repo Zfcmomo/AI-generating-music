@@ -13,7 +13,7 @@
     - **调内音比例 `in_key_ratio`**：**0.866 vs 0.771**（+0.095，真曲 0.879；逐曲 **17 胜 1 负**，`p_sign = 0.0001`，`p_perm = 0.0001`，95% CI `[+0.0678, +0.1233]`）。
     - **同起音撞音率 `clash_rate`**：全 18 曲 **0.052 vs 0.081**（真曲 0.037；逐曲 **16 胜 2 负**，`p_sign = 0.0013`，`p_perm = 0.0558`）。
     - **完整 2×2 与双敏感性复核**：（1）剔除与训练集 `FF4` 存在 37.1% 窗口重合的离群曲 `ff4_piano_collections-main_theme`（N=17）后，`clash_rate` 为 **0.038 vs 0.080**（**16 胜 1 负**，`p_perm = 0.0002`）；（2）补齐 `scratch_t18_aug0` 后，无移调纯预训练 `ft_t18_aug0 vs scratch_t18_aug0` 在全 18 曲上实现调内 **0.877 vs 0.807**（**16 胜 2 负**，`p_perm = 0.0003`）、撞音 **0.044 vs 0.091**（**17 胜 1 负**，`p_perm = 0.0013`）且密度 MAE 最优（**2.111**）；（3）未微调 `pop909_zeroshot` 密度暴涨至 **17.75 音/小节**（MAE 4.731）、接缝跳变 0.833 且覆盖率跌至 88.9%，证伪「零样本即可替代微调」。
-  - **C/Am 调性归一化（`ft_pop909_t18_keynorm`）——指标与听感的双面洞见**：严格仅由 8s 前奏估计移调量（0/20,712 音符越界）可将 `in_key` 进一步推至 **0.906**（vs `ft_aug6` `p_perm = 0.0046`）、`pc_js` 漂移降至 **0.236**（`p_perm = 0.0454`）、撞音压平真曲（**0.036 vs 0.037**）；但同步 18 曲试听复核发现其 `in_key` 反超真曲（0.879）且 `pc_ent` 降至 0.787，部分曲目显出“白键化偏单调”，直证代理指标与主观审美的权衡。
+  - **C/Am 调性归一化（`ft_pop909_t18_keynorm`）——诊断性破局与听感双面洞见**：严格仅由 8s 前奏估计移调量（0/20,712 音符越界）可将 `in_key` 进一步推至 **0.906**（vs `ft_aug6` `p_perm = 0.0046`）、`pc_js` 漂移降至 **0.236**（`p_perm = 0.0454`）、撞音压平真曲（**0.036 vs 0.037**）；但同步 18 曲全听复核发现，其 `in_key` 反超真曲（0.879）、`pc_ent` 降至 0.787，且在前奏估调相关度偏低的曲目上（如 `Ff7-One_Winged` corr=0.586 单音简化、`sobf` corr=0.595 尾段爆密）出现听感波动。因此**对外主交付模型仍统一锁定更均衡稳妥的 `ft_pop909_t18_aug6`（推荐推理：`T=0.9` + 优雅小节收尾）**，与 `demo/v5_samples/` 及 `case_study/` 100% 对齐；`keynorm` 作为直击移调双刃剑的研究深度诊断与“代理指标高 ≠ 听感必然全面更优”的实证案例。
   - **冻结权重 5 种子解码扫描（9 组 × 18 曲 × 5 种子 = 810 次试验）**：全局温度 `T ∈ [0.8, 1.2]` 100% 严格单调（`in_key 0.902→0.793`、`clash 0.023→0.072`），**`T=0.9`** 达 90/90 全覆盖与人曲匹配甜点；小节边界优雅收尾将完整小节收束率由 **6/90（6.7%）拉至 90/90（100%）**且 12s 指标逐位零损；同时 5 种子复核如实纠偏了单种子分类型控温假象（`T_struct=0.85` 稳定提 `groove +0.028 p=0.010`，代价为密度变稀 `−3.52 p=0.0004`）。
   - **26 维多样性与零机械复读验证**：`ft_pop909_t18_aug6` 0 项失效告警，`repetition_rate` 仅 **0.023**（真曲 0.308）、`novelty` **0.977**、`motif_reuse` **0.791**，证明调性提升并非靠复读换取。
 - **复核切分 `74/9/9` 完整 2×2 消融（移调增广双刃剑发现）**：纯从零训练开启 ±6 移调（`scratch_aug6 vs scratch_aug0`）虽降低验证 NLL（1.5143 → 1.4025），却在自由解码中显著破坏调性（`in_key_ratio` **0.844 → 0.766**，1 胜 8 负，`p_perm = 0.0078`；`clash_rate` **0.073 → 0.099**）；而 POP909 预训练在无移调下对 `scratch_aug0` 实现 `clash_rate` **9/9 全胜**（0.040 vs 0.073，`p_perm = 0.0039`），且接缝跳变同步收窄（0.653 vs 0.804，8/9 胜，`p_sign = 0.0391`）。
@@ -85,13 +85,13 @@ python scripts/eval_multiseed.py --models scratch_t18_aug6=runs/scratch_t18_aug6
 ```
 
 - 需要采样钢琴音色渲染时，安装可选依赖：`pip install -e ".[audio]"` 或 `pip install -r requirements-audio.txt`；公开采样 SoundFont 见 [assets/soundfonts/README.md](assets/soundfonts/README.md)。
-- 直接复验已训练的 4 份 v5 checkpoint（`pop909_pretrain`、`ft_pop909_t18_aug6`、`ft_pop909_t18_aug0`、`scratch_t18_aug6`）时，见 [04 实现指南](course-project-guide/04_implementation/README.md#3-复跑-v5-课程模型与-5-种子评测)。
+- 直接复验已训练的 4 份核心主线 v5 checkpoint（`pop909_pretrain`、`ft_pop909_t18_aug6`、`ft_pop909_t18_aug0`、`scratch_t18_aug6`）时，见 [04 实现指南](course-project-guide/04_implementation/README.md#3-复跑-v5-课程模型与-5-种子评测)；Stage 1–2 拓展消融模型（`scratch_t18_aug0`、`pop909_pretrain_keynorm`、`ft_pop909_t18_keynorm`）可通过 `configs/` 下对应独立 YAML 或 `deploy/run_t4_extra.sh` 一键复现。
 
 ## 仓库结构与脚本/配置索引
 
 ```text
 # 核心 ML 管线（Core ML Pipeline）
-configs/                7 份 YAML 配置（含 64/10/18 主线专属 remi_ft_pop909_t18.yaml）
+configs/                10 份 YAML 配置（含 64/10/18 主线专属 remi_ft_pop909_t18.yaml 及 Stage 1–2 独立消融配方）
 src/musicgen/           MIDI/POP909 对齐、REMI/TSD 分词、Transformer、分类型控温采样、优雅收尾续写、26 维指标与音频渲染
 scripts/                数据预处理、训练、多随机种子评测、温度扫描、图绘与三轨盲听构建/统计（主入口见 scripts/README.md）
 tests/                  14 个测试模块（118 passed, 1 skipped）：SMF、POP909 对齐、调性归一化、tokenizer、KV cache、分类型控温、多随机种子统计、三轨盲听
@@ -110,7 +110,7 @@ legacy/                 v1 归档（main.ipynb、music.mid），不参与当前�
 - **脚本分类索引**见 [scripts/README.md](scripts/README.md)。
 - **文档单一事实来源**：`docs/` 是技术文档的唯一事实来源，`course-project-guide/` 中涉及架构、评估与实验结果的正文直接链接到 `docs/`。
 - **v1 归档**：`main.ipynb` 与 `music.mid` 已移入 [legacy/](legacy/README.md)，不再维护。
-- **大文件**：4 份 v5 checkpoint 各约 32.6 MB，**不进入 Git**。仓库提交 [assets/checkpoint_parts/manifest.json](assets/checkpoint_parts/manifest.json)；执行 `python scripts/restore_checkpoints.py` 可校验已有权重、拼装本地分片或经 `--release-url`（或环境变量 `MUSICGEN_CHECKPOINT_URL`）从 Release 下载并校验 SHA-256。
+- **大文件**：4 份核心主线 v5 checkpoint（`pop909_pretrain`、`ft_pop909_t18_aug6`、`ft_pop909_t18_aug0`、`scratch_t18_aug6`）各约 32.6 MB，**不进入 Git**。仓库提交 [assets/checkpoint_parts/manifest.json](assets/checkpoint_parts/manifest.json)；执行 `python scripts/restore_checkpoints.py` 可校验已有权重、拼装本地分片或经 `--release-url`（或环境变量 `MUSICGEN_CHECKPOINT_URL`）从 Release 下载并校验 SHA-256。Stage 1–2 拓展消融（`scratch_t18_aug0`、`pop909_pretrain_keynorm`、`ft_pop909_t18_keynorm`）不占主线分发体积，可直接由对应独立 YAML 或 `deploy/run_t4_extra.sh` 复现。
 
 ## 设计要点
 
