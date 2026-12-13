@@ -12,6 +12,6 @@
 ## 关联证据位置
 
 - **数据对齐与延续性审计**：[02_data/v5_pop909_audit/pop909_manifest.json](../../02_data/v5_pop909_audit/pop909_manifest.json) · [02_data/v5_pop909_audit/vgm92_continuity_audit.md](../../02_data/v5_pop909_audit/vgm92_continuity_audit.md)
-- **解码扫温与惩罚窗诊断**：[v5_temp_sweep/multiseed_decoding_sweep.md](v5_temp_sweep/multiseed_decoding_sweep.md) · [v5_temp_sweep/rep_window_diagnostic.json](v5_temp_sweep/rep_window_diagnostic.json)（完整对照表见 [05_tuning/README.md](../README.md#5-冻结权重-5-种子扫温与尾部重复治理诊断成员-d) 与 [docs/RESULTS.md](../../../docs/RESULTS.md#6-冻结权重-5-种子解码扫描与尾部重复治理解码超参解耦)）
+- **解码扫温与惩罚窗诊断**：[v5_temp_sweep/multiseed_decoding_sweep.md](v5_temp_sweep/multiseed_decoding_sweep.md) · [v5_temp_sweep/rep_window_diagnostic.json](v5_temp_sweep/rep_window_diagnostic.json)（完整对照表见 [05_tuning/README.md](../README.md#5-冻结权重-5-种子扫温与尾部重复治理诊断周付超) 与 [docs/RESULTS.md](../../../docs/RESULTS.md#6-冻结权重-5-种子解码扫描与尾部重复治理解码超参解耦)）
 - **离线 A/B 速听 WAV**：[04_implementation/demo/v5_samples/](../../04_implementation/demo/README.md)
 - **4 份 v5 Checkpoint 清单**：[assets/checkpoint_parts/manifest.json](../../../assets/checkpoint_parts/manifest.json)

@@ -1,6 +1,6 @@
 # 03 模型构建、全事件监督预训练与微调路径（v5-pop909）
 
-**本节交付**（成员 C，S8–S11）包括 2.70M Decoder-only Transformer 架构与解码流程图、POP909 全事件监督预训练配方、`lr=1e-4` 密验证微调训练曲线，以及 8 个训练 run 的对比复核。[数据准备](../02_data/README.md) · [本地实现与复验](../04_implementation/README.md) · [调优与评估](../05_tuning/README.md)
+**本节交付**（贺正高，S8–S11）包括 2.70M Decoder-only Transformer 架构与解码流程图、POP909 全事件监督预训练配方、`lr=1e-4` 密验证微调训练曲线，以及 8 个训练 run 的对比复核。[数据准备](../02_data/README.md) · [本地实现与复验](../04_implementation/README.md) · [调优与评估](../05_tuning/README.md)
 
 ## 3.1 从 REMI 事件流到自回归预测
 

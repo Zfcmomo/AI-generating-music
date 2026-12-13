@@ -19,7 +19,9 @@ dist/
 /data/demo_raw/
 /data/demo_processed/
 /runs/
-/reports/
+/reports/*
+!/reports/bws_archive_20261213_1439/
+!/reports/bws_archive_20261213_1439/**
 /out/
 *.pt
 *.pth

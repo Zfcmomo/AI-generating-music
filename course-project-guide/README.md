@@ -19,29 +19,30 @@
 - **主线 `64/10/18`（18 首 test × 5 种子纯自由解码）**：`ft_pop909_t18_aug6 vs scratch_t18_aug6` 在调内音比例上 **0.866 vs 0.771**（17 胜 1 负，`p_sign = p_perm = 0.0001`）；双敏感性复核下撞音率均全面显著（剔除 `FF4` 候选重曲后 **0.038 vs 0.080**，`p_perm = 0.0002`；微调关闭移调 `ft_pop909_t18_aug0` 全 18 曲 **0.044 vs 0.081**，`p_perm = 0.0024`）。见 [64/10/18 汇总](05_tuning/evidence/v5_multiseed_test18/summary.md) · [aug=0 复核](05_tuning/evidence/v5_multiseed_test18/aug0_summary.md)。
 - **复核 `74/9/9` 完整 2×2 消融（移调增广双刃剑）**：小语料从零训练开启 ±6 移调虽降 val NLL（1.5143 → 1.4025），却使自由解码 `in_key_ratio` 显著跌落（0.844 → 0.766，`p_perm = 0.0078`）；POP909 预训练在无移调下使 `clash_rate` **9/9 全胜**（0.040 vs 0.073，`p_perm = 0.0039`）。见 [74/9/9 汇总](05_tuning/evidence/v5_multiseed_74/summary.md)。
 - **26 维零机械复读验证与 `FF3` 惩罚窗治理**：`ft_pop909_t18_aug6` 26 项指标 0 告警（`repetition_rate = 0.023`，`novelty = 0.977`）；重复惩罚窗由 `64 → 192`（`rep_penalty=1.05`）将 `FF3` 尾段同音连击从 7 降至 4 且 `in_key` 升至 0.8893。见 [05 调优说明](05_tuning/README.md) 与 [docs/RESULTS.md](../docs/RESULTS.md)。
+- **课程群匿名三轨盲听封存实测**（16 位听众 × 4 曲 = 64 次判断，见 [reports/bws_archive_20261213_1439/盲听测评结果-封存.md](../reports/bws_archive_20261213_1439/盲听测评结果-封存.md)）：微调模型多选认可率 **59.4%（38/64）** 近乎追平人类原曲 **62.5%（40/64）**，显著优于从零基线 **21.9%（14/64，`p=0.0034`）**；单选“最喜欢”呈 2:2 逐曲分裂（抒情曲 `ff8-lfp`、`sandy` 微调领先，高密战斗曲 `ff4-fight1` 与 3/4 拍 `waltz_de_choco` 原曲领先）。
 - **离线 A/B 速听演示**：[04_implementation/demo/README.md](04_implementation/demo/README.md) 收录 8 步冒烟 WAV 及 4 首真实 v5 纯自由解码 A/B 对比 WAV（主交付模型 `ft_pop909_t18_aug6` vs `scratch_t18_aug6`：`ff4-fight1`、`ff8-lfp`、`FF3_Third_Phase_Final`、`waltz_de_choco`）。
 
 ## 获取仓库
 
-从 GitHub 检出 `v5-pop909` 分支，完整检出即包含目标语料 `Classical Piano Midi Music/midi_songs/`、全部代码测试与归档证据：
+直接从 GitHub 克隆 `main` 主分支（与 `v5-pop909` 一致），完整检出即包含目标语料 `Classical Piano Midi Music/midi_songs/`、全部代码测试、盲听封存归档与实验证据：
 
 ```powershell
-git clone --branch v5-pop909 --single-branch https://github.com/Zfcmomo/AI-generating-music.git AI-generating-music-course
+git clone https://github.com/Zfcmomo/AI-generating-music.git AI-generating-music-course
 Set-Location .\AI-generating-music-course
 ```
 
-## 16 页 / 20 分钟四人分工
+## 第 18 组：17 页主讲 + 5 页附录 / 20 分钟四人分工
 
-课程汇报严格按 **16 页、20 分钟**（另留 2–3 分钟课堂讨论）组织，4 位成员按「机制 → 对应源码/测试 → 对应实验证据」形成完整闭环，且仓库全部源码、配置、脚本、测试均 **100% 零重叠、零遗漏归属**：
+课程汇报严格按 **17 页主讲 + 5 页附录、20 分钟**（另留 2–3 分钟课堂讨论）组织，第 18 组 4 位成员按「机制 → 对应源码/测试 → 对应实验证据」形成完整闭环，且仓库全部源码、配置、脚本、测试均 **100% 零重叠、零遗漏归属**：
 
 | 成员 | 汇报页码与时长 | 对应环节 | 核心职责 |
 |---|---|---|---|
-| **成员 A**（文献、符号表征与盲听收集） | **S1–S4（4.5 min）** | `01_literature` + 表征/基线与盲听后端 | 文献选型与年份口径、206 词表 REMI/TSD 编解码、统计基线、OBS/Pages 盲听收集系统 |
-| **成员 B**（数据工程、POP909 对齐与音频 I/O） | **S5–S7（4.5 min）** | `02_data` + MIDI/POP909 对齐与音频渲染 | POP909 `beat_midi.txt` 强拍对齐与 CC64 延音展开、VGM-92 双切分与延续性审计、离线加法/SF2 渲染 |
-| **成员 C**（模型构建、全事件监督预训练与云端训练） | **S8–S11（5.0 min）** | `03_model` + `05_tuning` 训练曲线与云端流水线 | 2.70M Transformer、全事件监督预训练、`lr=1e-4` 密验证微调、ModelArts T4 一键包与 4 份权重还原 |
-| **成员 D**（纯自由解码、多随机种子评估与工程交付） | **S12–S16（6.0 min）** | `04_implementation` + `05_tuning` 评测、治理与试听 | 完整小节切缝与状态机纯自由解码、5 种子防伪重复配对检验、双敏感性复核、26 维验证、`FF3` 惩罚窗治理与 A/B 试听 |
+| **熊煊鹏**（文献、符号表征与盲听收集） | **S1–S4（4.5 min）** | `01_literature` + 表征/基线与盲听后端 | 文献选型与年份口径、206 词表 REMI/TSD 编解码、统计基线、OBS/Pages 盲听收集系统 |
+| **余嘉梁**（数据工程、POP909 对齐与音频 I/O） | **S5–S7（4.5 min）** | `02_data` + MIDI/POP909 对齐与音频渲染 | POP909 `beat_midi.txt` 强拍对齐与 CC64 延音展开、VGM-92 双切分与延续性审计、离线加法/SF2 渲染 |
+| **贺正高**（模型构建、全事件监督预训练与云端训练） | **S8–S11（5.0 min）** | `03_model` + `05_tuning` 训练曲线与云端流水线 | 2.70M Transformer、全事件监督预训练、`lr=1e-4` 密验证微调、ModelArts T4 一键包与 4 份权重还原 |
+| **周付超**（受控解码、多随机种子评估、盲听分析与交付） | **S12–S17（6.0 min）** | `04_implementation` + `05_tuning` 评测、治理与试听 | 完整小节切缝与状态机受控解码、5 种子防伪重复配对检验、双敏感性复核、26 维验证、16 人盲听拆解、`FF3` 惩罚窗治理与 A/B 试听 |
 
-详细到每一个代码/配置/脚本/测试文件的归属总表与个人交付核对表见 [TEAM_CHECKLIST.md](TEAM_CHECKLIST.md)；完整 16 页 / 20 分钟逐页汇报大纲、现场播放预案、BWS 填数模板与答辩 Q&A 防守清单见 [PRESENTATION_OUTLINE_V5.md](PRESENTATION_OUTLINE_V5.md)。每人技术报告不少于 3,000 字且以本人负责模块与实跑分析为主。
+详细到每一个代码/配置/脚本/测试文件的归属总表与个人交付核对表见 [TEAM_CHECKLIST.md](TEAM_CHECKLIST.md)；完整 17 页主讲 + 5 页附录 / 20 分钟逐页汇报大纲见 [PRESENTATION_OUTLINE_V5.md](PRESENTATION_OUTLINE_V5.md)。每人技术报告不少于 3,000 字且以本人负责模块与实跑分析为主。
 
 ## 文件配置与权重获取
 

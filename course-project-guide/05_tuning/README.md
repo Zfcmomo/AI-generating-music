@@ -1,6 +1,6 @@
 # 05 参数调优、消融对照与实验结论（v5-pop909）
 
-**本节交付**（成员 C 负责训练期曲线与移调/学习率对照，成员 D 负责纯自由解码多随机种子评测、26 维验证与惩罚窗治理）汇总 `v5-pop909` 分支的全部实测结果与可复现命令。详细技术分析见单一事实来源 [docs/RESULTS.md](../../docs/RESULTS.md)。
+**本节交付**（贺正高负责训练期曲线与移调/学习率对照，周付超负责受控解码多随机种子评测、26 维验证、16 人盲听与惩罚窗治理）汇总 `v5-pop909` 的全部实测结果与可复现命令。详细技术分析见单一事实来源 [docs/RESULTS.md](../../docs/RESULTS.md)。
 
 ## 1. 证据目录权威层级总表
 
@@ -14,7 +14,7 @@
 | [evidence/v5_temp_sweep/](evidence/v5_temp_sweep/multiseed_decoding_sweep.md) | **5 种子冻结权重扫温与惩罚窗诊断** | `ft_pop909_t18_aug6` 18 首测试曲 × 5 种子 × 9 组解码配置（810 次试验，`multiseed_decoding_sweep.md`）及 `FF3` / `waltz_de_choco` 重复惩罚窗诊断（`rep_window_diagnostic.json`）。 |
 | [figures/](figures/README.md) | **5 张汇报级复现图（300 DPI）** | 由 `python scripts/make_presentation_figures.py` 从上述追踪证据零硬编码生成的 `fig1`–`fig5`。 |
 
-## 2. 训练期超参、学习率与移调增广对照（成员 C）
+## 2. 训练期超参、学习率与移调增广对照（贺正高）
 
 全部 11 个 run 使用统一 2.70M 参数（6 层 / 6 头 / d=192）与 206 词表 REMI，采用 AdamW + 线性 warmup + 余弦退火。关键调优机制：
 
@@ -33,7 +33,7 @@
 | `74/9/9` | `scratch_92_v5_aug6` | 从零 | ±6 | `3e-4` | 800 | 725 | 1.4025 | [curves](evidence/runs/scratch_92_v5_aug6/curves.png) |
 | `74/9/9` | `scratch_92_v5_aug0` | 从零 | 0 | `3e-4` | 675 | 375 | 1.5143 | [curves](evidence/runs/scratch_92_v5_aug0/curves.png) |
 
-## 3. 主线 `64/10/18` 5 种子纯自由解码配对结果与双敏感性复核（成员 D）
+## 3. 主线 `64/10/18` 5 种子纯自由解码配对结果与双敏感性复核（周付超）
 
 固定采样 `T=1.0, top_k=40, top_p=0.95, rep_pen=1.05 (win=64), constrained=True`，5 个解码种子 `[1337, 2024, 3407, 42, 777]`，在逐曲跨成功种子均值上检验（详见 [v5_multiseed_test18/summary.md](evidence/v5_multiseed_test18/summary.md) 与 [aug0_summary.md](evidence/v5_multiseed_test18/aug0_summary.md)）：
 
@@ -58,7 +58,7 @@
 | `ft_pop909_aug0 vs scratch_aug0` | `clash` **0.040 vs 0.073**（**9/0/0 全胜**，`p_perm=0.0039`），`in_key` **0.882 vs 0.844**（`p_perm=0.0469`），`seam \|log2\|` **0.653 vs 0.804**（8/1/0，`p_sign=0.0391`） | **纯预训练主效应**：POP909 预训练同时改善和声、调性、节奏型与自由续写接缝稳定性 |
 | `ft_pop909_aug6 vs scratch_aug6` | `in_key` **0.8895 vs 0.7660**（**9/0/0 全胜**，`p_perm=0.0039`），`clash` **0.0570 vs 0.0988**（8/1/0，`p_sign=0.0391`） | 预训练先验吸收了移调副作用，但微调时关闭移调（`aug0`）覆盖率更高（97.8% vs 91.1%）且撞音更低 |
 
-## 5. 冻结权重 5 种子扫温与尾部重复治理诊断（成员 D）
+## 5. 冻结权重 5 种子扫温与尾部重复治理诊断（周付超）
 
 ### 5.1 冻结权重 5 种子温度扫描、分类型控温与优雅收尾（810 次试验）
 

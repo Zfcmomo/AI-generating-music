@@ -12,7 +12,7 @@
 | Yashan Wang 等，*NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms*，2025 预印本 | 符号音乐的「预训练 → 域内微调 → 偏好对齐」范式与空小节过滤工程细节（§3.1）。[论文](https://arxiv.org/abs/2502.18008) | **训练范式参照与工程启发。** 本项目呼应其预训练→微调两阶段范式，并借鉴 §3.1 压缩曲首与曲中过长连续空小节防止退化；NotaGen 的 ABC 乐谱表示、大模型规模与 CLaMP-DPO 归属原论文，作对比讨论。[调参证据](../05_tuning/README.md) |
 | Alexander Lerch 等，*Survey on the Evaluation of Generative Models in Music*，2025 预印本 | 如何区分似然指标、客观音乐指标与主观听评，避免「单指标误判」？[论文](https://arxiv.org/abs/2506.05104) | **评估体系理论依据。** 支撑本项目拒绝单一 NLL 或总分：用 `eval_multiseed.py` 5 种子纯自由解码防伪重复配对检验 + 26 维多样性验证 + 共享增益 A/B 试听分别回答不同维度的质量问题。[评估体系](../../docs/EVALUATION.md) |
 
-## 把阅读转化为 S1–S4 汇报证据（成员 A）
+## 把阅读转化为 S1–S4 汇报证据（熊煊鹏）
 
 1. **真实 MIDI → REMI 事件流拆解**：选取目标语料中约 1 小节的真实前奏，对照展示钢琴卷帘与 `TimeSig / Pos / Pitch / Vel / Dur / Bar` token 序列，解释同一起音位置上多音升序排列如何自然表达复调与和弦，以及 `Duration` 显式时长为何避免悬空 Note-On。
 2. **阐明 206 词表与状态机约束**：结合 `src/musicgen/tokenizer.py` 与 `src/musicgen/events.py` 说明 8 档力度与关闭 `Tempo` token 的工程权衡，并用 `baselines.py`（`random` / `unigram` / `Markov`）展示共享同一语法状态机的公平对比基线。

@@ -1,6 +1,6 @@
 # 02 数据集选取、对齐制作与泄露审计（v5-pop909）
 
-**本节交付**（成员 B，S5–S7）包括双语料数据卡、POP909 `beat_midi.txt` 强拍对齐与 CC64 延音展开实证、VGM-92 双切分冻结清单（主切分 `64/10/18` 见 [`v5_pop909_audit/splits_t18.json`](v5_pop909_audit/splits_t18.json)，复核切分 `74/9/9` 见 [`evidence/target/splits.json`](evidence/target/splits.json)）与延续性审计报告，以及跨曲库 0 泄露 / 域内同主题候选核查记录。核心证据归档于 [`v5_pop909_audit/`](v5_pop909_audit/pop909_manifest.json) 与 [`evidence/target/`](evidence/target/manifest.json)。
+**本节交付**（余嘉梁，S5–S7）包括双语料数据卡、POP909 `beat_midi.txt` 强拍对齐与 CC64 延音展开实证、VGM-92 双切分冻结清单（主切分 `64/10/18` 见 [`v5_pop909_audit/splits_t18.json`](v5_pop909_audit/splits_t18.json)，复核切分 `74/9/9` 见 [`evidence/target/splits.json`](evidence/target/splits.json)）与延续性审计报告，以及跨曲库 0 泄露 / 域内同主题候选核查记录。核心证据归档于 [`v5_pop909_audit/`](v5_pop909_audit/pop909_manifest.json) 与 [`evidence/target/`](evidence/target/manifest.json)。
 
 ## 1. 双语料来源与定位
 
